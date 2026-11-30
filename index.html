@@ -2510,9 +2510,16 @@
         }
         const keyProblem = apiKey && getApiKeyProblem(providerId, apiKey);
         if (keyProblem) throw new Error(keyProblem);
-        return def.type === 'gemini'
-          ? testGeminiConnection(providerId, model, apiKey, cfg, onStatus)
-          : testOtherConnection(providerId, model, apiKey, onStatus);
+        try {
+          return def.type === 'gemini'
+            ? await testGeminiConnection(providerId, model, apiKey, cfg, onStatus)
+            : await testOtherConnection(providerId, model, apiKey, onStatus);
+        } catch (err) {
+          if (err instanceof TypeError) {
+            throw new Error(`[네트워크 / CORS 차단] ${def.name} 서버에 연결하지 못했습니다. 인터넷 연결이나 Custom Endpoint 설정을 확인해 주세요.`);
+          }
+          throw err;
+        }
       }
 
       async function callAIProvider(opts) {
