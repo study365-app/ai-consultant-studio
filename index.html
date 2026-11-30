@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI 컨설턴트 Studio — 멀티 AI 웹소설 PD & 커리어 컨설턴트</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="application-name" content="AI 컨설턴트 Studio" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +28,8 @@
   <style>
     /* 커스텀 스크롤바 및 모바일 터치 최적화 */
     * { -webkit-tap-highlight-color: transparent; }
-    body { overflow-x: hidden; }
+    html, body { overflow-x: hidden; }
+    body { max-width: 100%; }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
@@ -59,16 +64,106 @@
     @supports (-webkit-touch-callout: none) {
       input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
     }
+    /* 모바일(iPhone·Android)에서 입력칸 포커스 시 자동 확대 방지 — 16px 미만 금지 */
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+      select, textarea { font-size: 16px !important; }
+    }
+
+    /* =====================================================================
+       좌측 사이드바 내비게이션 (데스크톱: 접기/펼치기 고정 컬럼 · 모바일: 슬라이드 드로어)
+    ===================================================================== */
+    #appMainColumn { min-height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+
+    #appSidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 60;
+      width: 284px;
+      max-width: 86vw;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.45);
+      transform: translateX(-102%);
+      transition: transform 0.24s ease, width 0.2s ease;
+    }
+    #appSidebar.is-open { transform: translateX(0); }
+    html.dark #appSidebar { background: #0f172a; border-right-color: #1e293b; }
+    @media (max-width: 767px) {
+      #appSidebar { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    }
+    body.sb-drawer-open { overflow: hidden; }
+
+    #sidebarBackdrop {
+      position: fixed; inset: 0; z-index: 55;
+      background: rgba(15, 23, 42, 0.55);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .sb-nav-item {
+      display: flex; align-items: center; gap: 0.65rem; width: 100%;
+      padding: 0.62rem 0.7rem; border-radius: 0.85rem;
+      font-size: 0.84rem; font-weight: 700; line-height: 1.2;
+      color: #475569; text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .sb-nav-item:hover { background: #f1f5f9; color: #0f172a; }
+    .sb-nav-item.is-active { background: #eef2ff; color: #4338ca; box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.22); }
+    html.dark .sb-nav-item { color: #94a3b8; }
+    html.dark .sb-nav-item:hover { background: #1e293b; color: #e2e8f0; }
+    html.dark .sb-nav-item.is-active { background: rgba(67, 56, 202, 0.3); color: #c7d2fe; box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35); }
+    .sb-nav-ico { width: 1.45rem; height: 1.45rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
+
+    .sb-subgroup { display: none; margin: 0.15rem 0 0.5rem 1.55rem; padding-left: 0.55rem; border-left: 1px solid #e2e8f0; }
+    .sb-subgroup.is-open { display: block; }
+    html.dark .sb-subgroup { border-left-color: #1e293b; }
+    .sb-sub-item {
+      display: flex; align-items: center; gap: 0.4rem; width: 100%;
+      padding: 0.44rem 0.6rem; border-radius: 0.6rem;
+      font-size: 0.78rem; font-weight: 600; color: #64748b; text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sb-sub-item:hover { background: #f1f5f9; color: #0f172a; }
+    .sb-sub-item.is-active { background: #eef2ff; color: #4338ca; font-weight: 800; }
+    html.dark .sb-sub-item { color: #94a3b8; }
+    html.dark .sb-sub-item:hover { background: #1e293b; color: #e2e8f0; }
+    html.dark .sb-sub-item.is-active { background: rgba(67, 56, 202, 0.3); color: #c7d2fe; }
+
+    .sb-chevron { transition: transform 0.2s ease; }
+    .sb-nav-item.is-active .sb-chevron { transform: rotate(90deg); }
+
+    @media (min-width: 768px) {
+      #appSidebar {
+        transform: none;
+        width: 264px;
+        max-width: none;
+        z-index: 25;
+        box-shadow: none;
+      }
+      #appSidebar.is-open { transform: none; }
+      #appMainColumn { margin-left: 264px; transition: margin-left 0.2s ease; }
+      body.sb-collapsed #appSidebar { width: 76px; }
+      body.sb-collapsed #appMainColumn { margin-left: 76px; }
+      body.sb-collapsed .sb-text { display: none !important; }
+      body.sb-collapsed .sb-subgroup { display: none !important; }
+      body.sb-collapsed .sb-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+      body.sb-collapsed .sb-brand-link { justify-content: center; }
+      #sidebarBackdrop { display: none !important; }
+      body.sb-drawer-open { overflow: visible; }
+    }
 
     /* A4 인쇄/PDF 저장 전용 스타일 */
     @media print {
       @page { size: A4; margin: 14mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      .no-print, header, #workspace-editor, #workspace-polish, #workspace-settings, #resumeToolbar,
+      .no-print, header, #appSidebar, #sidebarBackdrop, #workspace-editor, #workspace-polish, #workspace-settings, #workspace-config, #resumeToolbar,
       #resumeLeftColumn, #resumeMobileTabs, #resumePreviewHeader,
       #confirmModal, #apiModal, #toastContainer {
         display: none !important;
       }
+      #appMainColumn { margin-left: 0 !important; }
       #workspace-resume {
         display: block !important;
         padding: 0 !important;
@@ -103,48 +198,119 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen">
 
-  <!-- ================= 상단 전역 네비게이션 헤더 ================= -->
+  <!-- =========================================================================
+       좌측 사이드바 내비게이션 (데스크톱: 접기/펼치기 · 모바일: 슬라이드 드로어)
+  ========================================================================= -->
+  <aside id="appSidebar" class="no-print" aria-label="주 메뉴">
+    <!-- 브랜드 -->
+    <div class="shrink-0 flex items-center gap-1.5 px-3 h-[62px] border-b border-slate-200 dark:border-slate-800">
+      <button id="btnSidebarBrand" type="button" title="웹소설 스튜디오로 이동" class="sb-brand-link flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 py-1 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+        <img src="icon.png" alt="AI 컨설턴트 Studio 로고" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm shadow-indigo-500/25 shrink-0 object-cover" />
+        <span class="sb-text min-w-0">
+          <span class="block text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white truncate leading-tight">AI 컨설턴트 Studio</span>
+          <span class="block text-[9.5px] font-extrabold text-indigo-500 dark:text-indigo-400 truncate tracking-[0.1em] mt-0.5">MULTI-AI WORKSPACE</span>
+        </span>
+      </button>
+      <button id="btnSidebarClose" type="button" aria-label="메뉴 닫기" class="md:hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+    </div>
+
+    <nav class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-3" aria-label="워크스페이스 메뉴">
+      <p class="sb-text px-2.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">Workspace</p>
+
+      <!-- 1) 웹소설 스튜디오 -->
+      <button type="button" data-sb-section="novel" title="웹소설 스튜디오" class="sb-nav-item">
+        <span class="sb-nav-ico">✍️</span>
+        <span class="sb-text flex-1 truncate">웹소설 스튜디오</span>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <div class="sb-subgroup" data-sb-group="novel">
+        <button type="button" data-sb-workspace="editor" class="sb-sub-item">소설 쓰기</button>
+        <button type="button" data-sb-workspace="polish" class="sb-sub-item">윤문 · 교정</button>
+        <button type="button" data-sb-workspace="settings" class="sb-sub-item">검수 규칙 · 프롬프트</button>
+      </div>
+
+      <!-- 2) 이력서 · 커리어 -->
+      <button type="button" data-sb-section="career" title="이력서 · 커리어" class="sb-nav-item">
+        <span class="sb-nav-ico">💼</span>
+        <span class="sb-text flex-1 truncate">이력서 · 커리어</span>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <div class="sb-subgroup" data-sb-group="career">
+        <button type="button" data-sb-view="edit" class="sb-sub-item">이력서 편집</button>
+        <button type="button" data-sb-view="consultant" class="sb-sub-item">AI 자기진단 · 컨설팅</button>
+        <button type="button" data-sb-view="preview" class="sb-sub-item">A4 미리보기</button>
+      </div>
+
+      <!-- 3) AI · Drive 설정 -->
+      <button type="button" data-sb-section="config" title="AI · Drive 설정" class="sb-nav-item">
+        <span class="sb-nav-ico">⚙️</span>
+        <span class="sb-text flex-1 truncate">AI · Drive 설정</span>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <div class="sb-subgroup" data-sb-group="config">
+        <button type="button" data-sb-card="configAiCard" class="sb-sub-item">AI API 연결</button>
+        <button type="button" data-sb-card="configDriveCard" class="sb-sub-item">Google 드라이브</button>
+        <button type="button" data-sb-card="configDataCard" class="sb-sub-item">데이터 백업 · 복원</button>
+      </div>
+    </nav>
+
+    <!-- 하단: AI 상태 + 접기/펼치기 -->
+    <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5">
+      <button id="btnSidebarApi" type="button" title="AI API 연결 설정 열기" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+        <span id="sbApiDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="sbApiLabel" class="sb-text flex-1 truncate text-[11px] font-bold text-slate-600 dark:text-slate-300 text-left">AI API 미설정</span>
+      </button>
+      <button id="btnSidebarCollapse" type="button" aria-label="사이드바 접기" aria-expanded="true" title="사이드바 접기/펼치기" class="hidden md:flex items-center gap-2 w-full px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition">
+        <svg id="sbCollapseIcon" class="w-4 h-4 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <path stroke-linecap="round" d="M9 4v16" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 9.5L13.5 12l2.5 2.5" />
+        </svg>
+        <span id="sbCollapseLabel" class="sb-text flex-1 text-left">사이드바 접기</span>
+      </button>
+    </div>
+  </aside>
+  <div id="sidebarBackdrop" class="hidden no-print" aria-hidden="true"></div>
+
+  <!-- ================= 메인 컬럼 (헤더 + 워크스페이스) ================= -->
+  <div id="appMainColumn">
+
+  <!-- ================= 업데이트 안내 배너 (버전이 바뀌면 한 번 표시) ================= -->
+  <div id="updateNotice" class="hidden no-print bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2">
+      <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/25">새 버전</span>
+      <p class="flex-1 min-w-0 text-[11px] sm:text-xs font-semibold leading-snug line-clamp-2">
+        <span id="updateNoticeVersion" class="font-extrabold mr-1.5"></span><span id="updateNoticeNote"></span>
+      </p>
+      <button id="btnDismissUpdate" type="button" aria-label="업데이트 안내 닫기" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 hover:bg-indigo-50 transition active:scale-[0.97]">확인</button>
+    </div>
+  </div>
+
+  <!-- ================= 상단 전역 헤더 ================= -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- 브랜드 로고 -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <button id="btnSidebarOpen" type="button" aria-label="메뉴 열기" title="메뉴 열기" class="md:hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-[0.97]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" /></svg>
+        </button>
         <button id="btnNavBack" type="button" aria-label="뒤로가기" title="뒤로가기" class="hidden shrink-0 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-base font-bold transition">←</button>
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30 shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-          </svg>
-        </div>
+        <img src="icon.png" alt="AI 컨설턴트 Studio" width="36" height="36" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-sm shadow-indigo-500/25 shrink-0 object-cover" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">AI 컨설턴트 Studio</h1>
-            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 shrink-0">MULTI-AI</span>
+            <h1 class="text-[13px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">AI 컨설턴트 Studio</h1>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 shrink-0">MULTI-AI</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block mt-0.5">웹소설 PD & 커리어 컨설턴트 · 8종 AI API 통합 워크스페이스</p>
+          <p id="headerSectionLabel" class="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">웹소설 스튜디오 · 소설 쓰기</p>
         </div>
       </div>
 
-      <!-- 중앙 3대 워크스페이스 전환 탭 -->
-      <nav aria-label="메인 워크스페이스" class="order-3 lg:order-2 w-full lg:w-auto flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 gap-1">
-        <button type="button" data-workspace="editor" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
-          <span>소설 쓰기</span>
-        </button>
-        <button type="button" data-workspace="polish" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-          <span>윤문</span>
-        </button>
-        <button type="button" data-workspace="settings" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-          <span>규칙 설정</span>
-        </button>
-        <button type="button" data-workspace="resume" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-          <span>이력서</span>
-        </button>
-      </nav>
-
-      <!-- 우측: AI API 상태 배지 버튼 + 전역 백업/복원 + 다크모드 토글 -->
-      <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2">
+      <!-- 우측: AI API 상태 + 전역 백업/복원 + 새로고침 + 다크모드 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
         <!-- 현재 연결된 AI 프로바이더/모델 상태 배지 버튼 -->
-        <button id="btnOpenApiModal" type="button" title="AI API 연결 설정 열기" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition max-w-[180px] sm:max-w-[230px]">
+        <button id="btnOpenApiModal" type="button" title="AI API 연결 설정 열기" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition max-w-[150px] sm:max-w-[230px]">
           <span id="headerApiDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="headerApiLabel" class="truncate">AI API 미설정</span>
           <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -165,6 +331,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
           </svg>
           <span class="hidden md:inline">복원</span>
+        </button>
+        <button id="btnReloadApp" type="button" aria-label="새로고침" title="새로고침 (저장된 내용은 유지됩니다)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition active:scale-[0.96]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 0112.9-5.3L20 9.2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 4.5v4.7h-4.7" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12a7.5 7.5 0 01-12.9 5.3L4 14.8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5v-4.7h4.7" />
+          </svg>
+          <span class="hidden sm:inline">새로고침</span>
         </button>
         <button id="btnThemeToggle" type="button" aria-label="테마 전환" title="다크/라이트 모드 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition active:scale-[0.96]">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -604,6 +779,67 @@
   </section>
 
   <!-- =========================================================================
+       워크스페이스 4: AI · Drive 설정 (API 연결 · 드라이브 저장 · 데이터 백업)
+  ========================================================================= -->
+  <section id="workspace-config" class="ws-panel hidden flex-1 max-w-[1200px] w-full mx-auto p-3 sm:p-5 space-y-4">
+    <!-- 상단 소개 -->
+    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">⚙️ AI · Drive 설정</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">AI API 키·모델과 Google 드라이브 저장 방식, 앱 데이터 백업을 한 곳에서 관리합니다.<br class="hidden sm:block" />설정값은 이 브라우저에만 저장되고 서버로 전송되지 않습니다.</p>
+      </div>
+      <button id="btnConfigOpenApiTop" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">AI API 연결 설정</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <!-- AI API -->
+      <div id="configAiCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">🤖 AI API 연결</h3>
+          <span id="configApiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">미설정</span>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1 bg-slate-50/60 dark:bg-slate-950/40">
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">지금 사용 중인 AI</p>
+          <p id="configActiveProvider" class="text-sm font-extrabold text-slate-900 dark:text-white break-words">Gemini · gemini-3.8-flash</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">모델과 응답 속도는 소설 쓰기·윤문·커리어 화면에서도 바로 바꿀 수 있습니다.</p>
+        </div>
+        <div id="configProviderList" class="grid grid-cols-2 gap-1.5"></div>
+        <button id="btnConfigOpenApi" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">AI API 연결 설정 열기</button>
+      </div>
+
+      <!-- Google 드라이브 -->
+      <div id="configDriveCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">📁 Google 드라이브 저장</h3>
+          <span id="configDriveBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">간편 저장</span>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1 bg-slate-50/60 dark:bg-slate-950/40">
+          <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">현재 저장 방식</p>
+          <p id="configDriveMode" class="text-sm font-extrabold text-slate-900 dark:text-white">공유 창으로 저장 (설정 없음)</p>
+          <p id="configDriveFiles" class="text-[11px] text-slate-500 dark:text-slate-400">최근 드라이브 저장 기록 0건</p>
+        </div>
+        <ul class="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 list-disc pl-4 leading-relaxed">
+          <li>휴대폰에서는 공유 창에서 드라이브를 고르면 바로 저장됩니다.</li>
+          <li>PC에서는 내려받은 파일을 드라이브에 끌어다 놓으면 됩니다.</li>
+          <li>버튼 한 번 업로드를 쓰려면 OAuth 클라이언트 ID를 한 번만 등록하세요.</li>
+        </ul>
+        <button id="btnConfigOpenDrive" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">드라이브 설정 열기</button>
+      </div>
+    </div>
+
+    <!-- 데이터 백업 -->
+    <div id="configDataCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">💾 앱 데이터 백업 · 복원</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">원고·검수 규칙·이력서·집필 설정을 JSON 파일 하나로 백업합니다. (API 키와 엔드포인트는 포함되지 않습니다.) 기기를 바꿀 때 이 파일로 그대로 복원할 수 있습니다.</p>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnConfigBackup" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">전체 데이터 백업 (.json)</button>
+        <button id="btnConfigRestore" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">백업 파일로 복원</button>
+      </div>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">저장 위치: 이 브라우저의 로컬 저장소 · 화면을 닫아도 자동 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- =========================================================================
        워크스페이스 3: 이력서·경력기술서 & AI 커리어 컨설턴트
   ========================================================================= -->
   <section id="workspace-resume" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
@@ -638,7 +874,7 @@
     </div>
 
     <!-- 이력서 화면 탭 -->
-    <div id="resumeMobileTabs" class="grid grid-cols-3 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800 gap-1 max-w-3xl w-full mx-auto no-print">
+    <div id="resumeMobileTabs" class="md:hidden grid grid-cols-3 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800 gap-1 max-w-3xl w-full mx-auto no-print">
       <button type="button" data-rmob="edit" class="rmob-tab-btn">편집</button>
       <button type="button" data-rmob="consultant" class="rmob-tab-btn">AI 컨설턴트 <span id="badgeResumeScoreTop" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300">0%</span></button>
       <button type="button" data-rmob="preview" class="rmob-tab-btn">A4 미리보기</button>
@@ -885,6 +1121,8 @@
     </div>
   </section>
 
+  </div><!-- /#appMainColumn -->
+
   <!-- =========================================================================
        멀티 AI API 통합 설정 모달 (8종 프로바이더)
   ========================================================================= -->
@@ -1065,7 +1303,7 @@
   </div>
 
   <!-- ================= 토스트 알림 컨테이너 ================= -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none no-print"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none no-print"></div>
 
   <!-- =========================================================================
        메인 애플리케이션 스크립트
@@ -1086,8 +1324,14 @@
         API_SETTINGS: 'ai_consultant_studio_api_v4',
         WRITER: 'ai_consultant_studio_writer_v1',
         POLISH: 'ai_consultant_studio_polish_v1',
-        DRIVE: 'ai_consultant_studio_drive_v1'
+        DRIVE: 'ai_consultant_studio_drive_v1',
+        NAV: 'ai_consultant_studio_nav_v2'
       };
+
+      // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
+      const APP_VERSION = '2026.11.30-v2';
+      const APP_RELEASE_NOTE = '좌측 접이식 사이드바 · 새 앱 아이콘 · 새로고침 · 모바일 확대 방지 적용';
+      const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       const AI_PROVIDERS = {
         gemini: {
@@ -3120,6 +3364,13 @@ ${buildResumePlainText(doc)}`;
         dot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-500' : 'bg-amber-400'}`;
         lbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} (키 미설정)`;
 
+        // 사이드바 하단 AI 상태
+        const sbDot = document.getElementById('sbApiDot');
+        if (sbDot) sbDot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-500' : 'bg-amber-400'}`;
+        const sbLbl = document.getElementById('sbApiLabel');
+        if (sbLbl) sbLbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} · 키 미설정`;
+        if (state.workspace === 'config') renderConfigWorkspace();
+
         // 탭 1, 탭 3의 빠른 프로바이더/모델 드롭다운 동기화
         document.querySelectorAll('.ai-speed-select').forEach(sel => { sel.value = state.api.speed; });
         document.querySelectorAll('.quick-provider-select').forEach(sel => {
@@ -3194,6 +3445,7 @@ ${buildResumePlainText(doc)}`;
       }
 
       function openApiModal() {
+        closeSidebarDrawer();
         state.modalSelectedProvider = state.api.activeProvider;
         renderApiModal();
         document.getElementById('apiModal').classList.remove('hidden');
@@ -3203,22 +3455,213 @@ ${buildResumePlainText(doc)}`;
       }
 
       // =========================================================================
-      // 10. 네비게이션 전환 및 이벤트 바인딩
+      // 10. 네비게이션 전환 (좌측 사이드바) 및 이벤트 바인딩
       // =========================================================================
-      function setWorkspace(wsName) {
-        state.workspace = wsName;
-        document.querySelectorAll('.ws-tab-btn').forEach(btn => {
-          const active = btn.getAttribute('data-workspace') === wsName;
-          btn.className = active
-            ? 'ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
-            : 'ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+      const WS_SECTION = { editor: 'novel', polish: 'novel', settings: 'novel', resume: 'career', config: 'config' };
+      const SECTION_INFO = {
+        novel: { label: '웹소설 스튜디오', ws: 'editor' },
+        career: { label: '이력서 · 커리어', ws: 'resume' },
+        config: { label: 'AI · Drive 설정', ws: 'config' }
+      };
+      const WS_LABEL = { editor: '소설 쓰기', polish: '윤문 · 교정', settings: '검수 규칙 · 프롬프트', resume: '이력서', config: 'AI · Drive 설정' };
+      const RESUME_VIEW_LABEL = { edit: '이력서 편집', consultant: 'AI 자기진단 · 컨설팅', preview: 'A4 미리보기' };
+      // 대분류별로 마지막에 보던 화면을 기억해 두었다가 다시 들어올 때 복귀한다.
+      const lastWsBySection = { novel: 'editor', career: 'resume', config: 'config' };
+
+      function saveNavState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.NAV, JSON.stringify({
+            workspace: state.workspace,
+            subtab: state.activeSubtab,
+            resumeView: state.resumeLeftTab,
+            collapsed: document.body.classList.contains('sb-collapsed'),
+            sectionWs: lastWsBySection
+          }));
+        } catch (e) {}
+      }
+
+      function loadNavState() {
+        let raw = null;
+        try { raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.NAV) || 'null'); } catch (e) {}
+        const wsList = ['editor', 'polish', 'settings', 'resume', 'config'];
+        const savedSection = raw && raw.sectionWs && typeof raw.sectionWs === 'object' ? raw.sectionWs : {};
+        return {
+          workspace: raw && wsList.includes(raw.workspace) ? raw.workspace : 'editor',
+          subtab: raw && ['lint', 'fix', 'prompt'].includes(raw.subtab) ? raw.subtab : 'lint',
+          resumeView: raw && ['edit', 'consultant', 'preview'].includes(raw.resumeView) ? raw.resumeView : 'edit',
+          collapsed: !!(raw && raw.collapsed),
+          sectionWs: {
+            novel: ['editor', 'polish', 'settings'].includes(savedSection.novel) ? savedSection.novel : 'editor',
+            career: 'resume',
+            config: 'config'
+          }
+        };
+      }
+
+      // 사이드바 · 헤더 표시를 현재 상태와 맞춘다 (화면 전환은 하지 않음)
+      function syncSidebarUI() {
+        const section = WS_SECTION[state.workspace] || 'novel';
+        document.querySelectorAll('.sb-nav-item[data-sb-section]').forEach(btn => {
+          const active = btn.getAttribute('data-sb-section') === section;
+          btn.classList.toggle('is-active', active);
+          if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
         });
+        document.querySelectorAll('.sb-subgroup[data-sb-group]').forEach(g => {
+          g.classList.toggle('is-open', g.getAttribute('data-sb-group') === section);
+        });
+        document.querySelectorAll('.sb-sub-item[data-sb-workspace]').forEach(btn => {
+          btn.classList.toggle('is-active', section === 'novel' && btn.getAttribute('data-sb-workspace') === state.workspace);
+        });
+        document.querySelectorAll('.sb-sub-item[data-sb-view]').forEach(btn => {
+          btn.classList.toggle('is-active', section === 'career' && btn.getAttribute('data-sb-view') === state.resumeLeftTab);
+        });
+        const lbl = document.getElementById('headerSectionLabel');
+        if (lbl) {
+          const info = SECTION_INFO[section];
+          const sub = section === 'career' ? (RESUME_VIEW_LABEL[state.resumeLeftTab] || '') : (section === 'novel' ? (WS_LABEL[state.workspace] || '') : '');
+          lbl.textContent = sub ? `${info.label} · ${sub}` : info.label;
+        }
+        document.title = `AI 컨설턴트 Studio — ${section === 'career' ? '커리어' : section === 'config' ? '설정' : '웹소설'}`;
+      }
+
+      function setWorkspace(wsName) {
+        if (!WS_SECTION[wsName]) wsName = 'editor';
+        state.workspace = wsName;
+        lastWsBySection[WS_SECTION[wsName]] = wsName;
         document.querySelectorAll('.ws-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`workspace-${wsName}`).classList.remove('hidden');
+        const panel = document.getElementById(`workspace-${wsName}`);
+        if (panel) panel.classList.remove('hidden');
         if (wsName === 'settings') renderSettingsWorkspace();
         if (wsName === 'editor') { renderPresetDropdown(); runFullAnalysis(); }
         if (wsName === 'resume') syncResumeInputsFromState();
+        if (wsName === 'config') renderConfigWorkspace();
+        syncSidebarUI();
+        saveNavState();
+        closeSidebarDrawer();
         pushNav();
+      }
+
+      // ---------- 좌측 사이드바: 대분류 이동 · 접기/펼치기 · 모바일 드로어 ----------
+      function setSection(section) {
+        if (!SECTION_INFO[section]) return;
+        const keep = WS_SECTION[state.workspace] === section ? state.workspace : (lastWsBySection[section] || SECTION_INFO[section].ws);
+        setWorkspace(keep);
+        if (keep === 'resume') setResumeView(state.resumeLeftTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function applySidebarCollapsed(collapsed) {
+        document.body.classList.toggle('sb-collapsed', !!collapsed);
+        const btn = byId('btnSidebarCollapse');
+        if (btn) {
+          btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          btn.setAttribute('aria-label', collapsed ? '사이드바 펼치기' : '사이드바 접기');
+          btn.title = collapsed ? '사이드바 펼치기' : '사이드바 접기';
+        }
+        const label = byId('sbCollapseLabel');
+        if (label) label.textContent = collapsed ? '사이드바 펼치기' : '사이드바 접기';
+        const icon = byId('sbCollapseIcon');
+        if (icon) icon.classList.toggle('rotate-180', !!collapsed);
+      }
+
+      function toggleSidebarCollapsed() {
+        applySidebarCollapsed(!document.body.classList.contains('sb-collapsed'));
+        saveNavState();
+      }
+
+      function openSidebarDrawer() {
+        byId('appSidebar').classList.add('is-open');
+        byId('sidebarBackdrop').classList.remove('hidden');
+        document.body.classList.add('sb-drawer-open');
+      }
+
+      function closeSidebarDrawer() {
+        byId('appSidebar').classList.remove('is-open');
+        byId('sidebarBackdrop').classList.add('hidden');
+        document.body.classList.remove('sb-drawer-open');
+      }
+
+      function focusConfigCard(id) {
+        const el = byId(id);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.add('ring-2', 'ring-indigo-400');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-400'), 1500);
+        document.querySelectorAll('.sb-sub-item[data-sb-card]').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-sb-card') === id));
+      }
+
+      // AI · Drive 설정 화면의 상태 카드
+      function renderConfigWorkspace() {
+        const activeId = state.api.activeProvider;
+        const def = AI_PROVIDERS[activeId];
+        const ready = isProviderConfigured(activeId);
+
+        const badge = byId('configApiBadge');
+        if (badge) {
+          badge.textContent = ready ? '연결됨' : '미설정';
+          badge.className = ready
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+        }
+        const activeEl = byId('configActiveProvider');
+        if (activeEl) activeEl.textContent = `${def.name} · ${getProviderEffectiveModel(activeId)}`;
+
+        const listEl = byId('configProviderList');
+        if (listEl) {
+          listEl.innerHTML = PROVIDER_ORDER.map(id => {
+            const p = AI_PROVIDERS[id];
+            const ok = isProviderConfigured(id);
+            const isActive = id === activeId;
+            return `<button type="button" data-config-provider="${id}" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-left transition ${isActive ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/50' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950/40 dark:hover:bg-slate-800'}">
+              <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'} shrink-0"></span>
+              <span class="text-[11px] font-bold truncate ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300'}">${escapeHtml(p.shortName)}</span>
+            </button>`;
+          }).join('');
+        }
+
+        const modeEl = byId('configDriveMode');
+        if (modeEl) modeEl.textContent = drive.clientId ? '버튼 한 번으로 바로 업로드' : '공유 창으로 저장 (설정 없음)';
+        const filesEl = byId('configDriveFiles');
+        if (filesEl) filesEl.textContent = `최근 드라이브 저장 기록 ${Object.keys(drive.files || {}).length}건`;
+        const dBadge = byId('configDriveBadge');
+        if (dBadge) dBadge.textContent = drive.clientId ? '직접 업로드' : '간편 저장';
+      }
+
+      function openApiModalFor(providerId) {
+        openApiModal();
+        if (providerId && AI_PROVIDERS[providerId]) {
+          state.modalSelectedProvider = providerId;
+          renderApiModal();
+        }
+      }
+
+      function reloadApp() {
+        const busy = (typeof writerJob !== 'undefined' && writerJob.running) || state.chats.pd.running || state.chats.career.running;
+        if (busy) {
+          openConfirmModal('새로고침', 'AI가 글을 쓰는 중입니다. 지금 새로고침하면 진행 중인 작업이 중단됩니다. 계속할까요?', () => location.reload());
+          return;
+        }
+        saveNavState();
+        location.reload();
+      }
+
+      // ---------- 상단 업데이트 안내 배너 ----------
+      function initUpdateNotice() {
+        const el = byId('updateNotice');
+        if (!el) return;
+        const versionEl = byId('updateNoticeVersion');
+        if (versionEl) versionEl.textContent = `v${APP_VERSION}`;
+        const noteEl = byId('updateNoticeNote');
+        if (noteEl) noteEl.textContent = APP_RELEASE_NOTE;
+        let seen = null;
+        try { seen = localStorage.getItem(UPDATE_SEEN_KEY); } catch (e) {}
+        el.classList.toggle('hidden', seen === APP_VERSION);
+      }
+
+      function dismissUpdateNotice() {
+        const el = byId('updateNotice');
+        if (el) el.classList.add('hidden');
+        try { localStorage.setItem(UPDATE_SEEN_KEY, APP_VERSION); } catch (e) {}
       }
 
       function setSubtab(tab) {
@@ -3248,6 +3691,8 @@ ${buildResumePlainText(doc)}`;
             ? 'font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
             : 'font-semibold text-slate-600 dark:text-slate-400');
         });
+        syncSidebarUI();
+        saveNavState();
         setTimeout(pushNav, 0);
       }
       // ---------- 외부 JSON(백업/규칙) 정규화 ----------
@@ -3484,8 +3929,66 @@ ${buildResumePlainText(doc)}`;
         onEnter(ids.input, () => sendFollowup(channel));
       }
 
+      function backupAllData() {
+        const providers = {};
+        PROVIDER_ORDER.forEach(id => {
+          const c = state.api.providers[id];
+          providers[id] = { model: c.model, customModel: c.customModel, temperature: c.temperature, maxTokens: c.maxTokens };
+        });
+        downloadFile(JSON.stringify({
+          app: 'ai_consultant_studio', version: 1, exportedAt: new Date().toISOString(),
+          manuscript: state.manuscript, selectedPresetId: state.selectedPresetId, memo: state.memo,
+          rules: state.rules, resumeStore: state.resumeStore, writer: state.writer, polish: state.polish,
+          api: { activeProvider: state.api.activeProvider, providers }
+        }, null, 2), `AI컨설턴트Studio_백업_${todayStamp()}.json`, 'application/json;charset=utf-8');
+        showToast('전체 데이터를 백업했습니다. (API 키·엔드포인트 제외)', 'success');
+      }
+
+      function bindSidebarEvents() {
+        document.querySelectorAll('.sb-nav-item[data-sb-section]').forEach(b => {
+          b.addEventListener('click', () => setSection(b.getAttribute('data-sb-section')));
+        });
+        document.querySelectorAll('.sb-sub-item[data-sb-workspace]').forEach(b => {
+          b.addEventListener('click', () => {
+            setWorkspace(b.getAttribute('data-sb-workspace'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        document.querySelectorAll('.sb-sub-item[data-sb-view]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (state.workspace !== 'resume') setWorkspace('resume');
+            setResumeView(b.getAttribute('data-sb-view'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        document.querySelectorAll('.sb-sub-item[data-sb-card]').forEach(b => {
+          b.addEventListener('click', () => {
+            focusConfigCard(b.getAttribute('data-sb-card'));
+            closeSidebarDrawer();
+          });
+        });
+        on('btnSidebarBrand', 'click', () => setSection('novel'));
+        on('btnSidebarApi', 'click', () => openApiModal());
+        on('btnSidebarCollapse', 'click', toggleSidebarCollapsed);
+        on('btnSidebarOpen', 'click', openSidebarDrawer);
+        on('btnSidebarClose', 'click', closeSidebarDrawer);
+        on('sidebarBackdrop', 'click', closeSidebarDrawer);
+        on('btnReloadApp', 'click', reloadApp);
+        on('btnDismissUpdate', 'click', dismissUpdateNotice);
+        on('btnConfigBackup', 'click', backupAllData);
+        on('btnConfigRestore', 'click', () => byId('globalRestoreInput').click());
+        on('btnConfigOpenApi', 'click', () => openApiModal());
+        on('btnConfigOpenApiTop', 'click', () => openApiModal());
+        on('btnConfigOpenDrive', 'click', () => openDriveModal(null));
+        on('configProviderList', 'click', e => {
+          const btn = e.target.closest('[data-config-provider]');
+          if (btn) openApiModalFor(btn.getAttribute('data-config-provider'));
+        });
+        window.addEventListener('resize', () => { if (window.innerWidth >= 768) closeSidebarDrawer(); });
+      }
+
       function bindGlobalEvents() {
-        document.querySelectorAll('.ws-tab-btn').forEach(b => b.addEventListener('click', () => setWorkspace(b.getAttribute('data-workspace'))));
+        bindSidebarEvents();
 
         on('btnThemeToggle', 'click', () => {
           const dark = !document.documentElement.classList.contains('dark');
@@ -3505,22 +4008,10 @@ ${buildResumePlainText(doc)}`;
           if (!byId('confirmModal').classList.contains('hidden')) closeConfirmModal();
           else if (!byId('driveModal').classList.contains('hidden')) closeDriveModal();
           else if (!byId('apiModal').classList.contains('hidden')) closeApiModal();
+          else if (byId('appSidebar').classList.contains('is-open')) closeSidebarDrawer();
         });
 
-        on('btnGlobalBackup', 'click', () => {
-          const providers = {};
-          PROVIDER_ORDER.forEach(id => {
-            const c = state.api.providers[id];
-            providers[id] = { model: c.model, customModel: c.customModel, temperature: c.temperature, maxTokens: c.maxTokens };
-          });
-          downloadFile(JSON.stringify({
-            app: 'ai_consultant_studio', version: 1, exportedAt: new Date().toISOString(),
-            manuscript: state.manuscript, selectedPresetId: state.selectedPresetId, memo: state.memo,
-            rules: state.rules, resumeStore: state.resumeStore, writer: state.writer, polish: state.polish,
-            api: { activeProvider: state.api.activeProvider, providers }
-          }, null, 2), `AI컨설턴트Studio_백업_${todayStamp()}.json`, 'application/json;charset=utf-8');
-          showToast('전체 데이터를 백업했습니다. (API 키·엔드포인트 제외)', 'success');
-        });
+        on('btnGlobalBackup', 'click', backupAllData);
 
         bindFileInput('btnGlobalRestore', 'globalRestoreInput', file => readJsonFile(file, data => {
           if (!data.rules && !data.resumeStore && typeof data.manuscript !== 'string') {
@@ -4925,6 +5416,7 @@ ${body}`
       }
 
       function openDriveModal(file) {
+        closeSidebarDrawer();
         drive.pending = file || null;
         byId('driveClientId').value = drive.clientId;
         byId('driveOrigin').textContent = location.origin;
@@ -5016,11 +5508,16 @@ ${body}`
         bindDriveEvents();
 
         refreshAllUI();
-        setResumeView('edit');
-        setSubtab('lint');
-        setWorkspace('editor');
+        const savedNav = loadNavState();
+        Object.assign(lastWsBySection, savedNav.sectionWs || {});
+        initUpdateNotice();
+        applySidebarCollapsed(savedNav.collapsed);
+        setSubtab(savedNav.subtab);
+        setResumeView(savedNav.resumeView);
+        setWorkspace(savedNav.workspace);
         initNav();
         loadDriveSettings();
+        renderConfigWorkspace();
       }
 
       init();
