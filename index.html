@@ -466,10 +466,12 @@
       padding-bottom: calc(24px + env(safe-area-inset-bottom));
     }
     #welcomeGate.is-leaving { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    /* #welcomeGate의 display가 .hidden보다 세므로, 감출 때는 이 규칙으로 확실히 가린다 */
+    #welcomeGate.hidden, #worksBackdrop.hidden { display: none !important; }
     .wg-card {
-      width: 100%; max-width: 392px;
+      width: 100%; max-width: 420px;
       background: #FFFFFF; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px;
-      padding: 34px 28px 26px; text-align: center;
+      padding: 38px 32px 28px; text-align: center;
       box-shadow: 0 24px 60px -30px rgba(0,0,0,0.65);
     }
     .wg-mark {
@@ -481,7 +483,7 @@
     }
     .wg-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: #94A3B8; text-transform: uppercase; }
     .wg-title { font-size: 18px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; margin-top: 8px; line-height: 1.35; }
-    .wg-sub { font-size: 14px; color: var(--slate-mute); line-height: 1.6; margin-top: 6px; }
+    .wg-sub { font-size: 14px; color: var(--slate-mute); line-height: 1.65; margin-top: 7px; word-break: keep-all; }
     .wg-start {
       display: block; width: 100%; margin-top: 24px;
       padding: 13px 16px; border-radius: 10px; border: 0;
@@ -495,6 +497,7 @@
       margin-top: 14px; padding: 9px 10px;
       border: 1px solid var(--slate-line); border-radius: 8px; background: var(--slate-soft);
       font-size: 12px; font-weight: 600; color: #475569; line-height: 1.55;
+      word-break: keep-all;
     }
     html.dark .wg-card { background: #0F172A; border-color: #1E293B; }
     html.dark .wg-mark { background: #FFFFFF; color: #0F172A; }
