@@ -220,6 +220,15 @@
         margin: 0 !important;
         background: #ffffff !important;
       }
+      body.printing-portfolio .pf-hero { padding: 24px 26px !important; border-radius: 16px !important; }
+      body.printing-portfolio .pf-name { font-size: 30px !important; }
+      body.printing-portfolio .pf-kpis { gap: 8px !important; margin-top: 16px !important; }
+      body.printing-portfolio .pf-kpi { padding: 9px 12px !important; }
+      body.printing-portfolio .pf-kpi b { font-size: 18px !important; }
+      body.printing-portfolio .pf-section { margin-top: 16px !important; }
+      body.printing-portfolio .pf-h2 { margin: 0 0 9px !important; }
+      body.printing-portfolio .pf-card { padding: 14px 16px !important; margin-bottom: 5mm !important; }
+      body.printing-portfolio .pf-bullets { font-size: 11.5px !important; line-height: 1.55 !important; }
       body.printing-portfolio .pf-slides { display: block !important; overflow: visible !important; }
       body.printing-portfolio .pf-card {
         break-inside: avoid;
@@ -4179,7 +4188,7 @@ ${buildResumePlainText(doc)}`;
         .pf-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
         .pf-org{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
         .pf-period{font-size:11px;color:#64748b;white-space:nowrap}
-        .pf-role{margin:4px 0 0;font-size:12px;font-weight:700;color:var(--accent)}
+        .pf-card-role{margin:4px 0 0;font-size:12px;font-weight:700;color:var(--accent)}
         .pf-metrics{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
         .pf-metric{font-size:11px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px}
         .pf-bullets{margin:12px 0 0;padding-left:16px;font-size:13px;line-height:1.68;color:#334155}
@@ -4203,7 +4212,7 @@ ${buildResumePlainText(doc)}`;
               <div class="pf-card-head">
                 <div>
                   <h3 class="pf-org">${escapeHtml(p.org)}</h3>
-                  ${p.role ? `<p class="pf-role">${escapeHtml(p.role)}</p>` : ''}
+                  ${p.role ? `<p class="pf-card-role">${escapeHtml(p.role)}</p>` : ''}
                 </div>
                 ${p.period ? `<span class="pf-period">${escapeHtml(p.period)}</span>` : ''}
               </div>
