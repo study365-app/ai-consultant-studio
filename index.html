@@ -493,12 +493,13 @@
             <span class="text-[11px] text-slate-400 shrink-0">되돌리기로 취소</span>
           </div>
           <textarea id="writerExternalFeedback" rows="3" placeholder="예: 다른 AI나 편집자에게 받은 피드백을 그대로 붙여넣으세요 (장면 중복, 엔딩 훅, 분량, AI 표현 등)" class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnExternalFeedback" type="button" class="writer-run col-span-2 py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition">📝 피드백 반영해 원고 고치기</button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnExternalFeedback" type="button" class="writer-run col-span-3 py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition">📝 피드백 반영해 원고 고치기</button>
             <button id="btnCopyExternalFeedback" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition" aria-label="고친 원고 복사" title="고친 원고 복사">📋 복사</button>
             <button id="btnUndoExternalFeedback" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
+            <button id="btnClearExternalFeedback" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition" aria-label="피드백 입력 칸 한 번에 지우기" title="피드백 입력 칸을 한 번에 지웁니다">🧹 지우기</button>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">붙여넣은 지적을 하나도 빠뜨리지 않고 반영하되, 사건 순서·인물 이름·복선은 그대로 둡니다. 고친 원고는 위 원고 칸에 들어가고, 반영 전 원고는 [되돌리기]에 남습니다.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">붙여넣은 지적을 하나도 빠뜨리지 않고 반영하되, 사건 순서·인물 이름·복선은 그대로 둡니다. 고친 원고는 위 원고 칸에 들어가고, 반영 전 원고는 [되돌리기]에 남습니다. 붙여넣은 피드백은 [🧹 지우기]로 한 번에 비웁니다.</p>
         </div>
       </div>
 
@@ -1391,13 +1392,24 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v12';
-      const APP_RELEASE_NOTE = '소설·외부 피드백 원고가 중간에 잘리고 길이가 줄던 문제를 잡았습니다 — 출력 상한을 32,768토큰으로 올리고, 잘리면 자동으로 이어 써서 끝까지 받으며, 원래 분량을 지키게 했습니다';
+      const APP_VERSION = '2026.11.30-v13';
+      const APP_RELEASE_NOTE = '외부 피드백 입력 칸에 [🧹 지우기] 버튼을 넣었습니다 — 지난번에 붙여넣은 피드백을 한 번에 비우고 새로 받은 피드백을 바로 붙여넣을 수 있습니다';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v13',
+          date: '2026-11-30',
+          title: '외부 피드백 입력 칸 한 번에 지우기 — [🧹 지우기] 버튼으로 다 지우고 새 피드백 붙여넣기',
+          items: [
+            '소설 쓰기 화면 외부 피드백 카드에 [🧹 지우기] 버튼을 넣었습니다. [복사]·[되돌리기] 옆에 있어 피드백을 한 번에 비울 수 있습니다.',
+            '[🧹 지우기]를 누르면 피드백 입력 칸이 비워지고, 입력 칸에 커서가 바로 들어가 다음 피드백을 그대로 붙여넣을 수 있습니다.',
+            '지운 상태는 브라우저에 바로 저장되어 앱을 다시 열어도 지난번 피드백이 되살아나지 않습니다. 원고와 [되돌리기] 기록은 건드리지 않습니다.',
+            '피드백을 반영해 원고를 고치는 동안에는 [🧹 지우기]도 함께 잠겨, 고치는 중에 입력 칸을 잘못 비우지 않습니다.'
+          ]
+        },
         {
           version: '2026.11.30-v12',
           date: '2026-11-30',
@@ -5889,6 +5901,18 @@ ${text}`
         });
       }
 
+      // 외부 피드백 입력 칸을 한 번에 비운다 (원고·되돌리기 기록은 건드리지 않는다).
+      function clearExternalFeedback() {
+        const el = byId('writerExternalFeedback');
+        const had = String(el.value || '').trim().length > 0 || String(state.writer.externalFeedback || '').trim().length > 0;
+        el.value = '';
+        state.writer.externalFeedback = '';
+        saveWriterState();
+        saveManuscriptState();
+        try { el.focus(); } catch (e) {}
+        showToast(had ? '피드백 입력 칸을 비웠습니다.' : '피드백 입력 칸이 이미 비어 있습니다.', had ? 'success' : 'info');
+      }
+
       function undoEdit() {
         const key = state.writer.linked;
         if (undoStore[key] === undefined) return showToast('되돌릴 내용이 없습니다.', 'info');
@@ -5983,6 +6007,7 @@ ${text}`
         on('btnExternalFeedback', 'click', reviseWithFeedback);
         on('btnCopyExternalFeedback', 'click', () => copyToClipboard(byId('manuscriptInput').value, '원고를 복사했습니다.'));
         on('btnUndoExternalFeedback', 'click', undoEdit);
+        on('btnClearExternalFeedback', 'click', clearExternalFeedback);
         on('btnUndoFix', 'click', undoEdit);
         on('btnNavBack', 'click', () => history.back());
         on('btnCopySynopsis', 'click', () => copyToClipboard(w().synopsis, '시놉시스를 복사했습니다.'));
