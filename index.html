@@ -111,15 +111,7 @@
     .md-body th, .md-body td { border: 1px solid rgba(148,163,184,0.35); padding: 0.4rem 0.6rem; text-align: left; }
     .md-body th { background: rgba(148,163,184,0.14); font-weight: 700; }
 
-    /* iPhone/iPad Safari: 입력칸을 누를 때 화면이 자동 확대되는 현상 방지 */
-    @supports (-webkit-touch-callout: none) {
-      input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
-    }
-    /* 모바일(iPhone·Android)에서 입력칸 포커스 시 자동 확대 방지 — 16px 미만 금지 */
-    @media (max-width: 768px) {
-      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
-      select, textarea { font-size: 16px !important; }
-    }
+    /* 입력칸 글자 크기는 아래 v16 레이어에서 한 번만 정한다 — 데스크톱 14px · 좁은 화면 16px */
 
     /* =====================================================================
        좌측 사이드바 내비게이션 (데스크톱: 접기/펼치기 고정 컬럼 · 모바일: 슬라이드 드로어)
@@ -336,9 +328,13 @@
     html body [class*="text-[12"] { font-size: 12px !important; line-height: 1.5 !important; }
     html body [class*="text-[13"] { font-size: 14px !important; line-height: 1.6 !important; }
 
-    /* 입력칸은 iOS 자동 확대를 막기 위해 모든 화면 폭에서 16px */
+    /* 입력칸: 데스크톱 14px, 좁은 화면(≤768px)에서만 16px — iOS가 입력칸을 눌렀을 때 화면을 확대하지 않게 */
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
-    select, textarea { font-size: 16px !important; line-height: 1.5 !important; }
+    select, textarea { font-size: 14px !important; line-height: 1.5 !important; }
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+      select, textarea { font-size: 16px !important; }
+    }
 
     /* 본문 마크다운도 같은 스케일 */
     .md-body { font-size: 14px; line-height: 1.7; }
@@ -457,12 +453,112 @@
     /* 포트폴리오 테마도 같은 세 색 안에서만 움직인다 */
     .pf-hero { background: var(--navy) !important; }
 
+    /* =====================================================================
+       v16 — 웰컴 게이트 · 작업 서랍 · 파일 불러오기
+    ==================================================================== */
+    /* 앱을 열거나 새로고침할 때 한 번 서는 첫 화면 */
+    #welcomeGate {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 20px;
+      background: var(--navy);
+      padding-top: calc(24px + env(safe-area-inset-top));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    #welcomeGate.is-leaving { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .wg-card {
+      width: 100%; max-width: 392px;
+      background: #FFFFFF; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px;
+      padding: 34px 28px 26px; text-align: center;
+      box-shadow: 0 24px 60px -30px rgba(0,0,0,0.65);
+    }
+    .wg-mark {
+      width: 56px; height: 56px; margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--navy); color: #FFFFFF;
+      border-radius: 12px; font-size: 28px; font-weight: 800; line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .wg-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: #94A3B8; text-transform: uppercase; }
+    .wg-title { font-size: 18px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; margin-top: 8px; line-height: 1.35; }
+    .wg-sub { font-size: 14px; color: var(--slate-mute); line-height: 1.6; margin-top: 6px; }
+    .wg-start {
+      display: block; width: 100%; margin-top: 24px;
+      padding: 13px 16px; border-radius: 10px; border: 0;
+      background: var(--royal); color: #FFFFFF;
+      font-size: 14px; font-weight: 800;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .wg-start:hover { background: #1E40AF; }
+    .wg-start:active { transform: scale(0.99); }
+    .wg-note {
+      margin-top: 14px; padding: 9px 10px;
+      border: 1px solid var(--slate-line); border-radius: 8px; background: var(--slate-soft);
+      font-size: 12px; font-weight: 600; color: #475569; line-height: 1.55;
+    }
+    html.dark .wg-card { background: #0F172A; border-color: #1E293B; }
+    html.dark .wg-mark { background: #FFFFFF; color: #0F172A; }
+    html.dark .wg-title { color: #FFFFFF; }
+    html.dark .wg-note { background: #0B1220; border-color: #1E293B; color: #CBD5E1; }
+    body.welcome-open { overflow: hidden; }
+
+    /* 이전 작업 서랍 — 오른쪽에서 열린다 */
+    #worksDrawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 65;
+      width: 400px; max-width: 92vw;
+      display: flex; flex-direction: column;
+      background: #FFFFFF; border-left: 1px solid var(--slate-line);
+      box-shadow: -24px 0 60px -40px rgba(15,23,42,0.55);
+      transform: translateX(102%); transition: transform 0.22s ease;
+    }
+    #worksDrawer.is-open { transform: translateX(0); }
+    html.dark #worksDrawer { background: #0F172A; border-left-color: #1E293B; }
+    #worksBackdrop {
+      position: fixed; inset: 0; z-index: 62;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .work-item {
+      border: 1px solid var(--slate-line); border-radius: 8px;
+      padding: 11px 12px; background: #FFFFFF;
+    }
+    .work-item:hover { border-color: #CBD5E1; background: var(--slate-soft); }
+    html.dark .work-item { background: #0B1220; border-color: #1E293B; }
+    .work-title { font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.4; }
+    html.dark .work-title { color: #FFFFFF; }
+    .work-meta { font-size: 12px; color: var(--slate-mute); margin-top: 3px; line-height: 1.5; }
+    .work-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .work-chip {
+      padding: 2px 6px; border: 1px solid var(--slate-line); border-radius: 4px;
+      font-size: 12px; font-weight: 700; color: #475569; background: var(--slate-soft);
+    }
+
+    /* 이력서 파일 불러오기 줄 */
+    #resumeFileStatus { color: var(--slate-mute); }
+
+    @media print {
+      #welcomeGate, #worksDrawer, #worksBackdrop { display: none !important; }
+    }
+
     @media print {
       html, body, body *, button, input, select, textarea { font-family: var(--font-sans) !important; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen">
+
+  <!-- =========================================================================
+       v16 웰컴 게이트 — 앱을 열거나 새로고침할 때마다 한 번 서는 첫 화면
+  ========================================================================= -->
+  <div id="welcomeGate" class="no-print" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="wg-card">
+      <div class="wg-mark" aria-hidden="true">A</div>
+      <p class="wg-kicker">Executive Career</p>
+      <h1 id="welcomeTitle" class="wg-title">AI 커리어 스튜디오</h1>
+      <p class="wg-sub">이력서 · 채용공고 · 경력기술서 · 포트폴리오 · 면접을 한 곳에서 준비합니다.</p>
+      <button id="btnWelcomeStart" type="button" class="wg-start">시작하기</button>
+      <p id="welcomeKeepNote" class="wg-note hidden">🔒 기존 이력·작업 데이터는 안전하게 보관되며 유실되지 않습니다</p>
+    </div>
+  </div>
 
   <!-- =========================================================================
        좌측 사이드바 내비게이션 (데스크톱: 접기/펼치기 · 모바일: 슬라이드 드로어)
@@ -561,12 +657,8 @@
       </div>
     </nav>
 
-    <!-- 하단: AI 상태 + 접기/펼치기 -->
-    <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5">
-      <button id="btnSidebarApi" type="button" title="AI API 연결 설정 열기" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
-        <span id="sbApiDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
-        <span id="sbApiLabel" class="sb-text flex-1 truncate text-[11px] font-bold text-slate-600 dark:text-slate-300 text-left">AI API 미설정</span>
-      </button>
+    <!-- 하단: 접기/펼치기 -->
+    <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-2.5">
       <button id="btnSidebarCollapse" type="button" aria-label="사이드바 접기" aria-expanded="true" title="사이드바 접기/펼치기" class="hidden md:flex items-center gap-2 w-full px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition">
         <svg id="sbCollapseIcon" class="w-4 h-4 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="16" rx="2.5" />
@@ -616,14 +708,13 @@
 
       <!-- 우측: AI API 상태 + 전역 백업/복원 + 새로고침 + 다크모드 -->
       <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
-        <!-- 현재 연결된 AI 프로바이더/모델 상태 배지 버튼 -->
-        <button id="btnOpenApiModal" type="button" title="AI API 연결 설정 열기" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition max-w-[150px] sm:max-w-[230px]">
-          <span id="headerApiDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
-          <span id="headerApiLabel" class="truncate">AI API 미설정</span>
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- AI 설정 열기 — 모델·키 상태는 여기 표시하지 않고 설정 안에서만 본다 -->
+        <button id="btnOpenApiModal" type="button" title="AI 연결 설정 열기" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
+          <span class="hidden sm:inline">AI 설정</span>
         </button>
 
         <button id="btnGlobalBackup" type="button" title="전체 데이터 JSON 백업 (API 키 제외)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
@@ -694,6 +785,11 @@
           <p id="configActiveProvider" class="text-sm font-extrabold text-slate-900 dark:text-white break-words">Gemini · gemini-3.8-flash</p>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">모델과 응답 속도는 이력서·경력기술서·포트폴리오·면접 화면에서도 바로 바꿀 수 있습니다.</p>
         </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-200">처음 한 번만, 30초면 됩니다</p>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">1. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Google AI 무료 키 받기</a> → 2. 붙여넣기 → 3. 완료</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">붙여넣은 키는 이 브라우저에만 저장되고 새로고침해도 유지됩니다.</p>
+        </div>
         <div id="configProviderList" class="grid grid-cols-2 gap-1.5"></div>
         <button id="btnConfigOpenApi" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">AI API 연결 설정 열기</button>
       </div>
@@ -754,6 +850,19 @@
   <section id="workspace-resume" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
     <!-- 상단 통합 툴바 -->
     <div id="resumeToolbar" class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 no-print">
+      <!-- 이력서 파일 불러오기 — PDF·TXT·사진을 넣으면 칸이 자동으로 채워진다 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btnImportResumeFile" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 transition shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V3m0 0L7.5 7.5M12 3l4.5 4.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 15v3.75A2.25 2.25 0 006 21h12a2.25 2.25 0 002.25-2.25V15" /></svg>
+            <span>이력서 파일 불러오기 (PDF · TXT · 사진)</span>
+          </button>
+          <input type="file" id="resumeFileInput" accept=".pdf,.txt,.md,text/plain,application/pdf,image/*" class="hidden" />
+          <span id="resumeFileStatus" class="text-xs truncate"></span>
+        </div>
+        <p class="text-xs text-slate-400 dark:text-slate-500">파일을 넣으면 이름·경력·역량 칸을 자동으로 채웁니다</p>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-1.5 flex-wrap flex-1 min-w-[220px]">
           <span class="text-xs font-bold text-slate-500 dark:text-slate-400">문서 버전:</span>
@@ -765,8 +874,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnSaveWork" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition" title="지금 작업을 회사·직무 이름으로 저장">현재 작업 저장</button>
+          <button id="btnOpenWorks" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" title="저장한 작업 목록 열기">이전 작업 불러오기</button>
           <button id="btnCopyResumeToolbar" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 텍스트 복사" title="이력서 전체 텍스트 복사">복사</button>
-          <button id="btnSampleResume" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">샘플 불러오기</button>
+          <button id="btnSampleResume" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">샘플 불러오기</button>
         </div>
       </div>
 
@@ -1441,10 +1552,9 @@
       <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>멀티 AI API 통합 연결 허브</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">8 Providers</span>
+            <span>AI 연결 설정</span>
           </h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">원하는 AI 프로바이더를 선택해 API 키와 모델을 설정하세요. (초록 점 = 연결 정보 등록됨)</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">쓰던 AI가 있으면 그 키를 넣어도 됩니다. 키는 이 브라우저에만 저장되고 서버로 보내지지 않습니다.</p>
         </div>
         <button id="btnCloseApiModal" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1488,6 +1598,7 @@
                 </svg>
               </button>
             </div>
+            <p id="apiKeySavedHint" class="text-[11px] text-slate-400 dark:text-slate-500">입력하면 바로 저장됩니다 · 새로고침해도 유지</p>
           </div>
 
           <!-- 모델 프리셋 + 직접 입력 -->
@@ -1626,6 +1737,56 @@
     </div>
   </div>
 
+  <!-- ================= v16 AI 연결 안내 (키가 없을 때 그 자리에서) ================= -->
+  <div id="aiSetupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="aiSetupTitle">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-4">
+      <div>
+        <h3 id="aiSetupTitle" class="text-base font-extrabold text-slate-900 dark:text-white">AI를 한 번만 연결해 주세요</h3>
+        <p id="aiSetupBody" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">이 기능은 AI가 글을 씁니다. Google AI 무료 키를 붙여넣으면 바로 됩니다.<br />1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Google AI 무료 키 받기</a>
+        <button id="btnAiSetupPaste" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">키 붙여넣기</button>
+        <button id="btnAiSetupLater" type="button" class="w-full py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">나중에</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= v16 현재 작업 저장 ================= -->
+  <div id="workSaveModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="workSaveTitle">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-3.5">
+      <div>
+        <h3 id="workSaveTitle" class="text-base font-extrabold text-slate-900 dark:text-white">현재 작업 저장</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">지원 기업·직무와 지금까지의 이력서, 직무적합성 진단, 경력기술서·포트폴리오·면접 결과를 한 묶음으로 저장합니다.</p>
+      </div>
+      <div class="space-y-1">
+        <label for="workTitleInput" class="block text-xs font-bold text-slate-700 dark:text-slate-200">작업 이름</label>
+        <input id="workTitleInput" type="text" placeholder="예: 넥스트커머스 · 중화권 사업개발 PM" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <p id="workSaveHint" class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnWorkSaveCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">취소</button>
+        <button id="btnWorkSaveConfirm" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= v16 이전 작업 서랍 ================= -->
+  <div id="worksBackdrop" class="hidden no-print" aria-hidden="true"></div>
+  <aside id="worksDrawer" class="no-print" aria-label="이전 작업">
+    <div class="shrink-0 flex items-start justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+      <div class="min-w-0">
+        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">이전 작업</h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">저장한 작업을 고르면 그대로 다시 불러옵니다.</p>
+      </div>
+      <button id="btnWorksClose" type="button" aria-label="이전 작업 닫기" class="shrink-0 p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+    </div>
+    <div id="worksList" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2"></div>
+    <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-3">
+      <button id="btnWorksSaveCurrent" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">현재 작업 저장</button>
+    </div>
+  </aside>
+
   <!-- ================= 토스트 알림 컨테이너 ================= -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none no-print"></div>
 
@@ -1645,17 +1806,27 @@
         JOBS: 'ai_consultant_studio_jobs_v1',
         API_SETTINGS: 'ai_consultant_studio_api_v4',
         DRIVE: 'ai_consultant_studio_drive_v1',
-        NAV: 'ai_consultant_studio_nav_v3'
+        NAV: 'ai_consultant_studio_nav_v3',
+        // 회사·직무별로 저장해 둔 작업 묶음 (v16)
+        WORKS: 'career_saved_works_v1'
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = 'v15';
-      const APP_RELEASE_NOTE = '채용공고를 실시간으로 찾아 0~100점 직무적합성 진단까지 해 주고, 화면 전체를 남색과 흰색 중심으로 정리했습니다.';
+      const APP_VERSION = 'v16';
+      const APP_RELEASE_NOTE = '이력서 파일을 넣으면 칸이 자동으로 채워지고, 회사·직무별 작업을 저장해 언제든 다시 불러올 수 있습니다.';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: 'v16',
+          title: '이력서 파일 자동 채우기 · 작업 저장과 불러오기',
+          items: [
+            'PDF·사진·TXT 이력서를 넣으면 이름·경력·역량 칸이 자동으로 채워집니다.',
+            '회사·직무별 작업을 저장해 두고 진단·포트폴리오·면접 준비를 그대로 다시 불러옵니다.'
+          ]
+        },
         {
           version: 'v15',
           title: '채용공고 자동 탐색 · 직무적합성 진단 · 이그제큐티브 리디자인',
@@ -2052,6 +2223,9 @@
         jobs: getDefaultJobs(),
         fitStrategies: [],
         portfolioBuilt: false,
+        // v16 — 회사·직무별로 저장해 둔 작업과, AI 연결을 기다리는 파일
+        works: [],
+        pendingResumeFile: null,
         // 대화 컨텍스트 및 실행 컨트롤러 (도구별 분리)
         chats: {
           resume: newChat(), career: newChat(), portfolio: newChat(), interview: newChat()
@@ -2069,6 +2243,9 @@
             Object.keys(toSave.providers).forEach(k => { toSave.providers[k].apiKey = ''; });
           }
           localStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(toSave));
+          // 브라우저가 localStorage를 막아 둔 경우(사생활 보호 모드 등)에도 새로고침에 키가
+          // 살아 있도록 같은 값을 sessionStorage에도 둔다. 저장을 끄면 이 세션에만 둔다.
+          sessionStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(state.api));
         } catch (e) {}
       }
 
@@ -2107,6 +2284,20 @@
                 state.api.providers[id] = Object.assign(def.providers[id], p.providers[id] || {});
               });
             }
+          }
+        } catch (e) {}
+
+        // 저장된 키가 비어 있으면 같은 탭의 sessionStorage 사본에서 되살린다.
+        try {
+          const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS) || 'null');
+          if (sess && sess.providers) {
+            PROVIDER_ORDER.forEach(id => {
+              const cur = state.api.providers[id];
+              const s = sess.providers[id];
+              if (!cur || !s) return;
+              if (!String(cur.apiKey || '').trim() && String(s.apiKey || '').trim()) cur.apiKey = s.apiKey;
+              if (!String(cur.customModel || '').trim() && String(s.customModel || '').trim()) cur.customModel = s.customModel;
+            });
           }
         } catch (e) {}
 
@@ -2691,7 +2882,7 @@
       // maxTokens(선택): 호출마다 저장된 Max Tokens 대신 이 값을 씁니다(집필·피드백 반영의 32,768 보장용).
       // grounding(선택): Gemini에서만 실제 웹 검색(google_search) 도구를 붙입니다. 모델·요금제가 거부하면
       //                  도구를 빼고 한 번 더 요청하며, 결과에 groundingDropped=true로 알려 줍니다.
-      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed, maxTokens: maxTokensOverride, grounding, onGrounding }) {
+      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed, maxTokens: maxTokensOverride, grounding, onGrounding, inline }) {
         let groundingDropped = false;
         let groundingMeta = null;
         // 속도를 넘기지 않은 호출은 앱의 현재 선택값을 쓰고, 값이 없거나 잘못됐으면 '빠름'(LOW).
@@ -2706,6 +2897,11 @@
         const maxTokens = Math.max(256, Math.min(PROVIDER_MAX_OUTPUT_TOKENS[providerId] || DEFAULT_MAX_TOKENS, requestedMaxTokens));
         const system = (systemPrompt || '').trim() ? systemPrompt : '';
         const turns = messages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
+
+        // PDF·사진처럼 파일을 통째로 읽어야 하는 요청은 Gemini inlineData로만 보낸다.
+        if (inline && inline.data && def.type !== 'gemini') {
+          throw new Error('PDF·사진은 Google Gemini로 읽습니다. AI 설정에서 Gemini 키를 넣어 주세요.');
+        }
 
         if (!def.keyOptional && !apiKey) {
           throw new Error(`${def.name}의 API 키가 설정되지 않았습니다. 상단 [API 설정]에서 키를 입력하거나, [프롬프트 복사]로 외부 AI를 이용해 주세요.`);
@@ -2757,8 +2953,14 @@
 
           // 1) Google Gemini API
           if (def.type === 'gemini') {
+            const contents = turns.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+            // 첨부 파일(PDF·사진)은 마지막 사용자 턴에 inlineData(base64)로 붙인다.
+            if (inline && inline.data) {
+              const target = contents.filter(c => c.role === 'user').pop();
+              if (target) target.parts.push({ inlineData: { mime_type: inline.mimeType || 'application/pdf', data: inline.data } });
+            }
             const payload = {
-              contents: turns.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+              contents,
               generationConfig: { maxOutputTokens: maxTokens }
             };
             if (useTemp) payload.generationConfig.temperature = temperature;
@@ -3533,20 +3735,7 @@ ${buildResumePlainText(doc)}`;
       // =========================================================================
       function syncApiStatusUI() {
         const activeId = state.api.activeProvider;
-        const def = AI_PROVIDERS[activeId];
-        const model = getProviderEffectiveModel(activeId);
-        const ready = isProviderConfigured(activeId);
-
-        const dot = document.getElementById('headerApiDot');
-        const lbl = document.getElementById('headerApiLabel');
-        dot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'}`;
-        lbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} (키 미설정)`;
-
-        // 사이드바 하단 AI 상태
-        const sbDot = document.getElementById('sbApiDot');
-        if (sbDot) sbDot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'}`;
-        const sbLbl = document.getElementById('sbApiLabel');
-        if (sbLbl) sbLbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} · 키 미설정`;
+        // 헤더·사이드바에는 모델·키 상태를 적지 않는다. 상태는 AI · Drive 설정 안에서만 본다.
         if (state.workspace === 'config') renderConfigWorkspace();
 
         // 탭 1, 탭 3의 빠른 프로바이더/모델 드롭다운 동기화
@@ -4078,8 +4267,7 @@ ${buildResumePlainText(doc)}`;
 
       function ensureProviderReady() {
         if (isProviderConfigured(state.api.activeProvider)) return true;
-        showToast(`${AI_PROVIDERS[state.api.activeProvider].name}의 API 키를 먼저 설정해 주세요.`, 'info');
-        openApiModal();
+        openAiSetupModal();
         return false;
       }
 
@@ -4145,7 +4333,7 @@ ${buildResumePlainText(doc)}`;
         });
         downloadFile(JSON.stringify({
           app: 'ai_consultant_studio', version: 2, exportedAt: new Date().toISOString(),
-          resumeStore: state.resumeStore, jobs: state.jobs,
+          resumeStore: state.resumeStore, jobs: state.jobs, works: state.works,
           api: { activeProvider: state.api.activeProvider, providers }
         }, null, 2), `AI커리어스튜디오_백업_${todayStamp()}.json`, 'application/json;charset=utf-8');
         showToast('전체 데이터를 백업했습니다. (API 키·엔드포인트 제외)', 'success');
@@ -4188,7 +4376,7 @@ ${buildResumePlainText(doc)}`;
             closeSidebarDrawer();
           });
         });
-        on('btnSidebarBrand', 'click', () => setSection('resume'));        on('btnSidebarApi', 'click', () => openApiModal());
+        on('btnSidebarBrand', 'click', () => setSection('resume'));
         on('btnSidebarCollapse', 'click', toggleSidebarCollapsed);
         on('btnSidebarOpen', 'click', openSidebarDrawer);
         on('btnSidebarClose', 'click', closeSidebarDrawer);
@@ -4204,6 +4392,22 @@ ${buildResumePlainText(doc)}`;
         on('btnConfigRestore', 'click', () => byId('globalRestoreInput').click());
         on('btnConfigOpenApi', 'click', () => openApiModal());
         on('btnConfigOpenApiTop', 'click', () => openApiModal());
+
+        // v16 — 웰컴 게이트 · AI 연결 안내 · 작업 저장/불러오기 · 이력서 파일
+        on('btnWelcomeStart', 'click', closeWelcomeGate);
+        on('btnAiSetupPaste', 'click', () => { closeAiSetupModal(); openApiModal(); });
+        on('btnAiSetupLater', 'click', closeAiSetupModal);
+        on('aiSetupModal', 'click', e => { if (e.target.id === 'aiSetupModal') closeAiSetupModal(); });
+        on('btnSaveWork', 'click', openWorkSaveModal);
+        on('btnWorksSaveCurrent', 'click', () => { closeWorksDrawer(); openWorkSaveModal(); });
+        on('btnWorkSaveCancel', 'click', closeWorkSaveModal);
+        on('btnWorkSaveConfirm', 'click', confirmWorkSave);
+        onEnter('workTitleInput', confirmWorkSave);
+        on('workSaveModal', 'click', e => { if (e.target.id === 'workSaveModal') closeWorkSaveModal(); });
+        on('btnOpenWorks', 'click', openWorksDrawer);
+        on('btnWorksClose', 'click', closeWorksDrawer);
+        on('worksBackdrop', 'click', closeWorksDrawer);
+        bindFileInput('btnImportResumeFile', 'resumeFileInput', file => { importResumeFile(file); });
         on('btnConfigOpenDrive', 'click', () => openDriveModal(null));
         on('configProviderList', 'click', e => {
           const btn = e.target.closest('[data-config-provider]');
@@ -4231,6 +4435,9 @@ ${buildResumePlainText(doc)}`;
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
           if (!byId('changelogModal').classList.contains('hidden')) closeChangelog();
+          else if (!byId('workSaveModal').classList.contains('hidden')) closeWorkSaveModal();
+          else if (!byId('aiSetupModal').classList.contains('hidden')) closeAiSetupModal();
+          else if (byId('worksDrawer').classList.contains('is-open')) closeWorksDrawer();
           else if (!byId('confirmModal').classList.contains('hidden')) closeConfirmModal();
           else if (!byId('driveModal').classList.contains('hidden')) closeDriveModal();
           else if (!byId('apiModal').classList.contains('hidden')) closeApiModal();
@@ -4246,6 +4453,7 @@ ${buildResumePlainText(doc)}`;
           openConfirmModal('전체 데이터 복원', '현재 이력서·경력 메모·포트폴리오 설정을 백업 파일 내용으로 교체합니다. 계속할까요?', () => {
             if (data.resumeStore) state.resumeStore = normalizeResumeStore(data.resumeStore);
             if (data.jobs) state.jobs = normalizeJobs(data.jobs);
+            if (data.works) { state.works = normalizeWorks(data.works); saveWorks(); renderWorksList(); }
             const api = data.api || {};
             if (PROVIDER_ORDER.includes(api.activeProvider)) state.api.activeProvider = api.activeProvider;
             PROVIDER_ORDER.forEach(id => {
@@ -4281,6 +4489,13 @@ ${buildResumePlainText(doc)}`;
         document.body.classList.remove('overflow-hidden');
         saveApiState();
         syncApiStatusUI();
+        // 키를 넣고 설정을 닫으면, 그 전에 고른 이력서 파일을 이어서 읽는다.
+        const pending = state.pendingResumeFile;
+        if (pending && (isProviderConfigured(state.api.activeProvider) || isProviderConfigured('gemini'))) {
+          state.pendingResumeFile = null;
+          return importResumeFile(pending);
+        }
+        return null;
       }
 
       // =========================================================================
@@ -5782,6 +5997,14 @@ ${buildPortfolioText(m)}`;
         const cfg = () => state.api.providers[state.modalSelectedProvider];
         const bindCfg = (id, evt, apply) => on(id, evt, e => { apply(cfg(), e.target); saveApiState(); syncApiStatusUI(); updateTemperatureHint(); });
         bindCfg('apiKeyInput', 'input', (c, t) => { c.apiKey = cleanApiKey(t.value); });
+        // 키를 넣는 즉시 저장했다는 것을 화면에서도 알려 준다.
+        on('apiKeyInput', 'input', e => {
+          const hint = byId('apiKeySavedHint');
+          if (!hint) return;
+          hint.textContent = String(e.target.value || '').trim()
+            ? '저장했습니다 · 새로고침해도 유지됩니다'
+            : '입력하면 바로 저장됩니다 · 새로고침해도 유지';
+        });
         bindCfg('apiModelSelect', 'change', (c, t) => { c.model = t.value; });
         bindCfg('apiCustomModelInput', 'input', (c, t) => { c.customModel = t.value.trim(); });
         bindCfg('apiEndpointInput', 'input', (c, t) => { c.endpoint = t.value.trim(); });
@@ -6051,6 +6274,604 @@ ${buildPortfolioText(m)}`;
         });
       }
 
+      // =========================================================================
+      // 11. v16 — 웰컴 게이트 · 이력서 파일 자동 채우기 · 작업 저장/불러오기
+      // =========================================================================
+
+      // ---------- 웰컴 게이트 (앱을 열거나 새로고침할 때마다) ----------
+      function docHasContent(doc) {
+        if (!doc || typeof doc !== 'object') return false;
+        const p = doc.profile || {};
+        if (['name', 'role', 'targetOrg', 'email', 'phone', 'link', 'summary'].some(k => String(p[k] || '').trim())) return true;
+        return !!(asTextList(doc.skills).length || asList(doc.careers).length || asList(doc.credentials).length
+          || String(doc.bio || '').trim() || String(doc.jdText || '').trim());
+      }
+
+      // 처음 오는 사람에게는 '보관' 안내를 보이지 않는다. 저장된 이력서·작업·키가 있을 때만.
+      function hasSavedUserData() {
+        try {
+          const res = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESUME_STORE) || 'null');
+          if (res && Array.isArray(res.docs) && res.docs.some(docHasContent)) return true;
+        } catch (e) {}
+        try {
+          const works = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKS) || '[]');
+          if (Array.isArray(works) && works.length) return true;
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.API_SETTINGS) || sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS);
+          const api = raw ? JSON.parse(raw) : null;
+          if (api && api.providers) {
+            if (Object.keys(api.providers).some(k => String((api.providers[k] || {}).apiKey || '').trim())) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function initWelcomeGate() {
+        const gate = byId('welcomeGate');
+        if (!gate) return;
+        const note = byId('welcomeKeepNote');
+        if (note) note.classList.toggle('hidden', !hasSavedUserData());
+        gate.classList.remove('hidden', 'is-leaving');
+        document.body.classList.add('welcome-open');
+        const start = byId('btnWelcomeStart');
+        if (start && typeof start.focus === 'function') { try { start.focus(); } catch (e) {} }
+      }
+
+      function closeWelcomeGate() {
+        const gate = byId('welcomeGate');
+        if (!gate || gate.classList.contains('hidden')) return;
+        gate.classList.add('is-leaving');
+        document.body.classList.remove('welcome-open');
+        setTimeout(() => gate.classList.add('hidden'), 200);
+      }
+
+      // ---------- AI 연결 안내 (키 없이 AI 기능을 누를 때) ----------
+      function openAiSetupModal(message) {
+        const el = byId('aiSetupModal');
+        if (!el) return false;
+        const body = byId('aiSetupBody');
+        if (body && message) body.textContent = message;
+        el.classList.remove('hidden');
+        return false;
+      }
+
+      function closeAiSetupModal() {
+        const el = byId('aiSetupModal');
+        if (el) el.classList.add('hidden');
+      }
+
+      // ---------- 저장한 작업 (회사·직무별) ----------
+      function normalizeWorks(raw) {
+        const list = Array.isArray(raw) ? raw.filter(x => x && typeof x === 'object') : [];
+        return list.map(w => {
+          const t = w.targetJob && typeof w.targetJob === 'object' ? w.targetJob : {};
+          const fit = w.jobFitReport && typeof w.jobFitReport === 'object' ? w.jobFitReport : {};
+          const c = w.careerDescOutput && typeof w.careerDescOutput === 'object' ? w.careerDescOutput : {};
+          const p = w.portfolioData && typeof w.portfolioData === 'object' ? w.portfolioData : {};
+          const iv = w.interviewOutput && typeof w.interviewOutput === 'object' ? w.interviewOutput : {};
+          return {
+            id: asText(w.id) || makeId('work'),
+            title: asText(w.title) || '이름 없는 작업',
+            savedAt: asText(w.savedAt),
+            targetJob: { company: asText(t.company), role: asText(t.role), jd: asText(t.jd), url: asText(t.url) },
+            jobFitReport: {
+              fit: fit.fit ? normalizeFit(fit.fit) : null,
+              text: asText(fit.text), posting: asInt(fit.posting, -1), at: asText(fit.at)
+            },
+            careerDescOutput: {
+              material: asText(c.material), target: asText(c.target), org: asText(c.org), jd: asText(c.jd),
+              action: asText(c.action), text: asText(c.text)
+            },
+            portfolioData: {
+              docId: asText(p.docId), headline: asText(p.headline), memo: asText(p.memo),
+              theme: ['modern', 'classic', 'creative'].includes(p.theme) ? p.theme : 'modern',
+              picked: asTextList(p.picked), built: !!p.built, text: asText(p.text)
+            },
+            interviewOutput: {
+              material: asText(iv.material), target: asText(iv.target), org: asText(iv.org), jd: asText(iv.jd),
+              action: asText(iv.action), text: asText(iv.text)
+            },
+            resumeSnapshot: w.resumeSnapshot && typeof w.resumeSnapshot === 'object' ? w.resumeSnapshot : null
+          };
+        });
+      }
+
+      function loadWorks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.WORKS);
+          state.works = raw ? normalizeWorks(JSON.parse(raw)) : [];
+        } catch (e) { state.works = []; }
+      }
+
+      function saveWorks() {
+        try { localStorage.setItem(STORAGE_KEYS.WORKS, JSON.stringify(state.works)); } catch (e) {}
+      }
+
+      function workDefaultTitle(doc) {
+        const d = doc || getActiveResumeDoc();
+        const s = state.jobs.search || {};
+        const company = String(d.profile.targetOrg || s.company || '').trim();
+        const role = String(d.profile.role || s.role || '').trim();
+        if (company && role) return `${company} · ${role}`;
+        return role || company || d.docTitle || '내 작업';
+      }
+
+      function workSavedLabel(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function workChips(w) {
+        const chips = [];
+        if (docHasContent(w.resumeSnapshot)) chips.push('이력서');
+        const fit = w.jobFitReport && w.jobFitReport.fit;
+        if (fit) chips.push(`진단 ${fit.score}점`);
+        if (w.careerDescOutput && w.careerDescOutput.text) chips.push('경력기술서');
+        if (w.portfolioData && (w.portfolioData.built || w.portfolioData.text)) chips.push('포트폴리오');
+        if (w.interviewOutput && w.interviewOutput.text) chips.push('면접');
+        return chips.length ? chips : ['이력서'];
+      }
+
+      function buildWorkSnapshot(title) {
+        const doc = getActiveResumeDoc();
+        const s = state.jobs.search || {};
+        return {
+          id: makeId('work'),
+          title: String(title || workDefaultTitle(doc)).trim().slice(0, 80),
+          savedAt: new Date().toISOString(),
+          targetJob: {
+            company: doc.profile.targetOrg || s.company || '',
+            role: doc.profile.role || s.role || '',
+            jd: doc.jdText || s.jd || '',
+            url: asText(s.url)
+          },
+          jobFitReport: {
+            fit: s.fit ? JSON.parse(JSON.stringify(s.fit)) : null,
+            text: asText(s.fitText), posting: asInt(s.fitPosting, -1), at: asText(s.at)
+          },
+          careerDescOutput: Object.assign({}, state.jobs.career, { text: getLatestAssistantText('career') }),
+          portfolioData: Object.assign({}, state.jobs.portfolio, { built: !!state.portfolioBuilt, text: getLatestAssistantText('portfolio') }),
+          interviewOutput: Object.assign({}, state.jobs.interview, { text: getLatestAssistantText('interview') }),
+          resumeSnapshot: JSON.parse(JSON.stringify(doc))
+        };
+      }
+
+      function saveCurrentWork(title) {
+        const work = buildWorkSnapshot(title);
+        const same = state.works.find(w => w.title === work.title && w.resumeSnapshot && work.resumeSnapshot
+          && w.resumeSnapshot.id === work.resumeSnapshot.id);
+        if (same) {
+          work.id = same.id;
+          state.works = state.works.map(w => (w.id === same.id ? work : w));
+        } else {
+          state.works.unshift(work);
+        }
+        state.works = state.works.slice(0, 50);
+        saveWorks();
+        renderWorksList();
+        showToast(`'${work.title}' 작업을 저장했습니다.`, 'success');
+        return work;
+      }
+
+      function openWorkSaveModal() {
+        const doc = getActiveResumeDoc();
+        const input = byId('workTitleInput');
+        if (input) input.value = workDefaultTitle(doc);
+        const hint = byId('workSaveHint');
+        if (hint) {
+          const s = state.jobs.search || {};
+          const parts = [docHasContent(doc) ? '이력서 포함' : '이력서 비어 있음'];
+          if (s.fit) parts.push(`직무적합성 진단 ${s.fit.score}점`);
+          if (getLatestAssistantText('career')) parts.push('경력기술서');
+          if (getLatestAssistantText('portfolio') || state.portfolioBuilt) parts.push('포트폴리오');
+          if (getLatestAssistantText('interview')) parts.push('면접 준비');
+          hint.textContent = parts.join(' · ');
+        }
+        byId('workSaveModal').classList.remove('hidden');
+        setTimeout(() => { try { byId('workTitleInput').focus(); byId('workTitleInput').select(); } catch (e) {} }, 30);
+      }
+
+      function closeWorkSaveModal() {
+        const el = byId('workSaveModal');
+        if (el) el.classList.add('hidden');
+      }
+
+      function confirmWorkSave() {
+        const input = byId('workTitleInput');
+        const title = String((input && input.value) || '').trim() || workDefaultTitle(getActiveResumeDoc());
+        saveCurrentWork(title);
+        closeWorkSaveModal();
+      }
+
+      function renderWorksList() {
+        const box = byId('worksList');
+        if (!box) return;
+        if (!state.works.length) {
+          box.innerHTML = `<div class="empty-note"><p>저장한 작업이 없습니다</p><p>회사·직무별로 저장해 두면 이전 진단과 준비 내용을 그대로 불러옵니다.</p></div>`;
+          return;
+        }
+        box.innerHTML = state.works.map(w => `
+          <div class="work-item" data-work-id="${escapeHtml(w.id)}">
+            <p class="work-title">${escapeHtml(w.title)}</p>
+            <p class="work-meta">${escapeHtml(workSavedLabel(w.savedAt))}${w.targetJob && w.targetJob.company ? ` · ${escapeHtml(w.targetJob.company)}` : ''}</p>
+            <div class="work-chips">${workChips(w).map(c => `<span class="work-chip">${escapeHtml(c)}</span>`).join('')}</div>
+            <div class="flex items-center gap-1.5 mt-2.5">
+              <button type="button" data-load-work="${escapeHtml(w.id)}" class="px-2.5 py-1.5 rounded-lg text-[12px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">불러오기</button>
+              <button type="button" data-del-work="${escapeHtml(w.id)}" class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">삭제</button>
+            </div>
+          </div>`).join('');
+        box.querySelectorAll('[data-load-work]').forEach(b => b.addEventListener('click', () => restoreWork(b.getAttribute('data-load-work'))));
+        box.querySelectorAll('[data-del-work]').forEach(b => b.addEventListener('click', () => deleteWork(b.getAttribute('data-del-work'))));
+      }
+
+      function openWorksDrawer() {
+        renderWorksList();
+        byId('worksDrawer').classList.add('is-open');
+        byId('worksBackdrop').classList.remove('hidden');
+        closeSidebarDrawer();
+      }
+
+      function closeWorksDrawer() {
+        byId('worksDrawer').classList.remove('is-open');
+        byId('worksBackdrop').classList.add('hidden');
+      }
+
+      function deleteWork(id) {
+        const w = state.works.find(x => x.id === id);
+        if (!w) return;
+        openConfirmModal('작업 삭제', `'${w.title}' 작업을 목록에서 지웁니다. 이력서 문서 자체는 그대로 남습니다.`, () => {
+          state.works = state.works.filter(x => x.id !== id);
+          saveWorks();
+          renderWorksList();
+          showToast('작업을 목록에서 지웠습니다.', 'success');
+        });
+      }
+
+      function restoreChatOutput(channel, text) {
+        const chat = state.chats[channel];
+        if (!chat || !text) return;
+        chat.messages = [{ role: 'assistant', content: text, meta: '저장한 작업에서 불러옴', time: '' }];
+        chat.systemPrompt = '';
+        chat.running = false;
+        renderChatLog(channel);
+      }
+
+      function restoreWork(id) {
+        const w = state.works.find(x => x.id === id);
+        if (!w) return showToast('저장한 작업을 찾지 못했습니다.', 'error');
+        const snap = w.resumeSnapshot;
+        if (snap && snap.id) {
+          const copy = JSON.parse(JSON.stringify(snap));
+          const existing = state.resumeStore.docs.find(d => d.id === copy.id);
+          if (existing) Object.assign(existing, copy);
+          else state.resumeStore.docs.push(copy);
+          state.resumeStore.activeId = copy.id;
+          state.resumeStore.lastByMode = state.resumeStore.lastByMode || {};
+          state.resumeStore.lastByMode[copy.mode] = copy.id;
+        }
+        const t = w.targetJob || {};
+        const c = w.careerDescOutput || {};
+        const p = w.portfolioData || {};
+        const iv = w.interviewOutput || {};
+        const base = getDefaultJobs();
+        state.jobs.career = Object.assign(base.career, {
+          material: asText(c.material), target: asText(c.target), org: asText(c.org), jd: asText(c.jd)
+        });
+        if (JOB_DEFS.career.actions[c.action]) state.jobs.career.action = c.action;
+        state.jobs.portfolio = Object.assign(base.portfolio, {
+          docId: asText(p.docId), headline: asText(p.headline), memo: asText(p.memo),
+          theme: ['modern', 'classic', 'creative'].includes(p.theme) ? p.theme : 'modern',
+          picked: asTextList(p.picked)
+        });
+        state.jobs.interview = Object.assign(base.interview, {
+          material: asText(iv.material), target: asText(iv.target), org: asText(iv.org), jd: asText(iv.jd)
+        });
+        if (JOB_DEFS.interview.actions[iv.action]) state.jobs.interview.action = iv.action;
+        state.portfolioBuilt = !!p.built;
+        const s = state.jobs.search;
+        s.company = asText(t.company);
+        s.role = asText(t.role);
+        s.jd = asText(t.jd);
+        s.url = asText(t.url);
+        s.fit = w.jobFitReport && w.jobFitReport.fit ? normalizeFit(w.jobFitReport.fit) : null;
+        s.fitText = asText((w.jobFitReport || {}).text);
+        s.fitPosting = -1;
+        state.fitStrategies = s.fit && Array.isArray(s.fit.strategies) ? s.fit.strategies.slice(0, 3) : [];
+        restoreChatOutput('career', asText(c.text));
+        restoreChatOutput('portfolio', asText(p.text));
+        restoreChatOutput('interview', asText(iv.text));
+        saveResumeState();
+        saveJobsState();
+        refreshAllUI();
+        renderFitReport(s.fit);
+        renderPortfolio(false);
+        closeWorksDrawer();
+        showToast(`'${w.title}' 작업을 불러왔습니다.`, 'success');
+        return w;
+      }
+
+      // ---------- 이력서 파일 읽기 (PDF · TXT · 사진) ----------
+      function fileKind(file) {
+        const name = String((file && file.name) || '').toLowerCase();
+        const type = String((file && file.type) || '').toLowerCase();
+        if (type === 'application/pdf' || /\.pdf$/.test(name)) return 'pdf';
+        if (type.indexOf('image/') === 0 || /\.(png|jpe?g|webp|heic|heif|gif|bmp)$/.test(name)) return 'image';
+        if (type.indexOf('text/') === 0 || /\.(txt|md|text)$/.test(name)) return 'text';
+        return '';
+      }
+
+      function fileMime(file, kind) {
+        const t = String((file && file.type) || '');
+        if (t) return t;
+        const name = String((file && file.name) || '').toLowerCase();
+        if (kind === 'pdf') return 'application/pdf';
+        if (/\.png$/.test(name)) return 'image/png';
+        if (/\.webp$/.test(name)) return 'image/webp';
+        if (/\.gif$/.test(name)) return 'image/gif';
+        return 'image/jpeg';
+      }
+
+      function readFileBuffer(file) {
+        return new Promise((resolve, reject) => {
+          if (file && typeof file.arrayBuffer === 'function') { file.arrayBuffer().then(resolve, reject); return; }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+          reader.onload = () => resolve(reader.result);
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      function decodeBuffer(buf) {
+        if (typeof TextDecoder === 'function') {
+          try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+          catch (e) { try { return new TextDecoder('euc-kr').decode(buf); } catch (e2) {} }
+        }
+        try {
+          const bytes = new Uint8Array(buf);
+          let s = '';
+          for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+          return s;
+        } catch (e) { return String(buf || ''); }
+      }
+
+      const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+      function bytesToBase64(buf) {
+        const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf || []);
+        let out = '';
+        for (let i = 0; i < bytes.length; i += 3) {
+          const a = bytes[i] || 0, b = bytes[i + 1] || 0, c = bytes[i + 2] || 0;
+          const n = (a << 16) | (b << 8) | c;
+          out += B64_CHARS[(n >> 18) & 63] + B64_CHARS[(n >> 12) & 63];
+          out += i + 1 < bytes.length ? B64_CHARS[(n >> 6) & 63] : '=';
+          out += i + 2 < bytes.length ? B64_CHARS[n & 63] : '=';
+        }
+        return out;
+      }
+
+      // AI에게 그대로 넘기는 추출 계약 — 이력서에 있는 것만 뽑는다.
+      function resumeParsePrompt(text) {
+        return `[요청: 이력서 파일에서 칸 채우기]
+첨부한 이력서에서 읽을 수 있는 내용만 뽑아 아래 JSON 하나로만 답하세요. 없는 값은 빈 문자열이나 빈 배열로 두고 새로 만들지 마세요.
+{"name":"성명","role":"지원 직무 또는 현재 직무","email":"","phone":"","summary":"한 줄 요약","skills":["역량"],"experiences":[{"company":"회사 또는 프로젝트","role":"역할","period":"2023.03 ~ 현재","metrics":"숫자 성과","bullets":["주요 업무·성과 1~3줄"]}],"credentials":[{"category":"학력|자격증|수상|어학|기타","title":"","detail":"기관·부가설명","period":"연도"}],"bio":"자기소개서가 있으면 그대로"}
+- 코드블록이나 설명 없이 JSON만 출력합니다.
+- 날짜는 이력서에 적힌 표기를 그대로 씁니다.${text ? `
+
+[이력서 텍스트]
+${text}` : ''}`;
+      }
+
+      function normalizeParsedResume(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const exps = asList(src.experiences).length ? asList(src.experiences) : asList(src.careers);
+        const statusOk = ['재직중', '퇴사', '완료', '진행중'];
+        return {
+          name: asText(src.name), role: asText(src.role), email: asText(src.email),
+          phone: asText(src.phone), summary: asText(src.summary),
+          skills: asTextList(src.skills),
+          experiences: exps.map(x => {
+            const bullets = asTextList(x.bullets).length
+              ? asTextList(x.bullets)
+              : asText(x.description).split(/\n+/).map(s => s.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+            return {
+              company: asText(x.company || x.org), role: asText(x.role), period: asText(x.period),
+              status: statusOk.includes(asText(x.status)) ? asText(x.status) : '재직중',
+              metrics: asText(x.metrics), bullets
+            };
+          }).filter(x => x.company || x.role || x.bullets.length),
+          credentials: asList(src.credentials).map(c => {
+            const cat = asText(c.category);
+            return {
+              category: ['학력', '자격증', '수상', '어학', '기타'].includes(cat) ? cat : '기타',
+              title: asText(c.title), detail: asText(c.detail), period: asText(c.period)
+            };
+          }).filter(c => c.title),
+          bio: asText(src.bio)
+        };
+      }
+
+      function parsedHasContent(p) {
+        if (!p) return false;
+        return !!(p.name || p.role || p.email || p.phone || p.summary || p.bio
+          || (p.skills || []).length || (p.experiences || []).length || (p.credentials || []).length);
+      }
+
+      async function extractResumeStructured(opts) {
+        const providerId = opts.providerId || state.api.activeProvider;
+        const result = await callAIProvider({
+          providerId,
+          systemPrompt: '당신은 한국어 이력서에서 사실만 정확히 뽑아 JSON으로 정리하는 도우미입니다. 이력서에 없는 내용은 만들지 않습니다.',
+          messages: [{ role: 'user', content: resumeParsePrompt(opts.text || '') }],
+          inline: opts.inline || null,
+          maxTokens: 4096,
+          speed: 'fast'
+        });
+        const raw = extractJsonObject(result && result.text ? result.text : '');
+        if (!raw) throw new Error('파일에서 이력서 내용을 정리하지 못했습니다. TXT로 저장해 다시 시도해 보세요.');
+        return normalizeParsedResume(raw);
+      }
+
+      // AI 없이도 읽을 수 있는 것만 골라내는 예비 파서 (TXT)
+      function parseResumeTextLocally(text) {
+        const raw = String(text || '').replace(/\r/g, '');
+        const lines = raw.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+        const out = { name: '', role: '', email: '', phone: '', summary: '', skills: [], experiences: [], credentials: [], bio: '' };
+        const email = raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+        if (email) out.email = email[0];
+        const phone = raw.match(/01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}/);
+        if (phone) out.phone = phone[0];
+        const named = raw.match(/(?:성명|이름)\s*[:：]?\s*([가-힣]{2,5})/);
+        if (named) out.name = named[1];
+        else if (lines.length) {
+          const first = lines[0].replace(/[|,·\s]/g, '');
+          if (/^[가-힣]{2,5}$/.test(first)) out.name = first;
+        }
+        const roleLine = lines.find(l => /^(지원\s*직무|직무|포지션)\s*[:：]/.test(l));
+        if (roleLine) out.role = roleLine.replace(/^(지원\s*직무|직무|포지션)\s*[:：]\s*/, '').trim();
+        const periodRe = /((?:19|20)\d{2}[.\-/년]\s?\d{1,2}\s?월?)\s*[~\-–—]\s*((?:19|20)\d{2}[.\-/년]\s?\d{1,2}\s?월?|현재|재직중)/;
+        lines.forEach((line, i) => {
+          const m = line.match(periodRe);
+          if (!m) return;
+          const before = line.slice(0, m.index).replace(/[|·,\s]+$/, '').trim();
+          const after = line.slice(m.index + m[0].length).replace(/^[\s|·,]+/, '').trim();
+          const org = before || (i > 0 ? lines[i - 1] : '');
+          if (!org || org.length > 40) return;
+          const bullets = [];
+          for (let j = i + 1; j < lines.length && j < i + 8; j++) {
+            if (periodRe.test(lines[j]) || /^(학력|자격|경력|핵심|자기소개|보유)/.test(lines[j])) break;
+            bullets.push(lines[j].replace(/^[•\-*]\s*/, ''));
+          }
+          out.experiences.push({ company: org, role: after && after.length <= 40 ? after : '', period: m[0].replace(/\s+/g, ' '), metrics: '', bullets: bullets.slice(0, 4) });
+        });
+        const skillIdx = lines.findIndex(l => /(핵심\s*역량|스킬|보유\s*기술|기술\s*스택)/.test(l));
+        if (skillIdx >= 0) {
+          const chunk = [];
+          for (let j = skillIdx + 1; j < lines.length && chunk.length < 3; j++) {
+            if (/^(경력|학력|자격|수상|어학|자기소개|프로젝트|보유\s*기술)/.test(lines[j])) break;
+            if (periodRe.test(lines[j])) break;
+            chunk.push(lines[j]);
+          }
+          out.skills = chunk.join(', ')
+            .split(/[,、·|/]/).map(s => s.trim()).filter(s => s && s.length <= 24).slice(0, 12);
+        }
+        const bioIdx = lines.findIndex(l => /^(자기소개서?|지원동기)/.test(l));
+        if (bioIdx >= 0) out.bio = lines.slice(bioIdx + 1, bioIdx + 9).join('\n').trim();
+        return out;
+      }
+
+      // 추출한 값을 이력서 칸에 넣는다. 지금 문서에 내용이 있으면 덮어쓰지 않고 새 문서로 만든다.
+      function applyParsedResume(parsed) {
+        const p = normalizeParsedResume(parsed);
+        let doc = getActiveResumeDoc();
+        let newDoc = false;
+        if (docHasContent(doc)) {
+          doc = createEmptyResumeDoc(`${p.name || '내'} 이력서 (파일에서 불러옴)`, doc.mode);
+          state.resumeStore.docs.push(doc);
+          state.resumeStore.activeId = doc.id;
+          state.resumeStore.lastByMode = state.resumeStore.lastByMode || {};
+          state.resumeStore.lastByMode[doc.mode] = doc.id;
+          newDoc = true;
+        }
+        const filled = [];
+        if (p.name) { doc.profile.name = p.name; filled.push('이름'); }
+        if (p.role) { doc.profile.role = p.role; filled.push('직무'); }
+        if (p.email) { doc.profile.email = p.email; filled.push('이메일'); }
+        if (p.phone) { doc.profile.phone = p.phone; filled.push('연락처'); }
+        if (p.summary) { doc.profile.summary = p.summary; filled.push('요약'); }
+        if (p.bio) { doc.bio = p.bio; filled.push('자기소개'); }
+        if (p.skills.length) {
+          doc.skills = [...new Set([...(doc.skills || []), ...p.skills])];
+          filled.push(`역량 ${doc.skills.length}개`);
+        }
+        if (p.experiences.length) {
+          doc.careers = p.experiences.map(x => ({
+            id: makeId('c'), org: x.company, role: x.role, period: x.period, status: x.status,
+            metrics: x.metrics,
+            description: x.bullets.map(b => '• ' + b.replace(/^[•\-*]\s*/, '')).join('\n')
+          }));
+          filled.push(`경력 ${doc.careers.length}건`);
+        }
+        if (p.credentials.length) {
+          doc.credentials = p.credentials.map(c => ({ id: makeId('cr'), category: c.category, title: c.title, detail: c.detail, period: c.period }));
+          filled.push(`학력·자격 ${doc.credentials.length}건`);
+        }
+        saveResumeState();
+        syncResumeInputsFromState();
+        return { doc, newDoc, filled, count: filled.length };
+      }
+
+      function setImportBusy(on) {
+        const btn = byId('btnImportResumeFile');
+        if (!btn) return;
+        btn.disabled = !!on;
+        btn.classList.toggle('opacity-60', !!on);
+        btn.classList.toggle('pointer-events-none', !!on);
+      }
+
+      async function importResumeFile(file) {
+        const status = byId('resumeFileStatus');
+        const setStatus = t => { if (status) status.textContent = t || ''; };
+        if (!file) return null;
+        const kind = fileKind(file);
+        if (!kind) {
+          showToast('PDF · TXT · 사진(JPG/PNG) 파일만 읽을 수 있습니다.', 'error');
+          return null;
+        }
+        state.pendingResumeFile = null;
+        setStatus(kind === 'text' ? '파일을 읽는 중...' : 'PDF·사진을 읽는 중...');
+        setImportBusy(true);
+        try {
+          let parsed = null;
+          let localOnly = false;
+          if (kind === 'text') {
+            const text = decodeBuffer(await readFileBuffer(file)).trim();
+            if (!text) throw new Error('파일이 비어 있습니다.');
+            const aiProvider = isProviderConfigured(state.api.activeProvider) ? state.api.activeProvider
+              : (isProviderConfigured('gemini') ? 'gemini' : '');
+            if (aiProvider) {
+              try { parsed = await extractResumeStructured({ text, providerId: aiProvider }); }
+              catch (e) { parsed = null; }
+            }
+            if (!parsed) {
+              parsed = parseResumeTextLocally(text);
+              localOnly = true;
+              if (!parsedHasContent(parsed)) {
+                state.pendingResumeFile = file;
+                openAiSetupModal('파일에서 칸을 찾지 못했습니다. AI를 연결하면 파일을 읽어 칸을 채웁니다. 1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료');
+                setStatus('');
+                return null;
+              }
+            }
+          } else {
+            if (!isProviderConfigured('gemini')) {
+              state.pendingResumeFile = file;
+              openAiSetupModal('PDF·사진은 Google Gemini가 읽습니다. 키를 넣으면 방금 고른 파일을 바로 채웁니다. 1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료');
+              setStatus('');
+              return null;
+            }
+            const data = bytesToBase64(await readFileBuffer(file));
+            parsed = await extractResumeStructured({ inline: { mimeType: fileMime(file, kind), data }, providerId: 'gemini' });
+          }
+          const applied = applyParsedResume(parsed);
+          if (!applied.filled.length) throw new Error('파일에서 채울 내용을 찾지 못했습니다.');
+          setStatus(applied.newDoc ? '새 문서로 불러왔습니다' : `${applied.filled.length}개 칸을 채웠습니다`);
+          showToast(localOnly
+            ? 'AI 없이 읽을 수 있는 칸만 채웠습니다. AI를 연결하면 더 정확하게 읽습니다.'
+            : '이력서 파일에서 칸을 채웠습니다.', 'success');
+          return applied;
+        } catch (err) {
+          setStatus('');
+          const msg = (err && err.message) || '파일을 읽지 못했습니다.';
+          showToast(msg, 'error');
+          return null;
+        } finally {
+          setImportBusy(false);
+        }
+      }
+
       function refreshAllUI() {
         syncResumeInputsFromState();
         syncApiStatusUI();
@@ -6075,6 +6896,7 @@ ${buildPortfolioText(m)}`;
         state.resumeStore = normalizeResumeStore(state.resumeStore);
         saveResumeState();
         loadJobsState();
+        loadWorks();
         migrateApiSettings();
 
         bindGlobalEvents();
@@ -6094,6 +6916,8 @@ ${buildPortfolioText(m)}`;
         initNav();
         loadDriveSettings();
         renderConfigWorkspace();
+        renderWorksList();
+        initWelcomeGate();
       }
 
       init();
