@@ -253,6 +253,10 @@
             <button id="btnPolishNow" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">AI 교정</button>
             <button id="btnUndoFix" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnSaveTxt" type="button" class="writer-run py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50 dark:bg-slate-900 dark:hover:bg-slate-800 font-bold text-xs sm:text-sm transition">텍스트 저장 (.txt)</button>
+            <button id="btnSaveDrive" type="button" class="writer-run py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50 dark:bg-slate-900 dark:hover:bg-slate-800 font-bold text-xs sm:text-sm transition">Google 드라이브</button>
+          </div>
           <details class="rounded-xl border border-slate-200 dark:border-slate-700">
             <summary class="px-3 py-2 text-xs font-semibold text-slate-500 cursor-pointer select-none">더보기 · 파일 · 플랫폼 기준</summary>
             <div class="p-3 pt-1 flex flex-wrap items-center gap-2">
@@ -260,7 +264,9 @@
               <input type="file" id="fileUploadInput" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
               <button id="btnUploadFile" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">파일 불러오기</button>
               <button id="btnCopyEpisode" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">원고 복사</button>
-              <button id="btnDownloadNovel" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 저장</button>
+              <button id="btnDownloadNovel" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 .txt</button>
+              <button id="btnDriveAll" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 드라이브</button>
+              <button id="btnDriveSettings" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">드라이브 설정</button>
               <button id="btnLoadSample" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">샘플 원고</button>
               <button id="btnRewriteEpisode" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">이 화 다시 쓰기</button>
               <button id="btnClearManuscript" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-50 disabled:opacity-50 dark:hover:bg-rose-950/40">비우기</button>
@@ -514,6 +520,8 @@
             <button id="btnPolishApply" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white">원고에 적용</button>
             <button id="btnPolishAgain" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">결과를 원문으로</button>
             <button id="btnPolishCopy" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">복사</button>
+            <button id="btnPolishTxt" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">.txt</button>
+            <button id="btnPolishDrive" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">드라이브</button>
           </div>
         </div>
         <textarea id="polishResult" rows="14" placeholder="윤문된 글이 여기에 나옵니다. 직접 고칠 수도 있습니다." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-[1.85]"></textarea>
@@ -1021,6 +1029,35 @@
     </div>
   </div>
 
+  <!-- Google 드라이브 저장 방식 -->
+  <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold">Google 드라이브에 저장</h3>
+        <button id="btnDriveClose" type="button" aria-label="닫기" class="px-2.5 py-1 rounded-lg text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+        <p class="text-sm font-bold">간편 저장 (설정 없음)</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">휴대폰에서는 공유 창에서 드라이브를 고르고, 공유를 지원하지 않는 PC에서는 내려받은 파일을 드라이브에 끌어다 놓습니다.</p>
+        <button id="btnDriveShare" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">공유 창으로 저장</button>
+      </div>
+      <details class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+        <summary class="text-sm font-bold cursor-pointer select-none">버튼 한 번으로 바로 업로드 (처음 한 번 설정)</summary>
+        <div class="pt-2 space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <ol class="list-decimal pl-5 space-y-1">
+            <li><a class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Drive API</a>를 사용 설정합니다.</li>
+            <li>OAuth 동의 화면을 만들고, 테스트 상태라면 본인 이메일을 테스트 사용자로 추가합니다.</li>
+            <li><a class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">사용자 인증 정보</a>에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만듭니다.</li>
+            <li>승인된 JavaScript 원본에 <code id="driveOrigin" class="px-1 rounded bg-slate-100 dark:bg-slate-800 break-all"></code>을 추가합니다.</li>
+          </ol>
+          <input id="driveClientId" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="...apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <p class="text-[11px] text-slate-500">클라이언트 ID만 넣으세요. 보안 비밀번호(secret)는 필요 없습니다. 이 앱은 자신이 만든 파일에만 접근합니다.</p>
+          <button id="btnDriveSaveId" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">설정 저장</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
   <!-- AI 작업 상태 (화면 아래 고정) -->
   <div id="writerStatusBox" class="hidden fixed bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[420px] z-40 shadow-lg flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 no-print">
     <span id="writerStatus" class="min-w-0 [overflow-wrap:anywhere]"></span>
@@ -1048,7 +1085,8 @@
         LEGACY_RESUME: 'ai_webnovel_pd_v2_resume',
         API_SETTINGS: 'ai_consultant_studio_api_v4',
         WRITER: 'ai_consultant_studio_writer_v1',
-        POLISH: 'ai_consultant_studio_polish_v1'
+        POLISH: 'ai_consultant_studio_polish_v1',
+        DRIVE: 'ai_consultant_studio_drive_v1'
       };
 
       const AI_PROVIDERS = {
@@ -1479,7 +1517,10 @@
             selectedPresetId: state.selectedPresetId,
             memo: state.memo
           }));
-        } catch (e) {}
+          if (navReady) document.getElementById('editorStatusText').textContent = `이 브라우저에 자동 저장됨 · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`;
+        } catch (e) {
+          if (navReady) document.getElementById('editorStatusText').textContent = '⚠️ 자동 저장 실패 — 텍스트 저장으로 보관해 주세요.';
+        }
       }
 
       function saveRulesState() {
@@ -3462,6 +3503,7 @@ ${buildResumePlainText(doc)}`;
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
           if (!byId('confirmModal').classList.contains('hidden')) closeConfirmModal();
+          else if (!byId('driveModal').classList.contains('hidden')) closeDriveModal();
           else if (!byId('apiModal').classList.contains('hidden')) closeApiModal();
         });
 
@@ -3938,7 +3980,7 @@ ${buildResumePlainText(doc)}`;
           localStorage.setItem(STORAGE_KEYS.WRITER, JSON.stringify(state.writer));
           writerSaveWarned = false;
         } catch (e) {
-          if (!writerSaveWarned) showToast('저장 공간이 부족해 집필 내용을 저장하지 못했습니다. [전체 회차 저장]으로 보관해 주세요.', 'error');
+          if (!writerSaveWarned) showToast('저장 공간이 부족해 집필 내용을 저장하지 못했습니다. [전체 회차 .txt]으로 보관해 주세요.', 'error');
           writerSaveWarned = true;
         }
       }
@@ -4505,6 +4547,7 @@ ${text}`
           navRestoring = true;
           navDepth = e.state.depth || 0;
           closeConfirmModal();
+          closeDriveModal();
           if (nav.ws !== state.workspace) setWorkspace(nav.ws);
           if (nav.sub !== state.activeSubtab) setSubtab(nav.sub);
           if (nav.mode !== state.editorMode) setEditorMode(nav.mode);
@@ -4559,11 +4602,6 @@ ${text}`
         on('btnDownloadSynopsis', 'click', () => {
           if (!w().synopsis.trim()) return showToast('저장할 시놉시스가 없습니다.', 'info');
           downloadFile(w().synopsis, `${baseName()}_시놉시스.md`, 'text/markdown;charset=utf-8');
-        });
-        on('btnDownloadNovel', 'click', () => {
-          const nums = writerNumbers().filter(n => w().episodes[n].trim());
-          if (!nums.length) return showToast('저장할 회차가 없습니다.', 'info');
-          downloadFile(nums.map(n => w().episodes[n].trim()).join('\n\n\n'), `${baseName()}_${nums[0]}-${nums[nums.length - 1]}화.txt`);
         });
         on('btnResetWriter', 'click', () => openConfirmModal('새 작품 시작', '줄글, 시놉시스, 모든 회차 원고를 지웁니다. 되돌릴 수 없으니 필요하면 먼저 저장해 주세요. (자유 원고는 남습니다)', () => {
           const free = w().linked ? w().free : state.manuscript;
@@ -4734,6 +4772,206 @@ ${body}`
         on('btnPolishCopy', 'click', () => copyToClipboard(s().result, '윤문 결과를 복사했습니다.'));
       }
 
+      // =========================================================================
+      // 10-3. 원고 저장: 텍스트 다운로드 & Google 드라이브
+      // =========================================================================
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const drive = { clientId: '', mode: '', files: {}, token: '', expires: 0, client: null, pending: null };
+
+      function loadDriveSettings() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRIVE)) || {};
+          drive.clientId = asText(p.clientId);
+          drive.mode = p.mode === 'share' ? 'share' : '';
+          Object.entries(p.files && typeof p.files === 'object' ? p.files : {}).forEach(([k, v]) => { if (asText(v)) drive.files[k] = asText(v); });
+        } catch (e) {}
+        if (drive.clientId) loadGoogleSignIn().catch(() => {});
+      }
+
+      function saveDriveSettings() {
+        try { localStorage.setItem(STORAGE_KEYS.DRIVE, JSON.stringify({ clientId: drive.clientId, mode: drive.mode, files: drive.files })); } catch (e) {}
+      }
+
+      const novelName = () => safeFilename(state.memo.workTitle || '소설');
+
+      function currentManuscriptFile() {
+        const n = state.writer.linked;
+        return { key: n ? `${novelName()}_${n}화` : `${novelName()}_원고`, name: `${novelName()}_${n ? `${n}화` : '원고'}.txt`, text: byId('manuscriptInput').value };
+      }
+
+      function allEpisodesFile() {
+        const eps = state.writer.episodes;
+        const nums = writerNumbers().filter(n => eps[n].trim());
+        if (!nums.length) return { key: '', name: '', text: '' };
+        return {
+          key: `${novelName()}_전체`,
+          name: `${novelName()}_전체(${nums[0]}-${nums[nums.length - 1]}화).txt`,
+          text: nums.map(n => eps[n].trim()).join('\n\n\n')
+        };
+      }
+
+      function downloadText(file) {
+        if (!file.text.trim()) return showToast('저장할 글이 없습니다.', 'info');
+        downloadFile(file.text.replace(/\r?\n/g, '\r\n'), file.name);
+        showToast(`${file.name} 파일로 저장했습니다.`, 'success');
+      }
+
+      function shareableFile(file) {
+        try {
+          const f = new File([file.text], file.name, { type: 'text/plain' });
+          return navigator.canShare && navigator.canShare({ files: [f] }) ? f : null;
+        } catch (e) { return null; }
+      }
+
+      // 공유 창을 열어 드라이브 앱으로 저장 (지원하지 않는 PC는 파일 저장 후 드라이브 열기)
+      function saveByShare(file) {
+        const f = shareableFile(file);
+        if (f) {
+          navigator.share({ files: [f], title: file.name }).then(
+            () => showToast('공유 창에서 선택한 곳으로 보냈습니다.', 'success'),
+            err => { if (err.name !== 'AbortError') showToast('공유 창을 열지 못했습니다. 텍스트 저장을 이용해 주세요.', 'error'); }
+          );
+          return;
+        }
+        window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener');
+        downloadText(file);
+        showToast('내려받은 파일을 열린 드라이브 화면에 끌어다 놓으세요.', 'info');
+      }
+
+      function loadGoogleSignIn() {
+        if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+        if (drive.loading) return drive.loading;
+        drive.loading = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://accounts.google.com/gsi/client';
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = () => { drive.loading = null; s.remove(); reject(new Error('구글 로그인 기능을 불러오지 못했습니다. 인터넷 연결이나 광고 차단 설정을 확인해 주세요.')); };
+          document.head.appendChild(s);
+        });
+        return drive.loading;
+      }
+
+      function requestDriveToken() {
+        if (drive.token && Date.now() < drive.expires) return Promise.resolve(drive.token);
+        return new Promise((resolve, reject) => {
+          const client = google.accounts.oauth2.initTokenClient({
+            client_id: drive.clientId,
+            scope: DRIVE_SCOPE,
+            callback: r => {
+              if (r.error || !r.access_token) return reject(new Error(`구글 드라이브 권한을 받지 못했습니다. (${r.error || '취소됨'})`));
+              drive.token = r.access_token;
+              drive.expires = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000;
+              resolve(drive.token);
+            },
+            error_callback: e => reject(new Error(e && e.type === 'popup_failed_to_open'
+              ? '로그인 창이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요.'
+              : '구글 로그인이 취소되었습니다.'))
+          });
+          client.requestAccessToken();
+        });
+      }
+
+      async function driveUpload(file, token) {
+        const send = id => {
+          const boundary = 'studio' + Math.random().toString(36).slice(2);
+          const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: file.name, mimeType: 'text/plain' })}\r\n--${boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${file.text}\r\n--${boundary}--`;
+          return fetch(`https://www.googleapis.com/upload/drive/v3/files${id ? `/${encodeURIComponent(id)}` : ''}?uploadType=multipart&fields=id`, {
+            method: id ? 'PATCH' : 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+            body
+          });
+        };
+        const oldId = drive.files[file.key];
+        let res = await send(oldId);
+        // 드라이브에서 지운 파일이면 새로 만듦
+        if (oldId && res.status === 404) res = await send('');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401) { drive.token = ''; throw new Error('로그인이 만료되었습니다. 한 번 더 눌러 주세요.'); }
+          const raw = (data.error && data.error.message) || res.statusText;
+          throw new Error(/has not been used|disabled/i.test(raw)
+            ? 'Google Cloud 프로젝트에서 Google Drive API를 사용 설정해 주세요.'
+            : `드라이브 업로드 실패 (${res.status}) ${raw}`.slice(0, 200));
+        }
+        drive.files[file.key] = data.id;
+        saveDriveSettings();
+        return Boolean(oldId && data.id === oldId);
+      }
+
+      async function saveToDriveDirect(file) {
+        if (drive.busy) return;
+        drive.busy = true;
+        try {
+          if (!(window.google && google.accounts && google.accounts.oauth2)) {
+            await loadGoogleSignIn();
+          }
+          const token = await requestDriveToken();
+          showToast('드라이브에 올리는 중입니다...', 'info');
+          const updated = await driveUpload(file, token);
+          showToast(`구글 드라이브에 ${updated ? '업데이트' : '저장'}했습니다: ${file.name}`, 'success');
+        } catch (err) {
+          showToast(err instanceof TypeError ? '구글 드라이브에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.' : err.message, 'error');
+        } finally {
+          drive.busy = false;
+        }
+      }
+
+      function saveToDrive(file) {
+        if (!file.text.trim()) return showToast('저장할 글이 없습니다.', 'info');
+        if (drive.clientId) return saveToDriveDirect(file);
+        if (drive.mode === 'share') return saveByShare(file);
+        openDriveModal(file);
+      }
+
+      function openDriveModal(file) {
+        drive.pending = file || null;
+        byId('driveClientId').value = drive.clientId;
+        byId('driveOrigin').textContent = location.origin;
+        byId('btnDriveShare').textContent = shareableFile({ name: 'a.txt', text: 'a' }) ? '공유 창으로 저장' : '파일 저장 후 드라이브 열기';
+        byId('driveModal').classList.remove('hidden');
+      }
+
+      function closeDriveModal() {
+        byId('driveModal').classList.add('hidden');
+        drive.pending = null;
+      }
+
+      function bindDriveEvents() {
+        on('btnSaveTxt', 'click', () => downloadText(currentManuscriptFile()));
+        on('btnSaveDrive', 'click', () => saveToDrive(currentManuscriptFile()));
+        on('btnDriveAll', 'click', () => saveToDrive(allEpisodesFile()));
+        on('btnDownloadNovel', 'click', () => downloadText(allEpisodesFile()));
+        const polishFile = () => ({ key: `${novelName()}_윤문`, name: `${novelName()}_윤문.txt`, text: byId('polishResult').value });
+        on('btnPolishTxt', 'click', () => downloadText(polishFile()));
+        on('btnPolishDrive', 'click', () => saveToDrive(polishFile()));
+        on('btnDriveSettings', 'click', () => openDriveModal(null));
+        on('btnDriveClose', 'click', closeDriveModal);
+        on('driveModal', 'click', e => { if (e.target.id === 'driveModal') closeDriveModal(); });
+        on('btnDriveShare', 'click', () => {
+          const file = drive.pending;
+          drive.mode = 'share';
+          drive.clientId = '';
+          saveDriveSettings();
+          closeDriveModal();
+          if (file) saveByShare(file);
+          else showToast('공유 방식으로 저장합니다.', 'success');
+        });
+        on('btnDriveSaveId', 'click', () => {
+          const id = byId('driveClientId').value.replace(/\s/g, '');
+          if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) return showToast('클라이언트 ID는 .apps.googleusercontent.com으로 끝나야 합니다. (보안 비밀번호가 아닙니다)', 'error');
+          if (id !== drive.clientId) { drive.token = ''; drive.files = {}; }
+          drive.clientId = id;
+          drive.mode = '';
+          saveDriveSettings();
+          closeDriveModal();
+          loadGoogleSignIn().then(
+            () => showToast('설정했습니다. [Google 드라이브]를 누르면 바로 업로드합니다.', 'success'),
+            err => showToast(err.message, 'error')
+          );
+        });
+      }
+
       function refreshAllUI() {
         if (!state.rules.presets.some(p => p.id === state.selectedPresetId)) state.selectedPresetId = state.rules.presets[0].id;
         byId('manuscriptInput').value = state.manuscript;
@@ -4775,12 +5013,14 @@ ${body}`
         bindApiEvents();
         bindWriterEvents();
         bindPolishEvents();
+        bindDriveEvents();
 
         refreshAllUI();
         setResumeView('edit');
         setSubtab('lint');
         setWorkspace('editor');
         initNav();
+        loadDriveSettings();
       }
 
       init();
