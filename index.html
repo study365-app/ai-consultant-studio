@@ -333,14 +333,14 @@
           </svg>
           <span class="hidden md:inline">복원</span>
         </button>
-        <button id="btnReloadApp" type="button" aria-label="새로고침" title="새로고침 (저장된 내용은 유지됩니다)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition active:scale-[0.96]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnReloadApp" type="button" aria-label="새로고침" title="새로고침 (저장된 내용은 유지됩니다)" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 hover:border-indigo-400 shadow-sm ring-1 ring-indigo-100 dark:ring-indigo-900/60 transition active:scale-[0.96]">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 0112.9-5.3L20 9.2" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 4.5v4.7h-4.7" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12a7.5 7.5 0 01-12.9 5.3L4 14.8" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5v-4.7h4.7" />
           </svg>
-          <span class="hidden sm:inline">새로고침</span>
+          <span class="text-[11px] font-bold whitespace-nowrap">새로고침</span>
         </button>
         <button id="btnThemeToggle" type="button" aria-label="테마 전환" title="다크/라이트 모드 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition active:scale-[0.96]">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -843,7 +843,7 @@
     <div id="configChangelogCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">📋 업데이트 이력</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">지금 버전 <b id="configVersionText" class="text-indigo-600 dark:text-indigo-400">v2026.11.30-v3</b> · 버전별로 무엇이 바뀌었는지 모아 봅니다. 배너를 닫아도 여기서 언제든 볼 수 있습니다.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">지금 버전 <b id="configVersionText" class="text-indigo-600 dark:text-indigo-400">v2026.11.30-v4</b> · 버전별로 무엇이 바뀌었는지 모아 봅니다. 배너를 닫아도 여기서 언제든 볼 수 있습니다.</p>
       </div>
       <button id="btnConfigChangelog" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">이력 보기</button>
     </div>
@@ -1358,13 +1358,22 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v3';
-      const APP_RELEASE_NOTE = '업데이트 이력 보관 · 이력 보기 버튼 · 설정에서 언제든 다시 보기';
+      const APP_VERSION = '2026.11.30-v4';
+      const APP_RELEASE_NOTE = '모바일 헤더 새로고침 버튼을 이름까지 보이게 키웠습니다';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v4',
+          date: '2026-11-30',
+          title: '모바일 헤더 새로고침 가독성',
+          items: [
+            "휴대폰에서도 상단 '새로고침' 글자가 사라지지 않고 그대로 보입니다.",
+            "백업·복원 아이콘과 헷갈리지 않게 새로고침 버튼을 연한 보라색 바탕으로 구분했습니다."
+          ]
+        },
         {
           version: '2026.11.30-v3',
           date: '2026-11-30',
