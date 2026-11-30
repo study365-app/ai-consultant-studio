@@ -328,12 +328,15 @@
     html body [class*="text-[12"] { font-size: 12px !important; line-height: 1.5 !important; }
     html body [class*="text-[13"] { font-size: 14px !important; line-height: 1.6 !important; }
 
-    /* 입력칸: 데스크톱 14px, 좁은 화면(≤768px)에서만 16px — iOS가 입력칸을 눌렀을 때 화면을 확대하지 않게 */
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
-    select, textarea { font-size: 14px !important; line-height: 1.5 !important; }
+    /* 입력칸: 데스크톱 14px, 좁은 화면(≤768px)에서만 16px — iOS가 입력칸을 눌렀을 때 화면을 확대하지 않게
+       (카드가 text-xs·text-sm 클래스를 같이 써도 입력칸 글자가 이기도록 우선도를 올렸다) */
+    html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+    html body select:not([hidden]),
+    html body textarea:not([hidden]) { font-size: 14px !important; line-height: 1.5 !important; }
     @media (max-width: 768px) {
-      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
-      select, textarea { font-size: 16px !important; }
+      html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+      html body select:not([hidden]),
+      html body textarea:not([hidden]) { font-size: 16px !important; }
     }
 
     /* 본문 마크다운도 같은 스케일 */
@@ -512,9 +515,10 @@
       display: flex; flex-direction: column;
       background: #FFFFFF; border-left: 1px solid var(--slate-line);
       box-shadow: -24px 0 60px -40px rgba(15,23,42,0.55);
-      transform: translateX(102%); transition: transform 0.22s ease;
+      transform: translateX(102%); visibility: hidden;
+      transition: transform 0.22s ease, visibility 0.22s ease;
     }
-    #worksDrawer.is-open { transform: translateX(0); }
+    #worksDrawer.is-open { transform: translateX(0); visibility: visible; }
     html.dark #worksDrawer { background: #0F172A; border-left-color: #1E293B; }
     #worksBackdrop {
       position: fixed; inset: 0; z-index: 62;
@@ -1777,7 +1781,7 @@
 
   <!-- ================= v16 이전 작업 서랍 ================= -->
   <div id="worksBackdrop" class="hidden no-print" aria-hidden="true"></div>
-  <aside id="worksDrawer" class="no-print" aria-label="이전 작업">
+  <aside id="worksDrawer" class="no-print" aria-label="이전 작업" aria-hidden="true">
     <div class="shrink-0 flex items-start justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
       <div class="min-w-0">
         <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">이전 작업</h2>
@@ -6514,13 +6518,17 @@ ${buildPortfolioText(m)}`;
 
       function openWorksDrawer() {
         renderWorksList();
-        byId('worksDrawer').classList.add('is-open');
+        const drawer = byId('worksDrawer');
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
         byId('worksBackdrop').classList.remove('hidden');
         closeSidebarDrawer();
       }
 
       function closeWorksDrawer() {
-        byId('worksDrawer').classList.remove('is-open');
+        const drawer = byId('worksDrawer');
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
         byId('worksBackdrop').classList.add('hidden');
       }
 
