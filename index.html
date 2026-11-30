@@ -1390,7 +1390,13 @@
             '소설 쓰기처럼 빠르게 — 이제 이력서 자가진단·커리어 컨설팅(갭 분석·면접 질문·자기소개서)·AI PD 검수 대화도 기본이 초고속(생각 수준 LOW) 스트리밍입니다. gemini-3.8-flash 같은 고성능 모델을 그대로 써도 첫 글자가 1~2초 안에 흘러나옵니다.',
             '이력서·커리어·채팅·소설 쓰기 어느 화면에서든 따로 지정하지 않은 AI 요청은 전부 빠름(fast)으로 나갑니다.',
             "화면의 [응답 속도] 선택은 그대로 있습니다. '깊게'를 고르면 그 요청만 오래 생각하고, 새로 앱을 열었을 때 기본값은 '빠름'입니다.",
-            "예전에 '보통'으로 저장돼 있던 설정은 이번 버전에서 한 번만 '빠름'으로 되돌립니다. 이후에 직접 고른 값은 그대로 유지됩니다."
+            "예전에 '보통'으로 저장돼 있던 설정은 이번 버전에서 한 번만 '빠름'으로 되돌립니다. 이후에 직접 고른 값은 그대로 유지됩니다.",
+            '이어 쓰기·분량 맞춤이 이미 쓴 장면을 다시 쓰지 않습니다. 직전 문단의 반응·대사·행동을 반복하지 말고 새 정보와 다음 행동으로 넘어가라고 프롬프트에 못 박았습니다.',
+            "회차 끝 훅을 강화했습니다. '입이 열리기 시작했다'처럼 상황만 암시하고 끊지 않고, 충격받을 첫 대사·반전·정체 공개를 실제로 보여 준 뒤 끊습니다. 1화는 주인공의 처지와 갈등을 보여 주고 확실한 훅을 남깁니다.",
+            "AI 상투구 '기묘한 충동'·'마른침을 삼키'·'차가운 밤공기가'·'입꼬리가 씁쓸하게'·'시체처럼 하얗게'를 기본 금지 목록에 넣었습니다. 모호한 충동 대신 인물의 상황·욕망에서 납득되는 동기로 움직입니다.",
+            '시간·금액·비율·개수는 아라비아 숫자로 통일합니다 (밤 11시, 142만 원, 4%, 3명). \'열한 시\'·\'백사십이만 원\'처럼 한글 수사로 섞어 쓰지 않습니다.',
+            '분량 자동 맞춤이 일찍 멈추지 않습니다. 목표(예: 5,000~5,500자)보다 짧으면 고칠 구간을 여러 바퀴 돌며 늘리고, 그래도 모자라면 결말 훅 앞에 중복 없는 새 장면을 넣어 minChars까지 채웁니다. 마무리 문단은 건드리지 않습니다.',
+            "이력서·자기소개서·커리어 컨설팅 결과에서 AI 티를 뺐습니다. '혁신적인'·'탁월한'·'시너지'·'최선을 다해 기여하겠습니다' 같은 상투어와 em dash(—), 기계적인 불릿 대칭을 금지하고 실제 숫자와 행동으로 담백하게 쓰게 했습니다. 이력서 자가 진단도 이런 표현을 모호 표현으로 잡아냅니다."
           ]
         },
         {
@@ -1663,7 +1669,10 @@
         }
       };
 
-      const VAGUE_WORDS = ['열심히', '최선을 다해', '최선을 다하여', '참여함', '참여했습니다', '보조함', '보조했습니다', '기여함', '기여했습니다', '도움을 줌', '도움을 주었습니다', '담당함', '수행함', '노력함', '노력했습니다'];
+      const VAGUE_WORDS = ['열심히', '최선을 다해', '최선을 다하여', '참여함', '참여했습니다', '보조함', '보조했습니다', '기여함', '기여했습니다', '도움을 줌', '도움을 주었습니다', '담당함', '수행함', '노력함', '노력했습니다',
+        // AI가 즐겨 쓰는 상투어 — 이력서에서 보이면 'AI가 쓴 글' 느낌이 나므로 같이 짚는다.
+        '혁신적', '탁월한', '시너지', '다양한 경험을 통해', '기여하겠습니다', '발전에 이바지', '최선의 노력'];
+
 
       const SAMPLE_MANUSCRIPT = `# 제14화. S급 게이트의 이면
 
@@ -1684,6 +1693,9 @@
 - 이거 다음 화 무조건 결제각이네
 -- 진짜 절단신공 레전드다`;
 
+      // 기본 상투구 목록 버전 — 올리면 저장된 규칙에도 새 기본 표현이 한 번만 합쳐진다.
+      const CLICHE_VERSION = 2;
+
       function getDefaultRules() {
         return {
           presets: [
@@ -1691,7 +1703,10 @@
             { id: 'kakao', name: '카카오페이지 · 리디 기준', minChars: 4800, maxChars: 5500, maxNarrationChars: 150, pingpongLimit: 5 }
           ],
           forbiddenWords: ['그녀'],
-          clicheWords: ['등골이 서늘', '소름이 돋았다', '미세한 미소', '눈빛이 흔들렸다', '할 수밖에 없었다', '수밖에 없었다'],
+          // AI가 반복해서 쓰는 상투구 — 린터 경고와 집필 프롬프트의 '피해야 할 표현'에 함께 쓰인다.
+          clicheWords: ['등골이 서늘', '소름이 돋았다', '미세한 미소', '눈빛이 흔들렸다', '할 수밖에 없었다', '수밖에 없었다',
+            '기묘한 충동', '마른침을 삼키', '차가운 밤공기가', '입꼬리가 씁쓸하게', '시체처럼 하얗게'],
+          clicheVersion: CLICHE_VERSION,
           promptTemplate: {
             persona: '당신은 문피아·네이버시리즈·카카오페이지에서 수많은 흥행작을 담당한 10년 차 수석 웹소설 PD입니다. 상업적 재미, 모바일 가독성, 유료 전환율을 기준으로 날카롭고 실전적인 피드백을 제공합니다.',
             body: `[작품 및 회차 메모]
@@ -3580,6 +3595,17 @@
         return { score: Math.min(100, score), metricRatio, vagueCount: foundVague.length, uniqueVague: [...new Set(foundVague)], skillCount, careerCount, feedback };
       }
 
+      // 이 앱의 핵심 — 결과물이 'AI가 쓴 글'처럼 느껴지지 않게 하는 공통 문체 원칙.
+      // 이력서·커리어 컨설팅·자기소개서 프롬프트에 같이 붙는다.
+      const HUMAN_VOICE_RULES = [
+        '[문체 원칙 — 사람이 쓴 글처럼]',
+        '- AI 상투어 금지: "혁신적인", "탁월한", "시너지", "최선을 다해 기여하겠습니다", "다양한 경험을 통해 성장하겠습니다", "귀사의 발전에 이바지" 같은 추상적·과장 표현을 쓰지 않습니다.',
+        '- 실제로 한 일과 숫자로 씁니다. 예: "매출 개선에 기여했습니다"(✕) → "결제 이탈률을 18%에서 11%로 낮췄습니다"(○).',
+        '- em dash(—)를 쓰지 않고, 같은 길이의 불릿을 기계적으로 늘어놓는 대칭 구조도 피합니다. 문장 길이를 자연스럽게 섞습니다.',
+        '- 짧고 담백하게 씁니다. 감탄·미사여구·자기 칭찬을 빼고, 읽는 사람이 바로 판단할 수 있는 사실과 행동을 남깁니다.',
+        '- 지원자 이력서에 없는 경험·수치·회사를 만들어 내지 않습니다. 비어 있는 부분은 "[수치 보강 필요]"처럼 표시해 지원자가 채우게 합니다.'
+      ].join('\n');
+
       function getCareerSystemPrompt(mode) {
         const map = {
           corp_exp: '당신은 글로벌 대기업·유니콘 IT 기업에서 경력직 서류와 면접을 평가해 온 15년 차 수석 커리어 컨설턴트이자 채용 총괄입니다.',
@@ -3587,7 +3613,7 @@
           creator: '당신은 국내 메이저 웹소설 플랫폼과 대형 CP사에서 흥행작을 발굴한 10년 차 수석 웹소설 PD입니다.',
           freelance: '당신은 B2B 컨설팅·프리랜서 제안서 수주율을 극대화하는 전문 비즈니스 컨설턴트입니다.'
         };
-        return map[mode] || map.corp_exp;
+        return `${map[mode] || map.corp_exp}\n\n${HUMAN_VOICE_RULES}`;
       }
 
       function buildCareerConsultantPrompt(doc, diag, purpose) {
@@ -3602,6 +3628,8 @@
 [자가 진단] 완성도 ${diag.score}% / 정량 성과 ${diag.metricRatio}% / 모호 표현 ${diag.vagueCount}건
 
 ${tasks[purpose] || tasks.gap}
+
+[출력 문체] 사람이 직접 쓴 글처럼 씁니다. "혁신적인"·"탁월한"·"시너지"·"최선을 다해 기여하겠습니다" 같은 AI 상투어와 em dash(—)를 쓰지 않고, 실제 숫자와 행동으로 담백하게 씁니다. 같은 길이의 불릿을 기계적으로 늘어놓지 않습니다. 이력서에 없는 경험·회사·수치를 만들어 내지 마세요.
 
 ==================== [채용공고(JD) / 투고 요강] ====================
 ${(doc.jdText || '').trim() || '(미입력 — 지원 직무/장르의 시장 표준 기준으로 분석해 주세요.)'}
@@ -4168,10 +4196,17 @@ ${buildResumePlainText(doc)}`;
           pingpongLimit: asInt(p.pingpongLimit, base.pingpongLimit)
         }));
         const tpl = src.promptTemplate || {};
+        // 예전에 저장된 규칙에는 새로 추가한 상투구가 없다. 버전을 한 번만 올리며
+        // 기본 목록을 합쳐 넣고, 그 뒤에 작가가 지운 표현은 다시 넣지 않는다.
+        let cliches = Array.isArray(src.clicheWords) ? asTextList(src.clicheWords) : def.clicheWords.slice();
+        if (!(Number(src.clicheVersion) >= CLICHE_VERSION)) {
+          def.clicheWords.forEach(w => { if (!cliches.includes(w)) cliches.push(w); });
+        }
         return {
           presets: presets.length ? presets : def.presets,
           forbiddenWords: Array.isArray(src.forbiddenWords) ? asTextList(src.forbiddenWords) : def.forbiddenWords,
-          clicheWords: Array.isArray(src.clicheWords) ? asTextList(src.clicheWords) : def.clicheWords,
+          clicheWords: cliches,
+          clicheVersion: CLICHE_VERSION,
           promptTemplate: {
             persona: typeof tpl.persona === 'string' ? tpl.persona : def.promptTemplate.persona,
             body: typeof tpl.body === 'string' ? tpl.body : def.promptTemplate.body
@@ -5108,7 +5143,14 @@ ${buildResumePlainText(doc)}`;
         return [m.workTitle && `작품명: ${m.workTitle}`, m.genre && `장르/키워드: ${m.genre}`, m.notes && `참고 메모: ${m.notes}`].filter(Boolean).join('\n') || '(미입력 — 내용에 맞게 제안)';
       }
 
-      const WRITER_SYSTEM = '당신은 한국 웹소설 플랫폼에서 여러 작품을 완결한 전업 웹소설 작가이자 스토리 기획자입니다. 사용자가 준 설정과 사건을 존중하고, 기존 작품의 인물·설정·문장을 베끼지 않고 독창적으로 씁니다.';
+      // 모든 생성(시놉시스·본문·이어 쓰기·분량 맞춤·윤문)에 공통으로 거는 집필 원칙
+      const WRITER_SYSTEM = [
+        '당신은 한국 웹소설 플랫폼에서 여러 작품을 완결한 전업 웹소설 작가이자 스토리 기획자입니다. 사용자가 준 설정과 사건을 존중하고, 기존 작품의 인물·설정·문장을 베끼지 않고 독창적으로 씁니다.',
+        '[숫자 표기] 시간·금액·비율·개수는 아라비아 숫자로 통일합니다. 예: 밤 11시, 142만 원, 4%, 3명. "열한 시", "백사십이만 원", "사 퍼센트"처럼 한글 수사로 섞어 쓰지 않고 한 원고 안에서 표기를 바꾸지 않습니다.',
+        '[상투구 금지] "기묘한 충동", "마른침을 삼켰다", "차가운 밤공기가", "입꼬리가 씁쓸하게", "시체처럼 하얗게"처럼 AI가 즐겨 쓰는 상투구를 쓰지 않습니다. 인물은 "기묘한 충동" 같은 모호한 이유가 아니라, 그 인물의 상황·욕망·두려움에서 납득되는 동기로 움직이며, 그 동기를 행동과 대사로 보여 줍니다.',
+        '[이어 쓰기·늘이기] 이미 쓴 문단의 반응·대사·행동을 다시 쓰지 않습니다. 같은 사건을 다른 말로 두 번 쓰지 않고, 늘 새 정보나 다음 행동으로 이야기를 앞으로 나아가게 합니다.',
+        '[회차 마무리] 회차는 상황을 암시만 하고 끊지 않습니다. 독자가 충격받을 첫 대사·반전·정체 공개를 실제로 보여 준 뒤에 끊습니다.'
+      ].join('\n');
 
       function buildSynopsisPrompt() {
         const w = state.writer;
@@ -5162,8 +5204,11 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
 - 지문 한 문단은 ${p.maxNarrationChars}자 이내. 지문 없이 짧은 대사만 ${p.pingpongLimit}줄 이상 이어지지 않게 할 것.
 - 사용 금지어: ${state.rules.forbiddenWords.join(', ') || '(없음)'}
 - 피해야 할 상투적 표현: ${state.rules.clicheWords.join(', ') || '(없음)'}
-- 시놉시스의 ${n}화에 해당하는 사건까지만 쓰고, 다음 화가 궁금해지는 장면에서 끊을 것.
-- 본문만 출력하고 설명, 인사말, 작가 후기는 쓰지 말 것.`;
+- 인물은 '기묘한 충동'처럼 이유를 흐리는 동기로 움직이지 말고, 그가 처한 상황·욕망·두려움에서 납득되는 동기로 움직일 것.
+- 시간·금액·비율·개수는 아라비아 숫자로 통일할 것 (밤 11시, 142만 원, 4%, 3명). '열한 시'·'백사십이만 원'처럼 한글 수사로 섞지 말 것.
+- 직전 원고에서 이미 나온 반응(놀람·침 삼킴·표정)·대사·행동을 다시 쓰지 말고, 같은 사건을 다른 말로 반복하지 말 것. 늘 새 정보나 다음 행동으로 앞으로 나아갈 것.
+- 시놉시스의 ${n}화에 해당하는 사건까지만 쓰되, 마지막은 '입이 열리기 시작했다'처럼 직전 상황에서 끊지 말 것. 독자가 충격받을 첫 대사·반전·정체 공개를 실제로 보여 준 뒤에 끊을 것.
+${n === 1 ? '- 1화는 첫 장면에서 주인공의 처지와 갈등을 드러내는 사건을 보여 주고, 마지막에 확실한 훅(반전 대사·정체 공개·목숨이 걸린 위기)을 남길 것.\n' : ''}- 본문만 출력하고 설명, 인사말, 작가 후기는 쓰지 말 것.`;
       }
 
       async function generateSynopsis() {
@@ -5228,8 +5273,8 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
         return `${buildEpisodePrompt(n)}
 
 [이번에 쓸 부분]
-${isFirst ? `${n}화의 첫 부분입니다. 첫 줄에 제목을 쓰고 본문을 시작하세요.` : `아래 [지금까지 쓴 ${n}화] 바로 다음부터 이어 쓰세요. 이미 쓴 문장과 제목은 반복하지 마세요.`}
-${isFinal ? `${n}화의 마지막 부분입니다. 사건을 마무리하고 다음 화가 궁금해지는 장면에서 끝내세요.` : `아직 ${n}화를 끝내지 마세요. 결말이나 마무리 없이 장면 중간에서 멈추세요.`}
+${isFirst ? `${n}화의 첫 부분입니다. 첫 줄에 제목을 쓰고 본문을 시작하세요.` : `아래 [지금까지 쓴 ${n}화] 바로 다음부터 이어 쓰세요. 이미 쓴 문장과 제목은 물론, 직전 문단에 나온 반응(놀람·침 삼킴·표정)·대사·행동도 다시 쓰지 말고 그 다음 동작으로 넘어가세요. 같은 사건을 다른 말로 두 번 풀지 마세요.`}
+${isFinal ? `${n}화의 마지막 부분입니다. 사건을 마무리하고, 독자가 충격받을 대사·반전·정체 공개를 실제로 보여 준 뒤 다음 화가 궁금해지는 지점에서 끝내세요. '입이 열리기 시작했다'처럼 직전 상황만 암시하고 끊지 마세요.` : `아직 ${n}화를 끝내지 마세요. 결말이나 마무리 없이 장면 중간에서 멈추세요.`}
 이번 부분의 분량: 공백 포함 ${want.toLocaleString()}자 (반드시 ${Math.round(want * 0.92).toLocaleString()}~${Math.round(want * 1.08).toLocaleString()}자, 짧은 문단 약 ${paragraphs}개). 위 집필 규칙의 전체 분량 대신 이 분량을 지키세요.
 ${isFirst ? '' : `\n[지금까지 쓴 ${n}화]\n${sofar}`}`;
       }
@@ -5263,35 +5308,51 @@ ${isFirst ? '' : `\n[지금까지 쓴 ${n}화]\n${sofar}`}`;
       };
 
       // 원고 중간의 한 구간을 골라 늘리거나 줄여 목표 글자 수에 맞춤 (줄거리·결말 유지)
+      //  · 분량이 모자라면 정해진 위치를 여러 번 돌며 늘리고, 그래도 minChars에 못 미치면
+      //    결말 훅 바로 앞에 '새 장면'을 넣어 실제로 채운다(같은 반응·대사 재사용 금지).
+      //  · 결말 훅(마지막 문단들)은 고칠 구간에서 빼서 마무리가 망가지지 않게 한다.
       async function resizeText(text, label, onText) {
         const p = getCurrentPreset();
         const target = Math.round((p.minChars + p.maxChars) / 2);
         const spots = [0.45, 0.25, 0.65, 0.1, 0.8, 0.55, 0.35, 0.7];
         let best = text.trim();
         let bias = 1; // 모델이 요청보다 짧게/길게 쓰는 정도를 보정
-        for (let k = 0; k < spots.length && lengthGap(best) > 0; k++) {
-          const diff = target - countChars(best);
-          const paras = best.split(/\n+/).filter(s => s.trim());
-          const body = /^제?\s*\d+\s*화/.test(paras[0]) ? 1 : 0; // 제목 줄 보호
-          const size = diff > 0 ? Math.min(1400, Math.max(400, diff)) : Math.min(3000, Math.max(700, Math.round(-diff * 1.8)));
-          let from = body + Math.floor((paras.length - body) * spots[k]);
-          let to = from, len = 0;
-          while (to < paras.length && len < size) len += paras[to++].length;
-          while (from > body && len < size) len += paras[--from].length;
-          const chunk = paras.slice(from, to).join('\n');
-          const chunkLen = countChars(chunk);
-          if (!chunkLen) break;
-          const want = diff > 0 ? chunkLen + Math.min(1600, diff) : Math.max(Math.round(chunkLen * 0.35), chunkLen + diff);
-          const ask = Math.round(want * bias);
-          let out = '';
-          await runWriterAi(`${label} (${countChars(best).toLocaleString()}자 → ${target.toLocaleString()}자)`, WRITER_SYSTEM, [{
-            role: 'user',
-            content: `웹소설 원고의 일부 구간을 ${diff > 0 ? '늘려' : '줄여'} 주세요.
+        let passes = 0;
+        const MAX_PASSES = 16;
+        const usedSpots = [];
+
+        // 1) 정해진 위치를 3바퀴까지 돌며 늘리거나 줄인다
+        for (let round = 0; round < 3 && lengthGap(best) > 0 && passes < MAX_PASSES; round++) {
+          for (let k = 0; k < spots.length && lengthGap(best) > 0 && passes < MAX_PASSES; k++) {
+            if (round > 0 && usedSpots.includes(k)) continue;
+            const diff = target - countChars(best);
+            const paras = best.split(/\n+/).filter(s => s.trim());
+            const body = /^제?\s*\d+\s*화/.test(paras[0]) ? 1 : 0; // 제목 줄 보호
+            const tail = Math.min(3, Math.max(0, paras.length - body - 1)); // 끝 훅 문단 보호
+            const limit = paras.length - tail;
+            const size = diff > 0 ? Math.min(1400, Math.max(400, diff)) : Math.min(3000, Math.max(700, Math.round(-diff * 1.8)));
+            let from = body + Math.floor((limit - body) * spots[k]);
+            let to = from, len = 0;
+            while (to < limit && len < size) len += paras[to++].length;
+            while (from > body && len < size) len += paras[--from].length;
+            if (to <= from) continue;
+            const chunk = paras.slice(from, to).join('\n');
+            const chunkLen = countChars(chunk);
+            if (!chunkLen) continue;
+            usedSpots.push(k);
+            passes++;
+            const want = diff > 0 ? chunkLen + Math.min(1600, diff) : Math.max(Math.round(chunkLen * 0.35), chunkLen + diff);
+            const ask = Math.round(want * bias);
+            let out = '';
+            await runWriterAi(`${label} (${countChars(best).toLocaleString()}자 → ${target.toLocaleString()}자)`, WRITER_SYSTEM, [{
+              role: 'user',
+              content: `웹소설 원고의 일부 구간을 ${diff > 0 ? '늘려' : '줄여'} 주세요.
 
 - [고칠 구간]만 새로 써서 출력하세요. 앞뒤 내용은 다시 쓰지 마세요.
 - 새 분량: 공백 포함 ${ask.toLocaleString()}자 (현재 ${chunkLen.toLocaleString()}자). 반드시 이 분량에 가깝게 쓰세요.
-- ${diff > 0 ? '행동, 감각, 표정, 심리, 대사를 구체적으로 더해 늘리고 같은 말을 반복하지 마세요.' : '중복되거나 늘어지는 묘사를 덜어 내되 핵심 사건과 중요한 대사는 남기세요.'}
+- ${diff > 0 ? '이미 나온 반응·대사·행동을 다시 쓰거나 같은 사건을 다른 말로 반복해 분량을 채우지 마세요. 그 장면에서 아직 나오지 않은 행동·감각·표정·심리·대사로, 이야기가 실제로 앞으로 나아가는 내용을 더하세요.' : '중복되거나 늘어지는 묘사를 덜어 내되 핵심 사건과 중요한 대사는 남기세요.'}
 - 사건의 순서와 결과, 인물의 말투, 시점은 그대로 두고 앞뒤와 자연스럽게 이어지게 하세요.
+- 시간·금액·비율·개수는 아라비아 숫자로 씁니다(밤 11시, 142만 원, 4%).
 - 대사는 둥근 따옴표(“ ”)로 한 줄에 단독 배치하고, 설명이나 제목 없이 본문만 출력하세요.
 
 [앞 내용]
@@ -5302,15 +5363,58 @@ ${chunk}
 
 [뒤 내용]
 ${paras.slice(to).join('\n').slice(0, 400) || '(원고의 끝)'}`
-          }], t => {
-            out = t;
-            onText([...paras.slice(0, from), t, ...paras.slice(to)].join('\n\n'));
-          });
+            }], t => {
+              out = t;
+              onText([...paras.slice(0, from), t, ...paras.slice(to)].join('\n\n'));
+            });
+            const fresh = cleanPart(out, false);
+            const got = countChars(fresh);
+            if (got) {
+              const wantGain = Math.max(1, want - chunkLen);
+              const realGain = got - chunkLen;
+              // 모델이 덜 늘렸으면 다음 요청은 더 크게, 지나치게 늘렸으면 줄인다
+              const ratio = realGain > 0 ? wantGain / realGain : 2;
+              bias = Math.min(2.5, Math.max(0.5, bias * Math.min(1.6, Math.max(0.7, ratio))));
+            }
+            const cand = [...paras.slice(0, from), fresh, ...paras.slice(to)].join('\n\n');
+            if (got && lengthGap(cand) < lengthGap(best)) best = cand;
+            onText(best);
+          }
+        }
+
+        // 2) 그래도 minChars에 못 미치면 결말 훅 앞에 새 장면을 넣어 채운다
+        for (let s = 0; s < 3 && passes < MAX_PASSES && countChars(best) < p.minChars; s++) {
+          const short = p.minChars - countChars(best);
+          const paras = best.split(/\n+/).filter(x => x.trim());
+          const body = /^제?\s*\d+\s*화/.test(paras[0]) ? 1 : 0;
+          const tailCount = Math.min(2, Math.max(0, paras.length - body - 1));
+          const cut = paras.length - tailCount;
+          const head = paras.slice(0, cut).join('\n');
+          const tailText = paras.slice(cut).join('\n');
+          const need = Math.min(2200, short + 250);
+          passes++;
+          let out = '';
+          await runWriterAi(`${label} (${countChars(best).toLocaleString()}자 → ${target.toLocaleString()}자)`, WRITER_SYSTEM, [{
+            role: 'user',
+            content: `웹소설 원고가 목표 분량보다 ${short.toLocaleString()}자 짧습니다. [원고 마지막 부분] 앞에 들어갈 새 장면을 써 주세요.
+
+- 분량: 공백 포함 약 ${need.toLocaleString()}자
+- 이미 나온 사건·대사·반응·감정을 다시 쓰지 마세요. 아직 없던 장면(인물의 새 행동, 대화, 갈등이 한 걸음 나아가는 사건)을 새로 만드세요.
+- 대사를 다르게 반복하거나 감정 묘사만 늘어놓아 분량을 채우지 마세요.
+- [원고 마지막 부분]의 마무리(반전·위기·훅)는 건드리지 말고, 그 바로 앞에서 자연스럽게 이어지게 쓰세요.
+- 시간·금액·비율·개수는 아라비아 숫자로 씁니다(밤 11시, 142만 원, 4%).
+- 대사는 둥근 따옴표(“ ”)로 한 줄에 단독 배치하고, 설명·제목·머리말 없이 본문만 출력하세요.
+
+[원고 마지막 부분]
+${tailText.slice(-700)}
+
+[앞 내용 힌트]
+${head.slice(-700) || '(없음)'}`
+          }], t => { out = t; onText(best); });
           const fresh = cleanPart(out, false);
-          const got = countChars(fresh);
-          if (got) bias = Math.min(1.8, Math.max(0.5, bias * Math.min(1.5, Math.max(0.67, want / got))));
-          const cand = [...paras.slice(0, from), fresh, ...paras.slice(to)].join('\n\n');
-          if (got && lengthGap(cand) < lengthGap(best)) best = cand;
+          if (!countChars(fresh)) continue;
+          const cand = [head, fresh, tailText].filter(Boolean).join('\n\n');
+          if (lengthGap(cand) < lengthGap(best)) best = cand;
           onText(best);
         }
         return best;
@@ -5653,7 +5757,8 @@ ${text}`
         if (!s.source.trim()) return showToast('다듬을 글을 먼저 넣어 주세요.', 'info');
         const run = () => writerTask(async () => {
           const chunks = splitForPolish(s.source);
-          const system = `당신은 ${POLISH_OPTIONS.type[s.type]} 전문 윤문가입니다. 뜻, 사실, 사건의 순서, 인물, 시점, 말투를 바꾸지 않고 문장만 다듬습니다.`;
+          const system = `당신은 ${POLISH_OPTIONS.type[s.type]} 전문 윤문가입니다. 뜻, 사실, 사건의 순서, 인물, 시점, 말투를 바꾸지 않고 문장만 다듬습니다.`
+            + (s.type === 'business' ? `\n\n${HUMAN_VOICE_RULES}` : '');
           let done = '';
           let first = true;
           for (let i = 0; i < chunks.length; i++) {
