@@ -382,7 +382,7 @@
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button id="btnMakeSynopsis" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">새로 만들기</button>
-            <button id="btnCopySynopsis" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">복사</button>
+            <button id="btnCopySynopsis" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700" aria-label="시놉시스 복사" title="시놉시스 복사">📋 복사</button>
             <button id="btnDownloadSynopsis" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">파일 저장</button>
           </div>
         </div>
@@ -439,7 +439,7 @@
               <select id="presetSelect" aria-label="플랫폼 기준" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold rounded-xl px-3 py-2"></select>
               <input type="file" id="fileUploadInput" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
               <button id="btnUploadFile" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">파일 불러오기</button>
-              <button id="btnCopyEpisode" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">원고 복사</button>
+              <button id="btnCopyEpisode" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700" aria-label="현재 회차 원고 복사" title="현재 회차 원고 복사">📋 복사</button>
               <button id="btnDownloadNovel" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 .txt</button>
               <button id="btnDriveAll" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 드라이브</button>
               <button id="btnDriveSettings" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">드라이브 설정</button>
@@ -473,9 +473,12 @@
 
         <!-- 원고 에디터 / 하이라이트 뷰 본문 카드 -->
         <div id="dropZone" class="relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition">
-          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span id="editorStatusText">여기에 원고를 붙여넣거나 .txt/.md 파일을 드래그 앤 드롭하세요.</span>
-            <span id="editorLineStats" class="font-mono">0줄 · 공백제외 0자</span>
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span id="editorStatusText" class="min-w-0 truncate">여기에 원고를 붙여넣거나 .txt/.md 파일을 드래그 앤 드롭하세요.</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="editorLineStats" class="font-mono">0줄 · 공백제외 0자</span>
+              <button id="btnCopyManuscriptTop" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="원고 전체 복사" title="원고 전체 복사">📋 복사</button>
+            </div>
           </div>
           <!-- 편집 모드 Textarea -->
           <textarea id="manuscriptInput" placeholder="웹소설 원고를 입력하거나 붙여넣으세요..." class="w-full h-[540px] lg:h-[650px] p-4 sm:p-5 bg-transparent text-sm sm:text-[15px] leading-[1.85] text-slate-800 dark:text-slate-100 focus:outline-none resize-y font-sans"></textarea>
@@ -563,7 +566,7 @@
               <span id="fixSummaryBadge" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">교정 완료</span>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button id="btnApplyFix" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">에디터 적용</button>
-                <button id="btnCopyFix" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">복사</button>
+                <button id="btnCopyFix" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="교정본 복사" title="교정본 복사">📋 복사</button>
                 <button id="btnDownloadFix" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.txt 저장</button>
               </div>
             </div>
@@ -636,7 +639,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button id="btnStopPdAi" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-                <button id="btnCopyPdResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">결과 복사</button>
+                <button id="btnCopyPdResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI PD 답변 복사" title="AI PD 답변 복사">📋 복사</button>
                 <button id="btnDownloadPdMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
                 <button id="btnResetPdChat" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
               </div>
@@ -695,7 +698,7 @@
           <div class="flex flex-wrap gap-1.5">
             <button id="btnPolishApply" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white">원고에 적용</button>
             <button id="btnPolishAgain" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">결과를 원문으로</button>
-            <button id="btnPolishCopy" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">복사</button>
+            <button id="btnPolishCopy" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700" aria-label="윤문 결과 복사" title="윤문 결과 복사">📋 복사</button>
             <button id="btnPolishTxt" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">.txt</button>
             <button id="btnPolishDrive" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">드라이브</button>
           </div>
@@ -875,6 +878,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnCopyResumeToolbar" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 텍스트 복사" title="이력서 전체 텍스트 복사">📋 복사</button>
           <button id="btnSampleResume" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">샘플 불러오기</button>
         </div>
       </div>
@@ -995,7 +999,10 @@
                 <span class="w-5 h-5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-extrabold">5</span>
                 <span id="lblSecBio">자기소개서 / 지원동기</span>
               </h3>
-              <span id="resBioCharCount" class="text-[11px] text-slate-500">공백 포함 0자 / 제외 0자</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="resBioCharCount" class="text-[11px] text-slate-500">공백 포함 0자 / 제외 0자</span>
+                <button id="btnCopyBio" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="자기소개서 복사" title="자기소개서 복사">📋 복사</button>
+              </div>
             </div>
             <textarea id="resBio" rows="5" class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
           </div>
@@ -1097,7 +1104,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button id="btnStopCareerAi" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-                <button id="btnCopyCareerResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">결과 복사</button>
+                <button id="btnCopyCareerResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="커리어 컨설팅 답변 복사" title="커리어 컨설팅 답변 복사">📋 복사</button>
                 <button id="btnDownloadCareerMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
                 <button id="btnResetCareerChat" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
               </div>
@@ -1125,7 +1132,7 @@
           <button id="btnPrintResume" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">PDF 인쇄/저장</button>
           <button id="btnDownloadResumeMd" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">.md</button>
           <button id="btnDownloadResumeTxt" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">.txt</button>
-          <button id="btnCopyResumeText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">복사</button>
+          <button id="btnCopyResumeText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 복사" title="이력서 전체 복사">📋 복사</button>
           </div>
           <span class="text-xs font-bold text-slate-600 dark:text-slate-300">A4 문서 디자인 테마</span>
           <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 gap-1">
@@ -1368,13 +1375,24 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v7';
-      const APP_RELEASE_NOTE = '시놉시스·소설 쓰기 고속 응답 적용 · 모바일 연결이 끊겨도 자동으로 다시 받기';
+      const APP_VERSION = '2026.11.30-v8';
+      const APP_RELEASE_NOTE = '429·503 혼잡 시 0.5초 만에 빠른 모델로 자동 전환 · 모든 산출물에 원클릭 복사 버튼';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v8',
+          date: '2026-11-30',
+          title: '혼잡할 때 0.5초 만에 빠른 모델로 전환 · 모든 산출물 원클릭 복사',
+          items: [
+            "구글이 '할당량 초과(429)'나 '혼잡(503)'으로 막아도 이제 5.5초씩 기다리지 않습니다. 0.5초만 기다려 한 번 더 보내고, 그래도 막히면 곧바로 빠른 모델(gemini-3.5-flash-lite)로 자동 전환해 답을 받습니다.",
+            '나오는 결과마다 [📋 복사] 버튼을 붙였습니다 — 시놉시스, 원고, 교정본, AI PD 검수 결과, 커리어 컨설팅(갭 분석·면접 질문·자기소개서), 윤문 결과, 이력서, 자기소개서, AI 대화 답변.',
+            'AI 대화는 답변마다 [📋 복사] 버튼이 있어 원하는 답변만 골라 복사할 수 있습니다.',
+            '복사 버튼은 한 번 누르면 바로 복사되고 "복사했습니다" 안내가 뜹니다. 확인이 필요한 곳에는 읽어 주는 이름(aria-label)도 함께 넣었습니다.'
+          ]
+        },
         {
           version: '2026.11.30-v7',
           date: '2026-11-30',
@@ -2319,9 +2337,10 @@
         }
       }
 
-      // 서버 혼잡(502/503/504/529) 시 잠시 기다렸다 재시도하고, 계속 혼잡하면 대체 모델로 1회 시도
-      const BUSY_STATUS = [502, 503, 504, 529];
-      const RETRY_DELAYS = [1500, 4000];
+      // 서버 혼잡(429 할당량 초과 / 502·503·504·529) 시 0.5초만 기다려 1회 재시도하고,
+      // 그래도 혼잡하면 기다리지 않고 대체(빠른) 모델로 바로 전환합니다.
+      const BUSY_STATUS = [429, 502, 503, 504, 529];
+      const RETRY_DELAYS = [500];
 
       function waitOrAbort(ms, signal) {
         return new Promise((resolve, reject) => {
@@ -2785,9 +2804,12 @@
           }
           return `
             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200/60 dark:border-slate-700/60 pb-1.5">
-                <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(m.meta || 'AI 응답')}</span>
-                <span>${escapeHtml(m.time || '')}</span>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200/60 dark:border-slate-700/60 pb-1.5">
+                <span class="font-bold text-indigo-600 dark:text-indigo-400 min-w-0 truncate">${escapeHtml(m.meta || 'AI 응답')}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span>${escapeHtml(m.time || '')}</span>
+                  <button type="button" data-copy-msg="${idx}" class="msg-copy px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition" aria-label="이 답변 복사" title="이 답변 복사">📋 복사</button>
+                </div>
               </div>
               <div class="md-body text-slate-800 dark:text-slate-100">${renderMarkdown(m.content)}</div>
             </div>`;
@@ -4208,6 +4230,7 @@ ${buildResumePlainText(doc)}`;
       // ---------- 공통 헬퍼 ----------
       const byId = id => document.getElementById(id);
       const on = (id, evt, fn) => byId(id).addEventListener(evt, fn);
+      const onEl = (el, evt, fn) => { if (el) el.addEventListener(evt, fn); };
 
       // 한글 조합 중 Enter 중복 입력 방지
       function onEnter(id, fn) {
@@ -4333,6 +4356,13 @@ ${buildResumePlainText(doc)}`;
         });
         on(ids.send, 'click', () => sendFollowup(channel));
         onEnter(ids.input, () => sendFollowup(channel));
+        // 답변마다 붙은 [📋 복사] — 그 답변 하나만 복사한다.
+        onEl(document.getElementById(channel === 'pd' ? 'pdChatLog' : 'careerChatLog'), 'click', e => {
+          const btn = e.target && e.target.closest ? e.target.closest('[data-copy-msg]') : null;
+          if (!btn) return;
+          const msg = state.chats[channel].messages[Number(btn.getAttribute('data-copy-msg'))];
+          copyToClipboard(msg ? msg.content : '', '답변을 복사했습니다.');
+        });
       }
 
       function backupAllData() {
@@ -4547,6 +4577,7 @@ ${buildResumePlainText(doc)}`;
           showToast('교정본을 에디터에 적용했습니다.', 'success');
         });
         on('btnCopyFix', 'click', () => copyToClipboard(state.lastFixedText, '교정본을 복사했습니다.'));
+        on('btnCopyManuscriptTop', 'click', () => copyToClipboard(byId('manuscriptInput').value, '원고를 복사했습니다.'));
         on('btnDownloadFix', 'click', () => {
           const name = [state.memo.workTitle, state.memo.episode].filter(Boolean).join('_') || '원고';
           downloadFile(state.lastFixedText, `${safeFilename(name)}_교정본.txt`);
@@ -4699,6 +4730,8 @@ ${buildResumePlainText(doc)}`;
         on('btnDownloadResumeMd', 'click', () => downloadFile(buildResumeMarkdown(), `${fileBase()}.md`, 'text/markdown;charset=utf-8'));
         on('btnDownloadResumeTxt', 'click', () => downloadFile(buildResumePlainText(), `${fileBase()}.txt`));
         on('btnCopyResumeText', 'click', () => copyToClipboard(buildResumePlainText(), '이력서 텍스트를 복사했습니다.'));
+        on('btnCopyResumeToolbar', 'click', () => copyToClipboard(buildResumePlainText(), '이력서 텍스트를 복사했습니다.'));
+        on('btnCopyBio', 'click', () => copyToClipboard(byId('resBio').value, '자기소개서를 복사했습니다.'));
 
         document.querySelectorAll('.career-mode-btn').forEach(b => b.addEventListener('click', () => {
           openMode(b.getAttribute('data-career-mode'));
