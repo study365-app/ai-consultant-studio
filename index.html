@@ -1081,8 +1081,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <select id="careerProviderQuickSelect" class="quick-provider-select flex-1 min-w-[160px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <select id="careerSpeedSelect" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="응답 속도" title="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
               <button id="btnRunCareerAi" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition shrink-0">AI 즉시 실행</button>
               <button id="btnCopyCareerPrompt" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition shrink-0">프롬프트 복사</button>
             </div>
@@ -1197,10 +1195,6 @@
           <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">공고 원문(JD) 붙여넣기 (선택)</span>
             <textarea id="jobsJd" rows="5" placeholder="주요 업무·자격요건·우대사항을 그대로 붙여넣으면 적합성 진단 정확도가 올라갑니다." class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
           </label>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="jobsProvider" class="quick-provider-select flex-1 min-w-[150px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
-            <select id="jobsSpeed" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
-          </div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
             <button id="jobsFind" type="button" class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">실시간 채용공고 찾기</button>
             <button id="jobsStop" type="button" class="hidden py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">중지</button>
@@ -1303,10 +1297,6 @@
               <button type="button" data-job-action="skill" class="job-action-btn text-left px-2.5 py-2 rounded-xl border text-[11px] font-bold transition">역량 추출</button>
           </div>
           <textarea id="careerJobJd" rows="3" placeholder="채용공고의 주요 업무·자격요건 (선택)" class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="careerJobProvider" class="quick-provider-select flex-1 min-w-[150px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
-            <select id="careerJobSpeed" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
-          </div>
           <div class="grid grid-cols-2 gap-2">
             <button id="careerJobRun" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">경력기술서 만들기</button>
             <button id="careerJobCopyPrompt" type="button" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">프롬프트 복사</button>
@@ -1396,10 +1386,6 @@
             <button type="button" data-job-action="case" class="job-action-btn text-left px-2.5 py-2 rounded-xl border text-[11px] font-semibold transition">케이스 스터디</button>
           </div>
           <textarea id="portfolioMemo" rows="3" placeholder="강조하고 싶은 점 (선택) — 예: 이직 사유는 해외 사업 경험, B2B는 강조하지 말 것" class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="portfolioProvider" class="quick-provider-select flex-1 min-w-[150px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
-            <select id="portfolioSpeed" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
-          </div>
           <div class="grid grid-cols-2 gap-2">
             <button id="portfolioRun" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">구성 코칭 받기</button>
             <button id="portfolioCopyPrompt" type="button" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">프롬프트 복사</button>
@@ -1501,10 +1487,6 @@
               <button type="button" data-job-action="followup" class="job-action-btn text-left px-2.5 py-2 rounded-xl border text-[11px] font-bold transition">꼬리질문 대비</button>
           </div>
           <textarea id="interviewJd" rows="3" placeholder="채용공고의 자격요건·우대사항 (선택)" class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="interviewProvider" class="quick-provider-select flex-1 min-w-[150px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
-            <select id="interviewSpeed" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
-          </div>
           <div class="grid grid-cols-2 gap-2">
             <button id="interviewRun" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">면접 코칭 받기</button>
             <button id="interviewCopyPrompt" type="button" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">프롬프트 복사</button>
@@ -1627,8 +1609,17 @@
             <p id="apiDefaultEndpointHint" class="text-[10px] font-mono text-slate-400 break-all"></p>
           </div>
 
-          <!-- Temperature & Max Tokens -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- 응답 속도 · Temperature · Max Tokens -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label for="apiSpeedSelect" class="text-xs font-bold text-slate-700 dark:text-slate-200">응답 속도</label>
+              <select id="apiSpeedSelect" class="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="fast">빠름 (기본)</option>
+                <option value="normal">보통</option>
+                <option value="deep">깊게</option>
+              </select>
+              <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-snug">모든 AI 도구에 같이 적용됩니다.</p>
+            </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between">
                 <label for="apiTempInput" class="text-xs font-bold text-slate-700 dark:text-slate-200">Temperature (창의성)</label>
@@ -1675,7 +1666,8 @@
       </div>
 
       <!-- 모달 푸터 -->
-      <div class="shrink-0 px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50/70 dark:bg-slate-950/40">
+      <div class="shrink-0 px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-950/40">
+        <button id="btnApiModalBack" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">← 뒤로</button>
         <button id="btnDoneApiModal" type="button" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">설정 완료</button>
       </div>
     </div>
@@ -1820,13 +1812,21 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = 'v16';
-      const APP_RELEASE_NOTE = '이력서 파일을 넣으면 칸이 자동으로 채워지고, 회사·직무별 작업을 저장해 언제든 다시 불러올 수 있습니다.';
+      const APP_VERSION = 'v17';
+      const APP_RELEASE_NOTE = '무료 한도를 넘으면 더 빠른 모델로 바로 바꿔 답하고, 휴대폰 뒤로가기로 창과 이전 화면을 닫습니다.';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: 'v17',
+          title: '한도 초과 자동 전환 · 뒤로가기',
+          items: [
+            '무료 한도를 넘거나 서버가 붐비면 gemini-3.5-flash-lite로 바로 바꿔 답합니다.',
+            '휴대폰·브라우저 뒤로가기와 상단 ←로 열린 창과 이전 화면을 닫습니다.'
+          ]
+        },
         {
           version: 'v16',
           title: '이력서 파일 자동 채우기 · 작업 저장과 불러오기',
@@ -2344,6 +2344,7 @@
         document.getElementById('confirmMessage').textContent = message;
         state.confirmCallback = onOk;
         document.getElementById('confirmModal').classList.remove('hidden');
+        pushNav();
       }
 
       function copyToClipboard(text, successMsg = '클립보드에 복사되었습니다.') {
@@ -2529,7 +2530,7 @@
           return `[${name} 인증 오류 (${status})] API 키가 올바르지 않거나 권한이 없습니다. API 설정에서 키를 다시 확인해 주세요.\n상세: ${rawMsg}`;
         }
         if (BUSY_STATUS.includes(status)) {
-          return `[${name} 서버 혼잡 (${status})] API 키 문제가 아니라 ${name} 서버가 일시적으로 붐비는 상태입니다. 여러 번 시도했지만 응답하지 않았습니다. 몇 분 뒤 다시 시도하거나 API 설정에서 다른 모델을 선택해 주세요.\n상세: ${rawMsg}`;
+          return `[${name} 서버 혼잡 (${status})] API 키 문제가 아니라 ${name} 쪽이 잠시 붐비거나 무료 한도를 다 쓴 상태입니다. 더 빠른 모델로 바꿔 한 번 더 받아 보기도 했습니다. 잠시 뒤 다시 시도하거나 AI 설정에서 다른 모델을 골라 주세요.\n상세: ${rawMsg}`;
         }
         rawMsg = String(rawMsg || '');
         if (status === 429 && providerId === 'gemini' && /free[_ ]tier/i.test(rawMsg)) {
@@ -2858,31 +2859,59 @@
         }
       }
 
+      // 429(무료 한도 초과)·503(과부하)은 기다리지 않고 대체 모델로 바로 넘어갑니다. (Hands v21 방식)
+      const QUICK_SWITCH_STATUS = [429, 503];
+
+      // 대체 모델까지 실패했을 때, 어느 모델을 써 봤는지 오류 문구 끝에 남깁니다.
+      function withFallbackNote(err, from, to) {
+        if (!err || !from || !to) return err;
+        try { err.message = String(err.message || '') + `\n(${from} 대신 ${to} 모델로도 한 번 더 시도했지만 응답하지 않았습니다.)`; } catch (e) {}
+        return err;
+      }
+
       async function callAIProvider(opts) {
         const { providerId, signal, onStatus } = opts;
+        const def = AI_PROVIDERS[providerId];
         const model = getProviderEffectiveModel(providerId);
-        const isBusy = err => BUSY_STATUS.includes(err.status);
-        let lastErr;
-        for (let i = 0; i <= RETRY_DELAYS.length; i++) {
+        const fallback = def.fallbackModel;
+        // 사용자 지정 프록시(endpoint)에서는 모델 이름을 그대로 넘겨야 하므로 자동 전환하지 않습니다.
+        const canSwitch = !!(fallback && fallback !== model && !(state.api.providers[providerId].endpoint || '').trim());
+        const isBusy = err => !!(err && BUSY_STATUS.includes(err.status));
+        const switched = { fallbackUsed: true, fallbackFrom: model, fallbackTo: fallback };
+        let lastErr = null;
+
+        // 1) 지금 모델. 혼잡하면 0.5초 뒤 한 번 더, 한도 초과·과부하면 기다리지 않고 바로 넘어갑니다.
+        for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
           try {
             return await callAIOnce({ ...opts, model });
           } catch (err) {
             if (!isBusy(err)) throw err;
             lastErr = err;
-            if (i < RETRY_DELAYS.length) {
-              if (onStatus) onStatus(`서버가 혼잡해 다시 시도하는 중... (${i + 1}/${RETRY_DELAYS.length})`);
-              await waitOrAbort(RETRY_DELAYS[i], signal);
+            if (canSwitch && QUICK_SWITCH_STATUS.includes(err.status)) break;
+            if (attempt < RETRY_DELAYS.length) {
+              if (onStatus) onStatus(`서버가 혼잡해 다시 시도하는 중... (${attempt + 1}/${RETRY_DELAYS.length})`);
+              await waitOrAbort(RETRY_DELAYS[attempt], signal);
             }
           }
         }
-        const fallback = AI_PROVIDERS[providerId].fallbackModel;
-        if (fallback && fallback !== model && !(state.api.providers[providerId].endpoint || '').trim()) {
-          if (onStatus) onStatus(`${model}이(가) 혼잡해 ${fallback}(으)로 시도하는 중...`);
-          try {
-            return await callAIOnce({ ...opts, model: fallback });
-          } catch (err) {
-            if (!isBusy(err)) throw err;
+
+        // 2) 빠른 모델(무료 한도가 남아 있는 쪽)로 한 번 더 받아 봅니다.
+        if (canSwitch) {
+          if (onStatus) onStatus(lastErr && lastErr.status === 429
+            ? `무료 한도를 넘어 ${fallback}(으)로 바로 전환합니다...`
+            : `${model}이(가) 붐벼 ${fallback}(으)로 바로 전환합니다...`);
+          let altErr = null;
+          for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
+            try {
+              const res = await callAIOnce({ ...opts, model: fallback });
+              return { ...res, ...switched };
+            } catch (err) {
+              if (!isBusy(err)) throw err;
+              altErr = err;
+              if (attempt < RETRY_DELAYS.length) await waitOrAbort(RETRY_DELAYS[attempt], signal);
+            }
           }
+          throw withFallbackNote(altErr || lastErr, model, fallback);
         }
         throw lastErr;
       }
@@ -3166,6 +3195,7 @@
                   <button type="button" data-copy-msg="${idx}" class="msg-copy px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition" aria-label="이 답변 복사" title="이 답변 복사">복사</button>
                 </div>
               </div>
+              ${m.note ? `<p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">${escapeHtml(m.note)}</p>` : ''}
               <div class="md-body text-slate-800 dark:text-slate-100">${renderMarkdown(m.content)}</div>
             </div>`;
         }).join('');
@@ -3233,7 +3263,7 @@
         let renderTimer = null;
 
         try {
-          const { text, model } = await callAIProvider({
+          const { text, model, fallbackUsed } = await callAIProvider({
             providerId,
             systemPrompt: chat.systemPrompt,
             messages: apiMessages,
@@ -3251,7 +3281,9 @@
           chat.messages.push({
             role: 'assistant',
             content: text,
-            meta: `${AI_PROVIDERS[providerId].shortName} · ${model}${model !== modelName ? ' (혼잡으로 대체)' : ''}`,
+            meta: `${AI_PROVIDERS[providerId].shortName} · ${model}${fallbackUsed ? ' (자동 전환)' : ''}`,
+            // 한도 초과·혼잡으로 모델을 바꿔 답했으면 결과 맨 위에 작게 알려 줍니다.
+            note: fallbackUsed ? `한도 초과로 ${model} 모델로 전환해 응답했습니다.` : '',
             time: elapsed
           });
         } catch (err) {
@@ -3742,20 +3774,10 @@ ${buildResumePlainText(doc)}`;
       // 9. 멀티 AI API 설정 모달 & 상단/빠른 선택기 동기화
       // =========================================================================
       function syncApiStatusUI() {
-        const activeId = state.api.activeProvider;
-        // 헤더·사이드바에는 모델·키 상태를 적지 않는다. 상태는 AI · Drive 설정 안에서만 본다.
+        // 헤더·사이드바·도구 화면에는 모델·키 상태를 적지 않는다. 상태는 AI 설정 안에서만 본다.
         if (state.workspace === 'config') renderConfigWorkspace();
-
-        // 탭 1, 탭 3의 빠른 프로바이더/모델 드롭다운 동기화
-        document.querySelectorAll('.ai-speed-select').forEach(sel => { sel.value = state.api.speed; });
-        document.querySelectorAll('.quick-provider-select').forEach(sel => {
-          sel.innerHTML = PROVIDER_ORDER.map(id => {
-            const p = AI_PROVIDERS[id];
-            const m = getProviderEffectiveModel(id);
-            const ok = isProviderConfigured(id);
-            return `<option value="${id}" ${id === activeId ? 'selected' : ''}>${ok ? '[연결됨] ' : ''}${p.shortName} (${escapeHtml(m)})</option>`;
-          }).join('');
-        });
+        const speedSel = document.getElementById('apiSpeedSelect');
+        if (speedSel) speedSel.value = normalizeAiSpeed(state.api.speed);
       }
 
       function renderApiModal() {
@@ -3816,6 +3838,8 @@ ${buildResumePlainText(doc)}`;
         document.getElementById('apiTempInput').value = cfg.temperature ?? 0.7;
         updateTemperatureHint();
         document.getElementById('apiMaxTokensInput').value = cfg.maxTokens ?? DEFAULT_MAX_TOKENS;
+        const speedSel = document.getElementById('apiSpeedSelect');
+        if (speedSel) speedSel.value = normalizeAiSpeed(state.api.speed);
         document.getElementById('chkPersistApiKeys').checked = state.api.persistKeys;
       }
 
@@ -3972,6 +3996,7 @@ ${buildResumePlainText(doc)}`;
         byId('appSidebar').classList.add('is-open');
         byId('sidebarBackdrop').classList.remove('hidden');
         document.body.classList.add('sb-drawer-open');
+        pushNav();
       }
 
       function closeSidebarDrawer() {
@@ -4104,6 +4129,7 @@ ${buildResumePlainText(doc)}`;
         el.classList.remove('hidden');
         const list = byId('changelogList');
         if (list) list.scrollTop = 0;
+        pushNav();
       }
 
       function closeChangelog() {
@@ -4387,15 +4413,15 @@ ${buildResumePlainText(doc)}`;
         on('btnSidebarBrand', 'click', () => setSection('resume'));
         on('btnSidebarCollapse', 'click', toggleSidebarCollapsed);
         on('btnSidebarOpen', 'click', openSidebarDrawer);
-        on('btnSidebarClose', 'click', closeSidebarDrawer);
-        on('sidebarBackdrop', 'click', closeSidebarDrawer);
+        on('btnSidebarClose', 'click', () => closeByUser('sidebar', closeSidebarDrawer));
+        on('sidebarBackdrop', 'click', () => closeByUser('sidebar', closeSidebarDrawer));
         on('btnReloadApp', 'click', reloadApp);
         on('btnDismissUpdate', 'click', dismissUpdateNotice);
         on('btnViewChangelog', 'click', openChangelog);
         on('btnConfigChangelog', 'click', openChangelog);
-        on('btnChangelogClose', 'click', closeChangelog);
-        on('btnChangelogOk', 'click', closeChangelog);
-        on('changelogModal', 'click', e => { if (e.target.id === 'changelogModal') closeChangelog(); });
+        on('btnChangelogClose', 'click', () => closeByUser('changelog', closeChangelog));
+        on('btnChangelogOk', 'click', () => closeByUser('changelog', closeChangelog));
+        on('changelogModal', 'click', e => { if (e.target.id === 'changelogModal') closeByUser('changelog', closeChangelog); });
         on('btnConfigBackup', 'click', backupAllData);
         on('btnConfigRestore', 'click', () => byId('globalRestoreInput').click());
         on('btnConfigOpenApi', 'click', () => openApiModal());
@@ -4403,18 +4429,18 @@ ${buildResumePlainText(doc)}`;
 
         // v16 — 웰컴 게이트 · AI 연결 안내 · 작업 저장/불러오기 · 이력서 파일
         on('btnWelcomeStart', 'click', closeWelcomeGate);
-        on('btnAiSetupPaste', 'click', () => { closeAiSetupModal(); openApiModal(); });
-        on('btnAiSetupLater', 'click', closeAiSetupModal);
-        on('aiSetupModal', 'click', e => { if (e.target.id === 'aiSetupModal') closeAiSetupModal(); });
+        on('btnAiSetupPaste', 'click', () => { closeByUser('aiSetup', closeAiSetupModal); openApiModal(); });
+        on('btnAiSetupLater', 'click', () => closeByUser('aiSetup', closeAiSetupModal));
+        on('aiSetupModal', 'click', e => { if (e.target.id === 'aiSetupModal') closeByUser('aiSetup', closeAiSetupModal); });
         on('btnSaveWork', 'click', openWorkSaveModal);
         on('btnWorksSaveCurrent', 'click', () => { openWorkSaveModal(); });
-        on('btnWorkSaveCancel', 'click', closeWorkSaveModal);
+        on('btnWorkSaveCancel', 'click', () => closeByUser('workSave', closeWorkSaveModal));
         on('btnWorkSaveConfirm', 'click', confirmWorkSave);
         onEnter('workTitleInput', confirmWorkSave);
-        on('workSaveModal', 'click', e => { if (e.target.id === 'workSaveModal') closeWorkSaveModal(); });
+        on('workSaveModal', 'click', e => { if (e.target.id === 'workSaveModal') closeByUser('workSave', closeWorkSaveModal); });
         on('btnOpenWorks', 'click', openWorksDrawer);
-        on('btnWorksClose', 'click', closeWorksDrawer);
-        on('worksBackdrop', 'click', closeWorksDrawer);
+        on('btnWorksClose', 'click', () => closeByUser('works', closeWorksDrawer));
+        on('worksBackdrop', 'click', () => closeByUser('works', closeWorksDrawer));
         bindFileInput('btnImportResumeFile', 'resumeFileInput', file => { importResumeFile(file); });
         on('btnConfigOpenDrive', 'click', () => openDriveModal(null));
         on('configProviderList', 'click', e => {
@@ -4433,15 +4459,20 @@ ${buildResumePlainText(doc)}`;
           try { localStorage.setItem(STORAGE_KEYS.THEME, dark ? 'dark' : 'light'); } catch (e) {}
         });
 
-        on('btnConfirmCancel', 'click', closeConfirmModal);
+        on('btnConfirmCancel', 'click', () => closeByUser('confirm', closeConfirmModal));
         on('btnConfirmOk', 'click', () => {
           const cb = state.confirmCallback;
-          closeConfirmModal();
+          closeByUser('confirm', closeConfirmModal);
           if (cb) cb();
         });
-        on('confirmModal', 'click', e => { if (e.target.id === 'confirmModal') closeConfirmModal(); });
+        on('confirmModal', 'click', e => { if (e.target.id === 'confirmModal') closeByUser('confirm', closeConfirmModal); });
+        // 상단 ← 뒤로가기
+        on('btnNavBack', 'click', goBackOneStep);
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
+          // 열린 창이 있으면 가장 위의 창을 닫고 기록도 같이 되돌린다.
+          const layer = openLayer();
+          if (layer) { closeByUser(layer, () => closeLayer(layer)); return; }
           if (!byId('changelogModal').classList.contains('hidden')) closeChangelog();
           else if (!byId('workSaveModal').classList.contains('hidden')) closeWorkSaveModal();
           else if (!byId('aiSetupModal').classList.contains('hidden')) closeAiSetupModal();
@@ -4489,7 +4520,7 @@ ${buildResumePlainText(doc)}`;
       function closeApiModal() {
         hideApiModal();
         // 설정 창을 열며 쌓인 뒤로가기 기록 정리
-        if (history.state && history.state.nav && history.state.nav.modal) history.back();
+        popNavFor('api');
       }
 
       function hideApiModal() {
@@ -4734,6 +4765,8 @@ ${buildResumePlainText(doc)}`;
         updateJobPrompt(key);
         if (state.workspace !== key) setWorkspace(key);
         syncSidebarUI();
+        // 탭만 바꾼 경우에도 뒤로가기로 직전 탭에 돌아갈 수 있게 기록을 쌓는다.
+        pushNav();
       }
 
       function runJobAi(key) {
@@ -5208,7 +5241,7 @@ ${buildResumePlainText(doc)}`;
         const s = searchState();
         const providerId = state.api.activeProvider;
         const prompt = String((byId('jobsPromptOutput') || {}).value || '').trim() || buildJobSearchPrompt();
-        const speed = normalizeAiSpeed((byId('jobsSpeed') || {}).value || state.api.speed);
+        const speed = normalizeAiSpeed(state.api.speed);
         const live = isLiveSearchProvider(providerId);
         s.grounding = live ? (providerId === 'gemini' ? 'google_search' : 'web_search') : 'none';
         setNotice(live ? '' : `${AI_PROVIDERS[providerId].name}에는 실시간 검색이 붙어 있지 않습니다. 모델이 아는 범위에서만 제안하니, 실제 공고는 Google Gemini로 찾는 편이 정확합니다.`);
@@ -5237,7 +5270,11 @@ ${buildResumePlainText(doc)}`;
           s.fit = null;
           s.fitText = '';
           s.fitPosting = -1;
-          if (res.groundingDropped) setNotice('이 모델·요금제가 실시간 검색 도구를 받지 않아, 검색 없이 모델이 아는 범위에서 정리했습니다. Google Gemini를 선택하면 실제 공고를 검색합니다.');
+          // 모델을 바꾸거나 검색 도구를 뺀 경우는 결과 위에 작게 알려 줍니다.
+          const searchNotes = [];
+          if (res.fallbackUsed) searchNotes.push(`한도 초과로 ${res.fallbackTo || res.model} 모델로 전환해 찾았습니다.`);
+          if (res.groundingDropped) searchNotes.push('이 모델이 실시간 검색 도구를 받지 않아, 검색 없이 모델이 아는 범위에서 정리했습니다. Google Gemini 모델을 고르면 실제 공고를 검색합니다.');
+          if (searchNotes.length) setNotice(searchNotes.join(' '));
           if (s.postings.length && !s.sources.length) {
             s.sources = mergeSources([], s.postings.filter(p => p.url).map(p => ({ title: p.company || p.url, url: p.url })));
           }
@@ -5299,7 +5336,7 @@ ${buildResumePlainText(doc)}`;
             providerId,
             systemPrompt: FIT_SYSTEM,
             messages: [{ role: 'user', content: buildFitPrompt() }],
-            speed: normalizeAiSpeed((byId('jobsSpeed') || {}).value || state.api.speed),
+            speed: normalizeAiSpeed(state.api.speed),
             signal: fitAbort.signal,
             onStatus: st => setText('jobsFitMeta', /혼잡|다시/.test(st) ? st.slice(0, 24) : '진단 중'),
             onDelta: text => showStream('jobsFitStream', text)
@@ -5318,7 +5355,7 @@ ${buildResumePlainText(doc)}`;
           renderFitReport(fit);
           renderSelectedPosting();
           saveJobsState();
-          setText('jobsFitMeta', `진단 완료 · ${fit.score}점`);
+          setText('jobsFitMeta', `진단 완료 · ${fit.score}점${res.fallbackUsed ? ` · ${res.fallbackTo || res.model}` : ''}`);
           showToast(`적합도 ${fit.score}점(${fit.grade || gradeFromScore(fit.score)})입니다.`, 'success');
         } catch (err) {
           if (err && err.name === 'AbortError') setText('jobsFitMeta', '중지됨');
@@ -5985,18 +6022,14 @@ ${buildPortfolioText(m)}`;
         document.querySelectorAll('.open-api-modal-trigger').forEach(b => b.addEventListener('click', openApiModal));
         on('btnCloseApiModal', 'click', closeApiModal);
         on('btnDoneApiModal', 'click', closeApiModal);
+        on('btnApiModalBack', 'click', closeApiModal);
         on('apiModal', 'click', e => { if (e.target.id === 'apiModal') closeApiModal(); });
 
-        document.querySelectorAll('.quick-provider-select').forEach(sel => sel.addEventListener('change', e => {
-          state.api.activeProvider = e.target.value;
+        on('apiSpeedSelect', 'change', e => {
+          state.api.speed = normalizeAiSpeed(e.target.value);
           saveApiState();
           syncApiStatusUI();
-        }));
-        document.querySelectorAll('.ai-speed-select').forEach(sel => sel.addEventListener('change', e => {
-          state.api.speed = e.target.value;
-          saveApiState();
-          syncApiStatusUI();
-        }));
+        });
         on('btnSetActiveProvider', 'click', () => {
           state.api.activeProvider = state.modalSelectedProvider;
           saveApiState(); syncApiStatusUI(); renderApiModal();
@@ -6066,47 +6099,134 @@ ${buildPortfolioText(m)}`;
         });
       }
 
-      // ---------- 뒤로가기 (브라우저 뒤로 버튼 · 상단 ← 버튼) ----------
+      // ---------- 뒤로가기 (휴대폰·브라우저 뒤로 버튼 · 상단 ← 버튼) ----------
+      // 화면(탭)을 옮기거나 창·드로어를 열 때마다 기록을 하나씩 쌓고,
+      // 뒤로가기를 누르면 앱을 나가지 않고 열린 창 → 이전 화면 순서로 되돌아간다.
       let navReady = false, navRestoring = false, navDepth = 0;
-      const currentNav = () => ({
-        ws: state.workspace, left: state.resumeLeftTab,
-        modal: !byId('apiModal').classList.contains('hidden')
-      });
+
+      // 화면 위에 떠 있는 창·드로어 (위에 있는 것부터)
+      const OVERLAY_IDS = {
+        confirm: 'confirmModal', workSave: 'workSaveModal', drive: 'driveModal',
+        api: 'apiModal', aiSetup: 'aiSetupModal', changelog: 'changelogModal'
+      };
+
+      function visibleById(id) {
+        const el = byId(id);
+        return !!el && !el.classList.contains('hidden');
+      }
+
+      function openLayer() {
+        const keys = Object.keys(OVERLAY_IDS);
+        for (let i = 0; i < keys.length; i++) {
+          if (visibleById(OVERLAY_IDS[keys[i]])) return keys[i];
+        }
+        if (byId('worksDrawer') && byId('worksDrawer').classList.contains('is-open')) return 'works';
+        if (byId('appSidebar') && byId('appSidebar').classList.contains('is-open')) return 'sidebar';
+        return '';
+      }
+
+      // 기록은 건드리지 않고 화면만 닫는다 (뒤로가기 복원에서 사용)
+      function closeLayer(name) {
+        switch (name) {
+          case 'api': hideApiModal(); break;
+          case 'aiSetup': closeAiSetupModal(); break;
+          case 'changelog': closeChangelog(); break;
+          case 'workSave': closeWorkSaveModal(); break;
+          case 'confirm': closeConfirmModal(); break;
+          case 'drive': closeDriveModal(); break;
+          case 'works': closeWorksDrawer(); break;
+          case 'sidebar': closeSidebarDrawer(); break;
+          default: break;
+        }
+      }
+
+      const currentNav = () => {
+        const job = JOB_DEFS[state.workspace] && state.jobs[state.workspace] ? state.jobs[state.workspace].action : '';
+        return { ws: state.workspace, left: state.resumeLeftTab, job, layer: openLayer() };
+      };
 
       function updateBackButton() {
-        byId('btnNavBack').classList.toggle('hidden', navDepth === 0);
+        const btn = byId('btnNavBack');
+        if (!btn) return;
+        btn.classList.toggle('hidden', navDepth === 0 && !openLayer());
       }
 
       function pushNav() {
         if (!navReady || navRestoring) return;
         const nav = currentNav();
-        const prev = history.state && history.state.nav;
-        if (prev && JSON.stringify(prev) === JSON.stringify(nav)) return;
+        const st = history.state;
+        const prev = st && st.nav;
+        if (prev && JSON.stringify(prev) === JSON.stringify(nav)) { updateBackButton(); return; }
         try {
-          history.pushState({ nav, depth: navDepth + 1 }, '');
-          navDepth++;
+          // 창을 닫은 뒤 화면이 바뀐 경우에는 그 기록을 새 화면으로 바꿔 둔다.
+          // (뒤로가기 한 번이 빈 기록에 걸리지 않게)
+          if (prev && prev.layer && !nav.layer) {
+            history.replaceState({ nav, depth: navDepth }, '');
+          } else {
+            history.pushState({ nav, depth: navDepth + 1 }, '');
+            navDepth++;
+          }
         } catch (e) {}
         updateBackButton();
+      }
+
+      // 사용자가 버튼으로 닫는 경우 — 화면을 닫고 기록도 한 칸 되돌린다.
+      function closeByUser(layer, closeFn) {
+        try { closeFn(); } catch (e) {}
+        popNavFor(layer);
+      }
+
+      // 사용자가 창을 닫았으면 그 창을 열며 쌓은 기록도 한 칸 되돌린다.
+      function popNavFor(layer) {
+        const st = history.state;
+        if (!navReady || !st || !st.nav || st.nav.layer !== layer || navDepth <= 0) return false;
+        navDepth -= 1;
+        try { history.back(); } catch (e) {}
+        updateBackButton();
+        return true;
+      }
+
+      // 상단 ← · 창 안의 ← 버튼이 부르는 한 걸음 뒤로
+      function goBackOneStep() {
+        const layer = openLayer();
+        if (layer) {
+          closeLayer(layer);
+          popNavFor(layer);
+          return;
+        }
+        if (navDepth > 0 && history.state && history.state.nav) {
+          history.back();
+          return;
+        }
+        // 쌓인 기록이 없으면 첫 화면(이력서 작성)으로
+        setWorkspace('resume');
+        setResumeView('edit');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function initNav() {
         try { history.replaceState({ nav: currentNav(), depth: 0 }, ''); } catch (e) {}
         navReady = true;
         updateBackButton();
-        window.addEventListener('popstate', e => {
-          if (!e.state || !e.state.nav) return;
-          const nav = e.state.nav;
+        window.addEventListener('popstate', ev => {
+          const st = ev && ev.state;
+          navDepth = (st && st.depth) || 0;
+          const nav = st && st.nav;
+          if (!nav) { updateBackButton(); return; }
           navRestoring = true;
-          navDepth = e.state.depth || 0;
-          closeConfirmModal();
-          closeDriveModal();
-          if (nav.ws !== state.workspace) setWorkspace(nav.ws);
-          if (nav.left !== state.resumeLeftTab) setResumeView(nav.left);
-          const open = !byId('apiModal').classList.contains('hidden');
-          if (open && !nav.modal) hideApiModal();
-          else if (!open && nav.modal) openApiModal();
-          navRestoring = false;
-          updateBackButton();
+          try {
+            // 열린 창이 있으면 한 겹만 닫는다 (뒤로 한 번 = 창 하나)
+            const cur = openLayer();
+            if (cur && cur !== nav.layer) closeLayer(cur);
+            if (nav.ws !== state.workspace) setWorkspace(nav.ws);
+            if (nav.left !== state.resumeLeftTab) setResumeView(nav.left);
+            if (nav.job && JOB_DEFS[nav.ws] && state.jobs[nav.ws] && state.jobs[nav.ws].action !== nav.job) {
+              selectJobAction(nav.ws, nav.job);
+            }
+          } finally {
+            navRestoring = false;
+            updateBackButton();
+          }
         });
       }
 
@@ -6248,6 +6368,7 @@ ${buildPortfolioText(m)}`;
         byId('driveOrigin').textContent = location.origin;
         byId('btnDriveShare').textContent = shareableFile({ name: 'a.txt', text: 'a' }) ? '공유 창으로 저장' : '파일 저장 후 드라이브 열기';
         byId('driveModal').classList.remove('hidden');
+        pushNav();
       }
 
       function closeDriveModal() {
@@ -6256,8 +6377,8 @@ ${buildPortfolioText(m)}`;
       }
 
       function bindDriveEvents() {
-        on('btnDriveClose', 'click', closeDriveModal);
-        on('driveModal', 'click', e => { if (e.target.id === 'driveModal') closeDriveModal(); });
+        on('btnDriveClose', 'click', () => closeByUser('drive', closeDriveModal));
+        on('driveModal', 'click', e => { if (e.target.id === 'driveModal') closeByUser('drive', closeDriveModal); });
         on('btnDriveShare', 'click', () => {
           const file = drive.pending;
           drive.mode = 'share';
@@ -6341,6 +6462,7 @@ ${buildPortfolioText(m)}`;
         const body = byId('aiSetupBody');
         if (body && message) body.textContent = message;
         el.classList.remove('hidden');
+        pushNav();
         return false;
       }
 
@@ -6480,6 +6602,7 @@ ${buildPortfolioText(m)}`;
           hint.textContent = parts.join(' · ');
         }
         byId('workSaveModal').classList.remove('hidden');
+        pushNav();
         setTimeout(() => { try { byId('workTitleInput').focus(); byId('workTitleInput').select(); } catch (e) {} }, 30);
       }
 
@@ -6523,6 +6646,7 @@ ${buildPortfolioText(m)}`;
         drawer.setAttribute('aria-hidden', 'false');
         byId('worksBackdrop').classList.remove('hidden');
         closeSidebarDrawer();
+        pushNav();
       }
 
       function closeWorksDrawer() {
@@ -6723,7 +6847,10 @@ ${text}` : ''}`;
         });
         const raw = extractJsonObject(result && result.text ? result.text : '');
         if (!raw) throw new Error('파일에서 이력서 내용을 정리하지 못했습니다. TXT로 저장해 다시 시도해 보세요.');
-        return normalizeParsedResume(raw);
+        const parsed = normalizeParsedResume(raw);
+        // 한도 초과로 모델을 바꿔 읽었으면 화면에서도 알 수 있게 표시를 붙입니다.
+        if (result && result.fallbackUsed) parsed.fallbackNote = `한도 초과로 ${result.fallbackTo || result.model} 모델로 전환해 읽었습니다.`;
+        return parsed;
       }
 
       // AI 없이도 읽을 수 있는 것만 골라내는 예비 파서 (TXT)
@@ -6872,7 +6999,8 @@ ${text}` : ''}`;
           setStatus(applied.newDoc ? '새 문서로 불러왔습니다' : `${applied.filled.length}개 칸을 채웠습니다`);
           showToast(localOnly
             ? 'AI 없이 읽을 수 있는 칸만 채웠습니다. AI를 연결하면 더 정확하게 읽습니다.'
-            : '이력서 파일에서 칸을 채웠습니다.', 'success');
+            : (parsed && parsed.fallbackNote ? `칸을 채웠습니다. ${parsed.fallbackNote}` : '이력서 파일에서 칸을 채웠습니다.'),
+            localOnly ? 'info' : 'success');
           return applied;
         } catch (err) {
           setStatus('');
