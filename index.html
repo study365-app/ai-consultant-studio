@@ -6,26 +6,77 @@
   <title>AI 커리어 스튜디오 · 이력서 · 경력기술서 · 포트폴리오</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#0F172A" />
   <meta name="application-name" content="AI 커리어 스튜디오" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans KR', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Noto Sans KR', 'monospace']
+    /* ── v15 디자인 시스템 ─────────────────────────────────────────────────
+       한 가지 서체(Pretendard) · 세 가지 색(딥네이비 #0F172A / 화이트 #FFFFFF /
+       소프트 슬레이트 #F8FAFC · #E2E8F0) · 단 하나의 로열 블루(#1D4ED8) CTA.
+       앱 전체에 남아 있는 색 계열(indigo·violet·emerald·amber·rose …)은
+       모두 이 세 색으로 접어서, 화면 어디에도 형광·보라 그라데이션이 남지 않게 한다. */
+    (function () {
+      const slate = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#475569', 700: '#334155', 800: '#1E293B', 900: '#0F172A', 950: '#0B1220' };
+      const primary = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#0F172A', 950: '#0B1220' };
+      const quiet = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#334155', 700: '#1E293B', 800: '#1E293B', 900: '#0F172A', 950: '#0B1220' };
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'system-ui', 'sans-serif'],
+              mono: ['Pretendard Variable', 'Pretendard', 'ui-monospace', 'SFMono-Regular', 'sans-serif']
+            },
+            colors: {
+              slate: slate,
+              navy: slate, ink: '#0F172A',
+              royal: { DEFAULT: '#1D4ED8', 50: '#F8FAFC', 100: '#F1F5F9', 500: '#1D4ED8', 600: '#1D4ED8', 700: '#1E40AF' },
+              indigo: primary, blue: primary,
+              violet: quiet, purple: quiet, fuchsia: quiet, pink: quiet,
+              emerald: quiet, teal: quiet, green: quiet, lime: quiet, cyan: quiet, sky: quiet,
+              amber: quiet, yellow: quiet, orange: quiet,
+              rose: quiet, red: quiet
+            },
+            borderRadius: { xl: '8px', '2xl': '10px', '3xl': '12px' },
+            boxShadow: {
+              sm: '0 1px 2px 0 rgba(15,23,42,0.04)',
+              DEFAULT: '0 1px 3px 0 rgba(15,23,42,0.06)',
+              md: '0 2px 6px -1px rgba(15,23,42,0.08)',
+              lg: '0 8px 24px -12px rgba(15,23,42,0.28)'
+            }
           }
         }
-      }
-    };
+      };
+    })();
   </script>
   <style>
+    /* =====================================================================
+       v15 디자인 토큰 — 딥네이비 · 화이트 · 소프트 슬레이트 · 로열 블루
+    ==================================================================== */
+    :root {
+      --navy: #0F172A;
+      --ink: #0F172A;
+      --white: #FFFFFF;
+      --slate-soft: #F8FAFC;
+      --slate-line: #E2E8F0;
+      --slate-mute: #64748B;
+      --royal: #1D4ED8;
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+    }
+
+    /* 한 가지 서체로 통일 — 제목·본문·입력칸·버튼·미리보기·인쇄까지 모두 Pretendard */
+    html, body, body *, button, input, select, textarea, code, kbd, pre, samp, summary {
+      font-family: var(--font-sans) !important;
+      letter-spacing: -0.005em;
+    }
+    .font-mono, pre, code { font-variant-numeric: tabular-nums; }
+
+    /* 숫자·지표는 자리수가 맞아야 읽힌다 */
+    .tabular, [data-num] { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
     /* 커스텀 스크롤바 및 모바일 터치 최적화 */
     * { -webkit-tap-highlight-color: transparent; }
     html, body { overflow-x: hidden; }
@@ -43,20 +94,20 @@
     .line-flash { animation: flashLine 1.2s ease-out; }
 
     /* 마크다운 렌더링 스타일 */
-    .md-body h1 { font-size: 1.15rem; font-weight: 800; margin: 0.9rem 0 0.4rem; padding-bottom: 0.25rem; border-bottom: 1px solid rgba(148,163,184,0.3); }
-    .md-body h2 { font-size: 1.05rem; font-weight: 700; margin: 0.85rem 0 0.35rem; }
-    .md-body h3 { font-size: 0.95rem; font-weight: 700; margin: 0.7rem 0 0.25rem; }
+    .md-body h1 { font-size: 16px; font-weight: 800; margin: 0.9rem 0 0.4rem; padding-bottom: 0.25rem; border-bottom: 1px solid rgba(148,163,184,0.3); }
+    .md-body h2 { font-size: 16px; font-weight: 700; margin: 0.85rem 0 0.35rem; }
+    .md-body h3 { font-size: 14px; font-weight: 700; margin: 0.7rem 0 0.25rem; }
     .md-body { overflow-wrap: anywhere; }
     .md-body p { margin: 0.4rem 0; line-height: 1.7; }
     .md-body ul { list-style-type: disc; padding-left: 1.35rem; margin: 0.4rem 0; }
     .md-body ol { list-style-type: decimal; padding-left: 1.35rem; margin: 0.4rem 0; }
     .md-body li { margin: 0.22rem 0; line-height: 1.65; }
-    .md-body blockquote { border-left: 3px solid #6366f1; padding: 0.35rem 0.75rem; margin: 0.5rem 0; background: rgba(99, 102, 241, 0.07); border-radius: 0.5rem; }
+    .md-body blockquote { border-left: 2px solid var(--navy); padding: 0.35rem 0.75rem; margin: 0.5rem 0; background: var(--slate-soft); border-radius: 0.5rem; }
     .md-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; padding: 0.12rem 0.35rem; border-radius: 0.35rem; background: rgba(148, 163, 184, 0.2); }
-    .md-body pre { overflow-x: auto; padding: 0.75rem 0.9rem; border-radius: 0.75rem; background: #0f172a; color: #e2e8f0; margin: 0.55rem 0; font-size: 0.8rem; line-height: 1.55; }
+    .md-body pre { overflow-x: auto; padding: 0.75rem 0.9rem; border-radius: 0.5rem; background: var(--navy); color: #E2E8F0; margin: 0.55rem 0; font-size: 14px; line-height: 1.55; }
     .md-body pre code { background: transparent; padding: 0; color: inherit; }
     .md-body hr { border: 0; border-top: 1px solid rgba(148,163,184,0.3); margin: 0.75rem 0; }
-    .md-body table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.82rem; display: block; overflow-x: auto; }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 12px; display: block; overflow-x: auto; }
     .md-body th, .md-body td { border: 1px solid rgba(148,163,184,0.35); padding: 0.4rem 0.6rem; text-align: left; }
     .md-body th { background: rgba(148,163,184,0.14); font-weight: 700; }
 
@@ -104,32 +155,49 @@
     }
 
     .sb-nav-item {
-      display: flex; align-items: center; gap: 0.65rem; width: 100%;
-      padding: 0.62rem 0.7rem; border-radius: 0.85rem;
-      font-size: 0.84rem; font-weight: 700; line-height: 1.2;
-      color: #475569; text-align: left; transition: background 0.15s, color 0.15s;
+      display: flex; align-items: center; gap: 0.6rem; width: 100%;
+      padding: 0.55rem 0.6rem; border-radius: 0.5rem;
+      font-size: 14px; font-weight: 700; line-height: 1.35;
+      color: #334155; text-align: left; transition: background 0.15s, color 0.15s;
+      position: relative;
     }
-    .sb-nav-item:hover { background: #f1f5f9; color: #0f172a; }
-    .sb-nav-item.is-active { background: #eef2ff; color: #4338ca; box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.22); }
-    html.dark .sb-nav-item { color: #94a3b8; }
-    html.dark .sb-nav-item:hover { background: #1e293b; color: #e2e8f0; }
-    html.dark .sb-nav-item.is-active { background: rgba(67, 56, 202, 0.3); color: #c7d2fe; box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35); }
-    .sb-nav-ico { width: 1.45rem; height: 1.45rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
+    .sb-nav-item:hover { background: #F8FAFC; color: #0F172A; }
+    .sb-nav-item.is-active { background: #F1F5F9; color: #0F172A; box-shadow: inset 0 0 0 1px #E2E8F0; }
+    .sb-nav-item.is-active::before {
+      content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px;
+      background: #0F172A; border-radius: 2px;
+    }
+    html.dark .sb-nav-item { color: #94A3B8; }
+    html.dark .sb-nav-item:hover { background: #16213A; color: #F1F5F9; }
+    html.dark .sb-nav-item.is-active { background: #16213A; color: #FFFFFF; box-shadow: inset 0 0 0 1px #1E293B; }
+    html.dark .sb-nav-item.is-active::before { background: #FFFFFF; }
+    .sb-nav-ico { width: 1.15rem; height: 1.15rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: currentColor; opacity: 0.75; }
+    .sb-nav-ico svg { width: 1.05rem; height: 1.05rem; }
+    .sb-nav-item.is-active .sb-nav-ico { opacity: 1; }
 
-    .sb-subgroup { display: none; margin: 0.15rem 0 0.5rem 1.55rem; padding-left: 0.55rem; border-left: 1px solid #e2e8f0; }
+    /* 단계 구분 — STEP 01 / 02 / 03 */
+    .sb-step-label {
+      padding: 0.55rem 0.6rem 0.25rem; margin-top: 0.35rem;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #94A3B8; border-top: 1px solid #F1F5F9;
+    }
+    .sb-step-label:first-child { border-top: 0; margin-top: 0; }
+    html.dark .sb-step-label { color: #64748B; border-top-color: #16213A; }
+
+    .sb-subgroup { display: none; margin: 0.1rem 0 0.4rem 1.3rem; padding-left: 0.5rem; border-left: 1px solid #E2E8F0; }
     .sb-subgroup.is-open { display: block; }
-    html.dark .sb-subgroup { border-left-color: #1e293b; }
+    html.dark .sb-subgroup { border-left-color: #1E293B; }
     .sb-sub-item {
       display: flex; align-items: center; gap: 0.4rem; width: 100%;
-      padding: 0.44rem 0.6rem; border-radius: 0.6rem;
-      font-size: 0.78rem; font-weight: 600; color: #64748b; text-align: left;
+      padding: 0.4rem 0.55rem; border-radius: 0.375rem;
+      font-size: 12px; font-weight: 600; color: #64748B; text-align: left;
       transition: background 0.15s, color 0.15s;
     }
-    .sb-sub-item:hover { background: #f1f5f9; color: #0f172a; }
-    .sb-sub-item.is-active { background: #eef2ff; color: #4338ca; font-weight: 800; }
-    html.dark .sb-sub-item { color: #94a3b8; }
-    html.dark .sb-sub-item:hover { background: #1e293b; color: #e2e8f0; }
-    html.dark .sb-sub-item.is-active { background: rgba(67, 56, 202, 0.3); color: #c7d2fe; }
+    .sb-sub-item:hover { background: #F8FAFC; color: #0F172A; }
+    .sb-sub-item.is-active { background: #F1F5F9; color: #0F172A; font-weight: 800; }
+    html.dark .sb-sub-item { color: #94A3B8; }
+    html.dark .sb-sub-item:hover { background: #16213A; color: #F1F5F9; }
+    html.dark .sb-sub-item.is-active { background: #16213A; color: #FFFFFF; }
 
     .sb-chevron { transition: transform 0.2s ease; }
     .sb-nav-item.is-active .sb-chevron { transform: rotate(90deg); }
@@ -228,7 +296,7 @@
       body.printing-portfolio .pf-section { margin-top: 16px !important; }
       body.printing-portfolio .pf-h2 { margin: 0 0 9px !important; }
       body.printing-portfolio .pf-card { padding: 14px 16px !important; margin-bottom: 5mm !important; }
-      body.printing-portfolio .pf-bullets { font-size: 11.5px !important; line-height: 1.55 !important; }
+      body.printing-portfolio .pf-bullets { font-size: 12px !important; line-height: 1.55 !important; }
       body.printing-portfolio .pf-slides { display: block !important; overflow: visible !important; }
       body.printing-portfolio .pf-card {
         break-inside: avoid;
@@ -236,6 +304,161 @@
         margin-bottom: 7mm;
         box-shadow: none !important;
       }
+    }
+  </style>
+
+  <style>
+    /* =====================================================================
+       v15 — Executive Analytical 레이어
+       카드는 흰 바탕 + 1px 선으로만 구분하고, 그라데이션·형광색·그림자 장식을 걷어낸다.
+    ==================================================================== */
+    body { background: var(--slate-soft); color: var(--navy); -webkit-font-smoothing: antialiased; }
+    html.dark body { background: #0B1220; color: #F1F5F9; }
+
+    /* =====================================================================
+       타이포 스케일 — 18 / 16 / 14 / 12 (입력칸만 16)
+       페이지 제목 18px · 섹션 제목 16px · 본문/카드 14px · 캐션/배지 12px
+       앱 안에 남아 있는 9·10·11px 같은 작은 크기는 모두 12px로 올린다.
+    ==================================================================== */
+    html body { font-size: 14px; }
+    html body header h1 { font-size: 18px !important; line-height: 1.35 !important; }
+    html body .ws-panel h2 { font-size: 16px !important; line-height: 1.4 !important; }
+    html body .ws-panel h3 { font-size: 16px !important; line-height: 1.4 !important; }
+    html body h1.text-lg, html body .text-lg { font-size: 18px !important; line-height: 1.35 !important; }
+    html body .text-base { font-size: 16px !important; line-height: 1.45 !important; }
+    html body .text-sm { font-size: 14px !important; line-height: 1.6 !important; }
+    html body .text-xs { font-size: 12px !important; line-height: 1.5 !important; }
+    html body .text-2xl { font-size: 20px !important; line-height: 1.2 !important; }
+    html body .text-xl { font-size: 18px !important; line-height: 1.3 !important; }
+    html body [class*="text-[9"],
+    html body [class*="text-[10"],
+    html body [class*="text-[11"],
+    html body [class*="text-[12"] { font-size: 12px !important; line-height: 1.5 !important; }
+    html body [class*="text-[13"] { font-size: 14px !important; line-height: 1.6 !important; }
+
+    /* 입력칸은 iOS 자동 확대를 막기 위해 모든 화면 폭에서 16px */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+    select, textarea { font-size: 16px !important; line-height: 1.5 !important; }
+
+    /* 본문 마크다운도 같은 스케일 */
+    .md-body { font-size: 14px; line-height: 1.7; }
+    .md-body h1 { font-size: 16px !important; }
+    .md-body h2 { font-size: 16px !important; }
+    .md-body h3, .md-body h4 { font-size: 14px !important; }
+
+    /* 카드: 예민한 1px 선, 과한 그림자 없음 */
+    .bg-white.rounded-2xl, .dark .bg-slate-900.rounded-2xl {
+      border-color: var(--slate-line);
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.03);
+    }
+
+    /* 단계 표시 레일 (헤더 아래) — 1 → 2 → 3 */
+    #stepRail {
+      display: flex; align-items: stretch; gap: 0;
+      border-top: 1px solid var(--slate-line);
+      background: #FFFFFF;
+    }
+    .step-chip {
+      position: relative; flex: 1 1 0; min-width: 0;
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.5rem 0.7rem; font-size: 12px; font-weight: 700;
+      color: #94A3B8; background: transparent; border: 0; text-align: left;
+      border-right: 1px solid var(--slate-line); cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+    .step-chip:last-child { border-right: 0; }
+    .step-chip:hover { background: var(--slate-soft); color: var(--navy); }
+    .step-chip b {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 4px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0;
+      border: 1px solid var(--slate-line); color: var(--slate-mute); background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .step-chip .step-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .step-chip.is-current { color: var(--navy); background: var(--slate-soft); box-shadow: inset 0 -2px 0 0 var(--navy); }
+    .step-chip.is-current b { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+    .step-chip.is-done b { border-color: #CBD5E1; color: var(--navy); }
+    html.dark #stepRail { background: #0F172A; border-top-color: #1E293B; }
+    html.dark .step-chip { color: #64748B; border-right-color: #1E293B; }
+    html.dark .step-chip:hover { background: #16213A; color: #F1F5F9; }
+    html.dark .step-chip b { background: #0B1220; border-color: #1E293B; color: #94A3B8; }
+    html.dark .step-chip.is-current { background: #16213A; color: #FFFFFF; box-shadow: inset 0 -2px 0 0 #FFFFFF; }
+    html.dark .step-chip.is-current b { background: #FFFFFF; border-color: #FFFFFF; color: #0F172A; }
+    @media (max-width: 640px) {
+      .step-chip { padding: 0.45rem 0.5rem; font-size: 12px; }
+      .step-chip b { width: 18px; height: 18px; font-size: 12px; }
+    }
+
+    /* 채용공고 카드 */
+    .posting {
+      border: 1px solid var(--slate-line); border-radius: 8px; background: #FFFFFF;
+      padding: 0.8rem 0.85rem; transition: border-color 0.15s, background 0.15s;
+    }
+    .posting:hover { border-color: #CBD5E1; background: var(--slate-soft); }
+    .posting.is-selected { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+    .posting-company { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--slate-mute); text-transform: uppercase; }
+    .posting-title { font-size: 14px; font-weight: 800; color: var(--navy); line-height: 1.35; margin-top: 2px; }
+    .posting-meta { font-size: 12px; color: var(--slate-mute); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; }
+    .posting-meta span { white-space: nowrap; }
+    .posting-summary { font-size: 14px; color: #334155; line-height: 1.65; margin-top: 6px; }
+    html.dark .posting { background: #0F172A; border-color: #1E293B; }
+    html.dark .posting:hover { background: #16213A; border-color: #334155; }
+    html.dark .posting-title { color: #FFFFFF; }
+    html.dark .posting-summary { color: #CBD5E1; }
+
+    /* 직무적합성 진단 카드 */
+    .fit-score { font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .fit-grade {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 34px; height: 24px; padding: 0 8px; border-radius: 4px;
+      background: var(--navy); color: #FFFFFF; font-size: 12px; font-weight: 800;
+    }
+    .fit-col-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #94A3B8; padding-bottom: 6px; border-bottom: 1px solid var(--slate-line); margin-bottom: 8px;
+    }
+    .fit-chip {
+      display: inline-flex; align-items: flex-start; gap: 6px;
+      padding: 4px 8px; border: 1px solid var(--slate-line); border-radius: 4px;
+      font-size: 12px; font-weight: 600; color: var(--navy); background: #FFFFFF; line-height: 1.5;
+    }
+    .fit-gap { border-top: 1px solid #F1F5F9; padding: 8px 0; }
+    .fit-gap:first-child { border-top: 0; padding-top: 0; }
+    .fit-gap-item { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .fit-gap-why { font-size: 14px; color: var(--slate-mute); line-height: 1.6; margin-top: 2px; }
+    .fit-gap-fix { font-size: 14px; color: var(--navy); line-height: 1.6; margin-top: 3px; padding-left: 10px; border-left: 2px solid var(--slate-line); }
+    .fit-strategy { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #F1F5F9; }
+    .fit-strategy:first-child { border-top: 0; }
+    .fit-strategy-num { font-size: 12px; font-weight: 800; color: #94A3B8; font-variant-numeric: tabular-nums; padding-top: 1px; }
+    .fit-strategy-txt { font-size: 14px; color: var(--navy); line-height: 1.65; }
+    html.dark .fit-score { color: #FFFFFF; }
+    html.dark .fit-grade { background: #FFFFFF; color: #0F172A; }
+    html.dark .fit-chip { background: #0F172A; border-color: #1E293B; color: #E2E8F0; }
+    html.dark .fit-gap-item, html.dark .fit-gap-fix, html.dark .fit-strategy-txt { color: #E2E8F0; }
+
+    /* 결과 영역 스트리밍 원문 */
+    .stream-box {
+      border: 1px solid var(--slate-line); border-left: 2px solid var(--navy);
+      background: var(--slate-soft); border-radius: 6px; padding: 10px 12px;
+      font-size: 14px; line-height: 1.7; color: #334155; white-space: pre-wrap; overflow-wrap: anywhere;
+      max-height: 260px; overflow-y: auto;
+    }
+    html.dark .stream-box { background: #0B1220; border-color: #1E293B; color: #CBD5E1; }
+
+    /* 결과가 아직 없을 때 */
+    .empty-note { border: 1px dashed #E2E8F0; border-radius: 8px; padding: 34px 16px; text-align: center; }
+    .empty-note p:first-child { font-size: 14px; font-weight: 700; color: #475569; }
+    .empty-note p:last-child { font-size: 12px; color: #94A3B8; margin-top: 4px; }
+
+    /* 상단 업데이트 배너 — 남색 단색 */
+    #updateNotice { background: var(--navy); }
+
+    /* 포트폴리오 테마도 같은 세 색 안에서만 움직인다 */
+    .pf-hero { background: var(--navy) !important; }
+
+    @media print {
+      html, body, body *, button, input, select, textarea { font-family: var(--font-sans) !important; }
     }
   </style>
 </head>
@@ -248,23 +471,23 @@
     <!-- 브랜드 -->
     <div class="shrink-0 flex items-center gap-1.5 px-3 h-[62px] border-b border-slate-200 dark:border-slate-800">
       <button id="btnSidebarBrand" type="button" title="이력서 화면으로 이동" class="sb-brand-link flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 py-1 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
-        <img src="icon.png" alt="AI 커리어 스튜디오 로고" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm shadow-indigo-500/25 shrink-0 object-cover" />
+        <img src="icon.png" alt="AI 커리어 스튜디오 로고" width="40" height="40" class="w-10 h-10 rounded-xl shrink-0 object-cover border border-slate-200" />
         <span class="sb-text min-w-0">
           <span class="block text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white truncate leading-tight">AI 커리어 스튜디오</span>
-          <span class="block text-[9.5px] font-extrabold text-indigo-500 dark:text-indigo-400 truncate tracking-[0.1em] mt-0.5">CAREER SUITE</span>
+          <span class="block text-[9px] font-extrabold text-slate-400 dark:text-slate-500 truncate tracking-[0.16em] mt-0.5">EXECUTIVE CAREER</span>
         </span>
       </button>
       <button id="btnSidebarClose" type="button" aria-label="메뉴 닫기" class="md:hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
     </div>
 
     <nav class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-3" aria-label="워크스페이스 메뉴">
-      <p class="sb-text px-2.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">Workspace</p>
+      <p class="sb-text sb-step-label">Step 01 · 이력 · 경력 입력</p>
 
       <!-- 1) 이력서 · 자기소개서 -->
       <button type="button" data-sb-section="resume" title="이력서 · 자기소개서" class="sb-nav-item">
-        <span class="sb-nav-ico">📄</span>
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M10 12h6M10 16h6" /></svg></span>
         <span class="sb-text flex-1 truncate">이력서 · 자기소개서</span>
-        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
       <div class="sb-subgroup" data-sb-group="resume">
         <button type="button" data-sb-view="edit" class="sb-sub-item">이력서 작성</button>
@@ -272,11 +495,26 @@
         <button type="button" data-sb-view="preview" class="sb-sub-item">A4 미리보기</button>
       </div>
 
-      <!-- 2) 경력기술서 · 성과 정리 -->
+      <p class="sb-text sb-step-label">Step 02 · 채용공고 탐색 · 적합성 진단</p>
+
+      <!-- 2) 채용공고 자동 매칭 & 직무적합성 -->
+      <button type="button" data-sb-section="jobs" title="채용공고 탐색 · 직무적합성" class="sb-nav-item">
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg></span>
+        <span class="sb-text flex-1 truncate">채용공고 탐색 · 적합성</span>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <div class="sb-subgroup" data-sb-group="jobs">
+        <button type="button" data-sb-card="jobsSearchCard" class="sb-sub-item">실시간 공고 찾기</button>
+        <button type="button" data-sb-card="jobsFitCard" class="sb-sub-item">직무적합성 진단</button>
+      </div>
+
+      <p class="sb-text sb-step-label">Step 03 · 맞춤 산출물</p>
+
+      <!-- 3) 경력기술서 · 성과 정리 -->
       <button type="button" data-sb-section="career" title="경력기술서 · 성과 정리" class="sb-nav-item">
-        <span class="sb-nav-ico">💼</span>
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z" /><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" /><path d="M4 13h16" /></svg></span>
         <span class="sb-text flex-1 truncate">경력기술서 · 성과 정리</span>
-        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
       <div class="sb-subgroup" data-sb-group="career">
         <button type="button" data-sb-job="career:star" class="sb-sub-item">STAR 구조화</button>
@@ -284,11 +522,11 @@
         <button type="button" data-sb-job="career:skill" class="sb-sub-item">직무 역량 추출</button>
       </div>
 
-      <!-- 3) 포트폴리오 구성 -->
+      <!-- 4) 포트폴리오 구성 -->
       <button type="button" data-sb-section="portfolio" title="포트폴리오 구성" class="sb-nav-item">
-        <span class="sb-nav-ico">🗂️</span>
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8 4-8 4-8-4 8-4z" /><path d="M4 12l8 4 8-4" /><path d="M4 16l8 4 8-4" /></svg></span>
         <span class="sb-text flex-1 truncate">포트폴리오 구성</span>
-        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
       <div class="sb-subgroup" data-sb-group="portfolio">
         <button type="button" data-sb-job="portfolio:outline" class="sb-sub-item">목차 설계</button>
@@ -296,11 +534,11 @@
         <button type="button" data-sb-job="portfolio:case" class="sb-sub-item">케이스 스터디</button>
       </div>
 
-      <!-- 4) 면접 질문 · 답변 코칭 -->
+      <!-- 5) 면접 질문 · 답변 코칭 -->
       <button type="button" data-sb-section="interview" title="면접 질문 · 답변 코칭" class="sb-nav-item">
-        <span class="sb-nav-ico">🎤</span>
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3" /><path d="M5 11a7 7 0 0014 0" /><path d="M12 18v3" /></svg></span>
         <span class="sb-text flex-1 truncate">면접 질문 · 답변 코칭</span>
-        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
       <div class="sb-subgroup" data-sb-group="interview">
         <button type="button" data-sb-job="interview:questions" class="sb-sub-item">예상 질문 20선</button>
@@ -308,11 +546,13 @@
         <button type="button" data-sb-job="interview:followup" class="sb-sub-item">꼬리질문 대비</button>
       </div>
 
-            <!-- 3) AI · Drive 설정 -->
+      <p class="sb-text sb-step-label">Setup</p>
+
+      <!-- 6) AI · Drive 설정 -->
       <button type="button" data-sb-section="config" title="AI · Drive 설정" class="sb-nav-item">
-        <span class="sb-nav-ico">⚙️</span>
+        <span class="sb-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h5M13 17h7" /><circle cx="15" cy="7" r="2" /><circle cx="11" cy="17" r="2" /></svg></span>
         <span class="sb-text flex-1 truncate">AI · Drive 설정</span>
-        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="sb-text sb-chevron w-3.5 h-3.5 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
       <div class="sb-subgroup" data-sb-group="config">
         <button type="button" data-sb-card="configAiCard" class="sb-sub-item">AI API 연결</button>
@@ -324,7 +564,7 @@
     <!-- 하단: AI 상태 + 접기/펼치기 -->
     <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5">
       <button id="btnSidebarApi" type="button" title="AI API 연결 설정 열기" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
-        <span id="sbApiDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="sbApiDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
         <span id="sbApiLabel" class="sb-text flex-1 truncate text-[11px] font-bold text-slate-600 dark:text-slate-300 text-left">AI API 미설정</span>
       </button>
       <button id="btnSidebarCollapse" type="button" aria-label="사이드바 접기" aria-expanded="true" title="사이드바 접기/펼치기" class="hidden md:flex items-center gap-2 w-full px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition">
@@ -343,14 +583,14 @@
   <div id="appMainColumn">
 
   <!-- ================= 업데이트 안내 배너 (버전이 바뀌면 한 번 표시) ================= -->
-  <div id="updateNotice" class="hidden no-print bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
+  <div id="updateNotice" class="hidden no-print text-white">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2">
-      <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/25">새 버전</span>
+      <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-extrabold border border-white/40 text-white">NEW</span>
       <p class="flex-1 min-w-0 text-[11px] sm:text-xs font-semibold leading-snug line-clamp-2">
         <span id="updateNoticeVersion" class="font-extrabold mr-1.5"></span><span id="updateNoticeNote"></span>
       </p>
-      <button id="btnViewChangelog" type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white/20 hover:bg-white/30 text-white border border-white/40 transition active:scale-[0.97]">이력 보기</button>
-      <button id="btnDismissUpdate" type="button" aria-label="업데이트 안내 닫기" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 hover:bg-indigo-50 transition active:scale-[0.97]">확인</button>
+      <button id="btnViewChangelog" type="button" class="shrink-0 px-2.5 py-1 rounded text-[11px] font-extrabold border border-white/40 text-white hover:bg-white/10 transition active:scale-[0.97]">이력 보기</button>
+      <button id="btnDismissUpdate" type="button" aria-label="업데이트 안내 닫기" class="shrink-0 px-2.5 py-1 rounded text-[11px] font-extrabold bg-white text-slate-900 hover:bg-slate-100 transition active:scale-[0.97]">확인</button>
     </div>
   </div>
 
@@ -363,12 +603,12 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" /></svg>
         </button>
         <button id="btnNavBack" type="button" aria-label="뒤로가기" title="뒤로가기" class="hidden shrink-0 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-base font-bold transition">←</button>
-        <img src="icon.png" alt="AI 커리어 스튜디오" width="36" height="36" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-sm shadow-indigo-500/25 shrink-0 object-cover" />
+        <img src="icon.png" alt="AI 커리어 스튜디오" width="36" height="36" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg shrink-0 object-cover border border-slate-200" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-[13px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">AI 커리어 스튜디오</h1>
-            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 shrink-0">CAREER</span>
-            <span class="hidden xl:inline text-[11px] font-semibold text-slate-400 dark:text-slate-500 shrink-0">이력서 · 경력기술서 · 포트폴리오</span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">CAREER</span>
+            <span class="hidden xl:inline text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 truncate">이력서 · 채용공고 · 경력기술서 · 포트폴리오 · 면접</span>
           </div>
           <p id="headerSectionLabel" class="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">이력서 · 경력기술서 · 포트폴리오</p>
         </div>
@@ -378,7 +618,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
         <!-- 현재 연결된 AI 프로바이더/모델 상태 배지 버튼 -->
         <button id="btnOpenApiModal" type="button" title="AI API 연결 설정 열기" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition max-w-[150px] sm:max-w-[230px]">
-          <span id="headerApiDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="headerApiDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
           <span id="headerApiLabel" class="truncate">AI API 미설정</span>
           <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -418,6 +658,15 @@
         </button>
       </div>
     </div>
+
+    <!-- 3단계 분석 흐름 — 지금 어느 단계인지 항상 보이게 -->
+    <div class="max-w-[1600px] mx-auto px-0 sm:px-6">
+      <div id="stepRail" class="no-print">
+        <button type="button" class="step-chip is-current" data-step-chip="1"><b>01</b><span class="step-txt">이력 · 경력 입력</span></button>
+        <button type="button" class="step-chip" data-step-chip="2"><b>02</b><span class="step-txt">채용공고 탐색 · 적합성 진단</span></button>
+        <button type="button" class="step-chip" data-step-chip="3"><b>03</b><span class="step-txt">맞춤 이력서 · 경력기술서 · 포트폴리오 · 면접</span></button>
+      </div>
+    </div>
   </header>
 
   <!-- =========================================================================
@@ -427,7 +676,7 @@
     <!-- 상단 소개 -->
     <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">⚙️ AI · Drive 설정</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">AI · Drive 설정</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">AI API 키·모델과 Google 드라이브 저장 방식, 앱 데이터 백업을 한 곳에서 관리합니다.<br class="hidden sm:block" />설정값은 이 브라우저에만 저장되고 서버로 전송되지 않습니다.</p>
       </div>
       <button id="btnConfigOpenApiTop" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">AI API 연결 설정</button>
@@ -437,7 +686,7 @@
       <!-- AI API -->
       <div id="configAiCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">🤖 AI API 연결</h3>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">AI API 연결</h3>
           <span id="configApiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">미설정</span>
         </div>
         <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1 bg-slate-50/60 dark:bg-slate-950/40">
@@ -452,7 +701,7 @@
       <!-- Google 드라이브 -->
       <div id="configDriveCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">📁 Google 드라이브 저장</h3>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">Google 드라이브 저장</h3>
           <span id="configDriveBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">간편 저장</span>
         </div>
         <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1 bg-slate-50/60 dark:bg-slate-950/40">
@@ -471,7 +720,7 @@
 
     <!-- 데이터 백업 -->
     <div id="configDataCard" class="scroll-mt-28 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-      <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">💾 앱 데이터 백업 · 복원</h3>
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">앱 데이터 백업 · 복원</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">이력서 문서·경력 메모·포트폴리오 설정을 JSON 파일 하나로 백업합니다. (API 키와 엔드포인트는 포함되지 않습니다.) 기기를 바꿀 때 이 파일로 그대로 복원할 수 있습니다.</p>
       <div class="flex flex-wrap gap-2">
         <button id="btnConfigBackup" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">전체 데이터 백업 (.json)</button>
@@ -483,7 +732,7 @@
     <!-- 업데이트 이력 -->
     <div id="configChangelogCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">📋 업데이트 이력</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">업데이트 이력</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">지금 버전 <b id="configVersionText" class="text-indigo-600 dark:text-indigo-400">v2026.11.30-v5</b> · 버전별로 무엇이 바뀌었는지 모아 봅니다. 배너를 닫아도 여기서 언제든 볼 수 있습니다.</p>
       </div>
       <button id="btnConfigChangelog" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">이력 보기</button>
@@ -492,7 +741,7 @@
     <!-- 개선 의견 (구글 폼 · 새 창) -->
     <div id="configFeedbackCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">💡 개선 의견 보내기</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">개선 의견 보내기</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">불편한 점이나 바라는 기능을 알려 주세요. 새 창에서 구글 설문지가 열립니다.</p>
       </div>
       <a id="btnConfigFeedback" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">의견 보내기</a>
@@ -516,7 +765,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="btnCopyResumeToolbar" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 텍스트 복사" title="이력서 전체 텍스트 복사">📋 복사</button>
+          <button id="btnCopyResumeToolbar" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 텍스트 복사" title="이력서 전체 텍스트 복사">복사</button>
           <button id="btnSampleResume" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">샘플 불러오기</button>
         </div>
       </div>
@@ -638,7 +887,7 @@
               </h3>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span id="resBioCharCount" class="text-[11px] text-slate-500">공백 포함 0자 / 제외 0자</span>
-                <button id="btnCopyBio" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="자기소개서 복사" title="자기소개서 복사">📋 복사</button>
+                <button id="btnCopyBio" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="자기소개서 복사" title="자기소개서 복사">복사</button>
               </div>
             </div>
             <textarea id="resBio" rows="5" class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
@@ -660,7 +909,7 @@
               </div>
             </div>
             <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-              <div id="diagScoreBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width: 0%;"></div>
+              <div id="diagScoreBar" class="h-full rounded-full bg-slate-900 dark:bg-white transition-all duration-300" style="width: 0%;"></div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
@@ -741,7 +990,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button id="btnStopCareerAi" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-                <button id="btnCopyCareerResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="커리어 컨설팅 답변 복사" title="커리어 컨설팅 답변 복사">📋 복사</button>
+                <button id="btnCopyCareerResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="커리어 컨설팅 답변 복사" title="커리어 컨설팅 답변 복사">복사</button>
                 <button id="btnDownloadCareerMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
                 <button id="btnResetCareerChat" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
               </div>
@@ -769,7 +1018,7 @@
           <button id="btnPrintResume" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">PDF 인쇄/저장</button>
           <button id="btnDownloadResumeMd" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">.md</button>
           <button id="btnDownloadResumeTxt" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">.txt</button>
-          <button id="btnCopyResumeText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 복사" title="이력서 전체 복사">📋 복사</button>
+          <button id="btnCopyResumeText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition" aria-label="이력서 전체 복사" title="이력서 전체 복사">복사</button>
           </div>
           <span class="text-xs font-bold text-slate-600 dark:text-slate-300">A4 문서 디자인 테마</span>
           <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 gap-1">
@@ -784,12 +1033,129 @@
   </section>
 
   <!-- =========================================================================
+       워크스페이스: 채용공고 자동 탐색 · 직무적합성 진단 (STEP 02)
+  ========================================================================= -->
+  <section id="workspace-jobs" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
+    <div id="jobsIntroCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400">STEP 02</p>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">채용공고 자동 탐색 · 직무적합성 진단</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed max-w-[820px]">이력·경력을 넣고 [실시간 채용공고 찾기]를 누르면 지금 지원 가능한 공고를 찾아 링크와 함께 보여 줍니다. 공고 하나를 고르면 0~100점 직무적합성 진단과 이력서 수정 전략 3가지를 뽑아, 그대로 맞춤 이력서까지 이어집니다.</p>
+      </div>
+      <button type="button" class="open-api-modal-trigger shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">API 설정</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- 좌: 입력 -->
+      <div id="jobsInputCard" class="lg:col-span-5 space-y-3.5 min-w-0">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">1 · 지원자 자료</h3>
+            <button id="jobsImportResume" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" title="지금 작성 중인 이력서 내용을 이 칸에 채웁니다">이력서에서 가져오기</button>
+          </div>
+          <textarea id="jobsMaterial" rows="8" placeholder="이력·경력·성과를 편하게 적어 주세요. 비워 두면 지금 작성 중인 이력서를 그대로 씁니다." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
+          <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">저장된 이력서에서 고르기</span>
+            <select id="jobsResumePicker" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="">직접 입력한 자료를 그대로 쓰기</option></select>
+          </label>
+          <p id="jobsMaterialStat" class="text-[11px] text-slate-400 leading-relaxed">비어 있으면 이력서 내용으로 진단합니다.</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">2 · 찾고 싶은 공고</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="block sm:col-span-2"><span class="block text-[11px] font-semibold text-slate-500 mb-1">지원 직무</span>
+              <input id="jobsTargetRole" type="text" placeholder="예: 중화권 사업개발 PM" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" /></label>
+            <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">기업 (선택)</span>
+              <input id="jobsCompany" type="text" placeholder="예: 넥스트커머스" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" /></label>
+            <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">지역 (선택)</span>
+              <input id="jobsLocation" type="text" placeholder="예: 서울 판교 · 재택" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" /></label>
+          </div>
+          <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">공고 URL (선택)</span>
+            <div class="flex gap-1.5">
+              <input id="jobsUrl" type="url" inputmode="url" placeholder="https://..." class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="jobsOpenUrl" type="button" class="shrink-0 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">열기</button>
+            </div>
+          </label>
+          <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">공고 원문(JD) 붙여넣기 (선택)</span>
+            <textarea id="jobsJd" rows="5" placeholder="주요 업무·자격요건·우대사항을 그대로 붙여넣으면 적합성 진단 정확도가 올라갑니다." class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="jobsProvider" class="quick-provider-select flex-1 min-w-[150px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
+            <select id="jobsSpeed" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+            <button id="jobsFind" type="button" class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">실시간 채용공고 찾기</button>
+            <button id="jobsStop" type="button" class="hidden py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">중지</button>
+          </div>
+          <button id="jobsCopyPrompt" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs transition">프롬프트 복사</button>
+          <p id="jobsSearchMode" class="text-[11px] text-slate-400 leading-relaxed">실시간 검색은 Google Gemini에서 가장 정확합니다.</p>
+        </div>
+
+        <details class="group rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <summary class="px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">생성된 프롬프트 확인 / 직접 수정</summary>
+          <div class="p-2.5 pt-1"><textarea id="jobsPromptOutput" class="w-full h-40 p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 leading-relaxed"></textarea></div>
+        </details>
+      </div>
+
+      <!-- 우: 결과 -->
+      <div class="lg:col-span-7 min-w-0 space-y-3.5">
+        <div id="jobsSearchCard" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">공고 탐색 결과</span>
+              <span id="jobsSearchMeta" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">아직 없음</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="jobsCopyResult" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">복사</button>
+              <button id="jobsSearchMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
+            </div>
+          </div>
+          <div id="jobsNotice" class="hidden mx-4 mt-3 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed"></div>
+          <div id="jobsSearchStream" class="hidden mx-4 mt-3 stream-box"></div>
+          <div id="jobsPostingList" class="p-4 space-y-2">
+            <div class="empty-note">
+              <p>아직 찾은 공고가 없습니다.</p>
+              <p>왼쪽에 지원 직무를 적고 [실시간 채용공고 찾기]를 눌러 주세요.</p>
+            </div>
+          </div>
+          <div id="jobsSources" class="px-4 pb-4 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="jobsFitCard" class="scroll-mt-24 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">직무적합성 진단</span>
+              <span id="jobsFitMeta" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">공고를 먼저 고르세요</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="jobsCopyFit" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">복사</button>
+            </div>
+          </div>
+          <div id="jobsSelected" class="px-4 pt-3">
+            <div class="empty-note">
+              <p>진단할 공고를 아직 고르지 않았습니다.</p>
+              <p>위 목록에서 [이 공고로 진단]을 누르거나 공고 원문을 붙여넣어 주세요.</p>
+            </div>
+          </div>
+          <div class="px-4 py-3 flex flex-wrap items-center gap-2">
+            <button id="jobsDiagnose" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">0~100점 직무적합성 진단</button>
+            <button id="jobsFitStop" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">중지</button>
+            <span class="text-[11px] text-slate-400">충족 역량 · 부족한 갭 · 수정 전략 3가지</span>
+          </div>
+          <div id="jobsFitStream" class="hidden mx-4 mb-3 stream-box"></div>
+          <div id="jobsFitReport" class="px-4 pb-4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
        워크스페이스: 경력기술서 · 성과 정리
   ========================================================================= -->
   <section id="workspace-career" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
     <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">💼 경력기술서 · 성과 정리</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">경력기술서 · 성과 정리</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">경력과 프로젝트를 STAR 구조로 다시 쓰고, 숫자로 성과를 증명하는 경력기술서를 만듭니다. 이력서에 붙여 넣을 문장 그대로 나옵니다.</p>
       </div>
       <button type="button" class="open-api-modal-trigger shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">API 설정</button>
@@ -800,7 +1166,7 @@
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">경력 · 프로젝트 메모</h3>
-            <button id="careerJobImportResume" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" title="지금 작성 중인 이력서 내용을 이 칸에 채웁니다">📄 이력서에서 가져오기</button>
+            <button id="careerJobImportResume" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" title="지금 작성 중인 이력서 내용을 이 칸에 채웁니다">이력서에서 가져오기</button>
           </div>
           <textarea id="careerJobMaterial" rows="9" placeholder="한 일을 편하게 적어 주세요. 회사·기간·맡은 일·결과가 섞여 있어도 됩니다.&#10;예: 2023년부터 플로우커머스에서 결제 퍼널 개선. 장바구니 이탈률 68%였는데 원클릭 결제 넣고 3개월 만에 전환율 18%→27%로 올림." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -844,9 +1210,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="careerJobStop" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-              <button id="careerJobCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">📋 복사</button>
+              <button id="careerJobCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">복사</button>
               <button id="careerJobMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
-              <button id="careerJobDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">💾 드라이브</button>
+              <button id="careerJobDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">드라이브</button>
               <button id="careerJobReset" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
             </div>
           </div>
@@ -871,7 +1237,7 @@
   <section id="workspace-portfolio" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
     <div id="pfIntroCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">🗂️ 포트폴리오 구성</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">포트폴리오 구성</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">이력서의 경력과 성과로 바로 보여 줄 수 있는 포트폴리오를 만듭니다. 화면에서 확인하고 PDF로 저장하거나 HTML 파일로 내려받아 그대로 보내면 됩니다.</p>
       </div>
       <button type="button" class="open-api-modal-trigger shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">API 설정</button>
@@ -900,7 +1266,7 @@
               <button type="button" data-pf-theme="creative" class="pf-theme-btn px-2 py-2 rounded-xl text-[11px] font-semibold border transition">크리에이티브</button>
             </div>
           </div>
-          <button id="pfBuild" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">🪄 포트폴리오 만들기</button>
+          <button id="pfBuild" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">포트폴리오 만들기</button>
           <p class="text-[11px] text-slate-400 leading-relaxed">이력서에 적은 경력·성과·역량을 그대로 가져옵니다. 내용을 고치려면 이력서를 수정한 뒤 다시 만들어 주세요.</p>
         </div>
 
@@ -927,7 +1293,7 @@
           <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-2.5 space-y-1.5">
             <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">도움이 필요하면 (선택)</p>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="pfClaudePrompt" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">📋 Claude용 프롬프트 복사</button>
+              <button id="pfClaudePrompt" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Claude용 프롬프트 복사</button>
               <a id="pfClaudeLink" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Claude 열기 ↗</a>
             </div>
             <p class="text-[10px] text-slate-400 leading-relaxed">위 미리보기만으로 충분합니다. Claude에 붙여 넣어 더 다듬고 싶을 때만 쓰세요.</p>
@@ -940,15 +1306,15 @@
         <div class="pf-toolbar bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold text-slate-600 dark:text-slate-300">미리보기 · <span id="pfStatus" class="font-normal text-slate-400">이력서를 고르고 [포트폴리오 만들기]를 눌러 주세요</span></span>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="pfPrint" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">🖨️ PDF 저장 / 인쇄</button>
-            <button id="pfDownloadHtml" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">💾 포트폴리오 HTML 다운로드</button>
-            <button id="pfCopyText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" aria-label="포트폴리오 텍스트 복사" title="포트폴리오 텍스트 복사">📋 복사</button>
+            <button id="pfPrint" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">PDF 저장 / 인쇄</button>
+            <button id="pfDownloadHtml" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">포트폴리오 HTML 다운로드</button>
+            <button id="pfCopyText" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition" aria-label="포트폴리오 텍스트 복사" title="포트폴리오 텍스트 복사">복사</button>
           </div>
         </div>
         <div id="portfolioSheet" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-5 min-h-[520px]">
           <div class="text-center py-20 text-slate-400 space-y-2">
             <p class="text-sm font-bold text-slate-500 dark:text-slate-400">아직 만든 포트폴리오가 없습니다.</p>
-            <p class="text-xs">왼쪽에서 이력서를 고르고 [🪄 포트폴리오 만들기]를 눌러 주세요.</p>
+            <p class="text-xs">왼쪽에서 이력서를 고르고 [포트폴리오 만들기]를 눌러 주세요.</p>
           </div>
         </div>
 
@@ -960,9 +1326,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="portfolioStop" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-              <button id="portfolioCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">📋 복사</button>
+              <button id="portfolioCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">복사</button>
               <button id="portfolioMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
-              <button id="portfolioDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">💾 드라이브</button>
+              <button id="portfolioDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">드라이브</button>
               <button id="portfolioReset" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
             </div>
           </div>
@@ -987,7 +1353,7 @@
   <section id="workspace-interview" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
     <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">🎤 면접 질문 · 답변 코칭</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">면접 질문 · 답변 코칭</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">이력서와 지원 직무를 읽고 나올 질문을 미리 뽑아, 60~90초로 말할 답변 구조를 잡아 줍니다.</p>
       </div>
       <button type="button" class="open-api-modal-trigger shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">API 설정</button>
@@ -998,9 +1364,9 @@
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">이력서 · 경력 메모</h3>
-            <button id="interviewImportResume" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" title="지금 작성 중인 이력서 내용을 이 칸에 채웁니다">📄 이력서에서 가져오기</button>
+            <button id="interviewImportResume" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" title="지금 작성 중인 이력서 내용을 이 칸에 채웁니다">이력서에서 가져오기</button>
           </div>
-          <textarea id="interviewMaterial" rows="9" placeholder="이력서 내용을 붙여 넣거나 핵심 경력만 적어 주세요. [📄 이력서에서 가져오기]를 누르면 지금 작성 중인 이력서가 들어갑니다." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
+          <textarea id="interviewMaterial" rows="9" placeholder="이력서 내용을 붙여 넣거나 핵심 경력만 적어 주세요. [이력서에서 가져오기]를 누르면 지금 작성 중인 이력서가 들어갑니다." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">지원 직무</span>
               <input id="interviewTarget" type="text" placeholder="예: 프로덕트 매니저" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" /></label>
@@ -1042,9 +1408,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="interviewStop" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition">생성 중지</button>
-              <button id="interviewCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">📋 복사</button>
+              <button id="interviewCopy" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition" aria-label="AI 답변 복사" title="AI 답변 복사">복사</button>
               <button id="interviewMd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
-              <button id="interviewDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">💾 드라이브</button>
+              <button id="interviewDrive" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">드라이브</button>
               <button id="interviewReset" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">초기화</button>
             </div>
           </div>
@@ -1211,12 +1577,12 @@
     </div>
   </div>
 
-  <!-- 📋 업데이트 이력(Changelog) 모달 -->
+  <!-- 업데이트 이력(Changelog) 모달 -->
   <div id="changelogModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg max-h-[90dvh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h2 id="changelogTitle" class="text-base font-extrabold text-slate-900 dark:text-white">📋 업데이트 이력</h2>
+          <h2 id="changelogTitle" class="text-base font-extrabold text-slate-900 dark:text-white">업데이트 이력</h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">새 버전마다 무엇이 바뀌었는지 모아 두었습니다.</p>
         </div>
         <button id="btnChangelogClose" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="업데이트 이력 닫기">
@@ -1225,7 +1591,7 @@
       </div>
       <div id="changelogList" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-3"></div>
       <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 transition flex items-center justify-center gap-1.5">💡 개선 의견 보내기</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 transition flex items-center justify-center gap-1.5">개선 의견 보내기</a>
         <button id="btnChangelogOk" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">닫기</button>
       </div>
     </div>
@@ -1283,13 +1649,21 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = 'v14';
-      const APP_RELEASE_NOTE = '이력서·경력기술서·포트폴리오·면접 네 가지 커리어 도구로 새 단장했습니다. 포트폴리오는 화면에서 바로 만들고 PDF로 저장하세요.';
+      const APP_VERSION = 'v15';
+      const APP_RELEASE_NOTE = '채용공고를 실시간으로 찾아 0~100점 직무적합성 진단까지 해 주고, 화면 전체를 남색과 흰색 중심으로 정리했습니다.';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
-      // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
+      // 버전별 업데이트 이력 — 앱 안 '업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: 'v15',
+          title: '채용공고 자동 탐색 · 직무적합성 진단 · 이그제큐티브 리디자인',
+          items: [
+            '지원 직무를 넣으면 실시간으로 열린 공고를 찾아 링크와 함께 보여 줍니다.',
+            '공고를 고르면 0~100점 진단과 수정 전략 3가지, 맞춤 이력서까지 이어집니다.'
+          ]
+        },
         {
           version: 'v14',
           title: 'AI 커리어 스튜디오 — 이력서 · 경력기술서 · 포트폴리오 · 면접 네 가지로 정리',
@@ -1326,7 +1700,7 @@
           title: '혼잡할 때 자동 전환 · 결과마다 복사 버튼',
           items: [
             'AI 서버가 붐벼도 빠른 모델로 바꿔 답을 받습니다.',
-            '나오는 결과마다 [📋 복사] 버튼이 있습니다.'
+            '나오는 결과마다 [복사] 버튼이 있습니다.'
           ]
         },
         {
@@ -1676,6 +2050,7 @@
         modalSelectedProvider: 'gemini',
         confirmCallback: null,
         jobs: getDefaultJobs(),
+        fitStrategies: [],
         portfolioBuilt: false,
         // 대화 컨텍스트 및 실행 컨트롤러 (도구별 분리)
         chats: {
@@ -1992,7 +2367,7 @@
         }
       }
 
-      const TRUNCATED_NOTE = '\n\n---\n\n> ⚠️ 최대 출력 길이(Max Tokens)에 도달해 답변이 잘렸습니다. API 설정에서 값을 늘리거나 "이어서 써줘"라고 요청해 보세요.';
+      const TRUNCATED_NOTE = '\n\n---\n\n> 최대 출력 길이(Max Tokens)에 도달해 답변이 잘렸습니다. API 설정에서 값을 늘리거나 "이어서 써줘"라고 요청해 보세요.';
 
       // 본문 텍스트가 없을 때의 원인 안내 + 잘린 답변 표시
       function finalizeAiText(name, text, truncated) {
@@ -2012,6 +2387,11 @@
       function isThinkingConfigRejected(status, rawMessage) {
         if (![400, 422].includes(Number(status))) return false;
         return /thinkingconfig|thinkinglevel|thinking_level|thought|effort|reasoning|output_config/i.test(String(rawMessage || ''));
+      }
+
+      // Google 검색 그라운딩 도구를 거부하는 모델·요금제·프록시인지 판별
+      function isGroundingRejected(rawMessage) {
+        return /google_search|google search|grounding|tool|function.?call|not supported|unsupported|invalid/i.test(String(rawMessage || ''));
       }
 
       // 응답 속도 옵션(빠름/보통/깊게)을 프로바이더별 추론 강도 파라미터로 변환
@@ -2309,7 +2689,11 @@
       }
 
       // maxTokens(선택): 호출마다 저장된 Max Tokens 대신 이 값을 씁니다(집필·피드백 반영의 32,768 보장용).
-      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed, maxTokens: maxTokensOverride }) {
+      // grounding(선택): Gemini에서만 실제 웹 검색(google_search) 도구를 붙입니다. 모델·요금제가 거부하면
+      //                  도구를 빼고 한 번 더 요청하며, 결과에 groundingDropped=true로 알려 줍니다.
+      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed, maxTokens: maxTokensOverride, grounding, onGrounding }) {
+        let groundingDropped = false;
+        let groundingMeta = null;
         // 속도를 넘기지 않은 호출은 앱의 현재 선택값을 쓰고, 값이 없거나 잘못됐으면 '빠름'(LOW).
         speed = normalizeAiSpeed(speed || (state.api && state.api.speed));
         const def = AI_PROVIDERS[providerId];
@@ -2379,12 +2763,20 @@
             };
             if (useTemp) payload.generationConfig.temperature = temperature;
             if (system) payload.systemInstruction = { parts: [{ text: system }] };
+            // 실시간 채용공고 탐색 — Gemini의 Google 검색 그라운딩
+            if (grounding) payload.tools = [{ google_search: {} }];
 
             const readGemini = d => {
               if (d?.error) fail(d.error.message);
               const cand = d?.candidates?.[0];
               add((cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''));
               if (cand?.finishReason === 'MAX_TOKENS') truncated = true;
+              // 검색 출처(링크)는 스트림 마지막 조각에 실려 옵니다. 화면에 바로 보여 주려고 모아 전달합니다.
+              const meta = cand?.groundingMetadata;
+              if (meta) {
+                groundingMeta = meta;
+                if (onGrounding) { try { onGrounding(meta); } catch (e) {} }
+              }
             };
             // 스트리밍(:streamGenerateContent)과 일반(:generateContent) 주소를 모두 준비해 둡니다.
             // 공식 문서 방식: 키를 주소 대신 헤더로 전송 (사용자 지정 프록시는 기존 방식 유지)
@@ -2398,14 +2790,25 @@
             try {
               await askGemini(true);
             } catch (err) {
-              // 사용자가 중단했거나 서버가 돌려준 HTTP 오류(429·400 등)는 그대로 알리고,
-              // 휴대폰 LTE 전환처럼 연결이 끊긴 경우에만 같은 요청을 일반 응답으로 1회 재시도합니다.
-              if (err.name === 'AbortError' || err.status || !isNetworkError(err)) throw err;
-              streamFallback = true;
-              if (onStatus) onStatus('연결이 끊겨 일반 요청으로 다시 받는 중...');
-              text = '';
-              truncated = false;
-              await askGemini(false);
+              // 검색 도구를 받지 않는 모델·요금제(400)면 도구만 빼고 같은 요청을 다시 보냅니다.
+              if (grounding && !groundingDropped && err.status === 400 && isGroundingRejected(err.message)) {
+                groundingDropped = true;
+                delete payload.tools;
+                if (onStatus) onStatus('이 모델이 실시간 검색을 지원하지 않아 검색 없이 진행합니다.');
+                text = '';
+                truncated = false;
+                await askGemini(true);
+              } else if (err.name === 'AbortError' || err.status || !isNetworkError(err)) {
+                // 사용자가 중단했거나 서버가 돌려준 HTTP 오류(429·400 등)는 그대로 알리고,
+                // 휴대폰 LTE 전환처럼 연결이 끊긴 경우에만 같은 요청을 일반 응답으로 1회 재시도합니다.
+                throw err;
+              } else {
+                streamFallback = true;
+                if (onStatus) onStatus('연결이 끊겨 일반 요청으로 다시 받는 중...');
+                text = '';
+                truncated = false;
+                await askGemini(false);
+              }
             }
             // 스트림이 글자 없이 끝나 버린 경우(모바일 끊김)에도 일반 요청으로 한 번 더 시도합니다.
             if (!text && !truncated) {
@@ -2479,7 +2882,7 @@
             if (refusal && !text) throw new Error(`${def.name}이(가) 이 요청을 거절했습니다: ${refusal}`);
           }
 
-          return { text: finalizeAiText(def.name, text, truncated), model };
+          return { text: finalizeAiText(def.name, text, truncated), model, groundingDropped, grounding: groundingMeta };
 
         } catch (err) {
           if (err.name === 'AbortError') throw err;
@@ -2540,7 +2943,7 @@
           if (m.isError) {
             return `
               <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs leading-relaxed space-y-1.5">
-                <p class="font-bold">⚠️ AI 실행 중 오류 발생</p>
+                <p class="font-bold">AI 실행 중 오류 발생</p>
                 <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">${escapeHtml(m.content)}</p>
               </div>`;
           }
@@ -2550,7 +2953,7 @@
                 <span class="font-bold text-indigo-600 dark:text-indigo-400 min-w-0 truncate">${escapeHtml(m.meta || 'AI 응답')}</span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span>${escapeHtml(m.time || '')}</span>
-                  <button type="button" data-copy-msg="${idx}" class="msg-copy px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition" aria-label="이 답변 복사" title="이 답변 복사">📋 복사</button>
+                  <button type="button" data-copy-msg="${idx}" class="msg-copy px-2 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition" aria-label="이 답변 복사" title="이 답변 복사">복사</button>
                 </div>
               </div>
               <div class="md-body text-slate-800 dark:text-slate-100">${renderMarkdown(m.content)}</div>
@@ -2945,6 +3348,13 @@
         return `${map[mode] || map.corp_exp}\n\n${HUMAN_VOICE_RULES}`;
       }
 
+      function fitStrategyBlock(purpose) {
+        if (purpose !== 'tailor') return '';
+        const list = Array.isArray(state.fitStrategies) ? state.fitStrategies.filter(Boolean).slice(0, 3) : [];
+        if (!list.length) return '';
+        return `\n[직무적합성 진단에서 뽑은 이력서 수정 전략 — 반드시 반영]\n${list.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n`;
+      }
+
       function buildCareerConsultantPrompt(doc, diag, purpose) {
         const cfg = CAREER_MODES[doc.mode] || CAREER_MODES.corp_exp;
         const tasks = {
@@ -2964,7 +3374,7 @@
         };
         return `[지원 유형] ${cfg.label}${doc.profile.targetOrg ? ` (${doc.profile.targetOrg})` : ''}
 [자가 진단] 완성도 ${diag.score}% / 정량 성과 ${diag.metricRatio}% / 모호 표현 ${diag.vagueCount}건
-
+${fitStrategyBlock(purpose)}
 ${tasks[purpose] || tasks.tailor}
 
 [출력 문체] 사람이 직접 쓴 글처럼 씁니다. "혁신적인"·"탁월한"·"시너지"·"최선을 다해 기여하겠습니다" 같은 AI 상투어와 em dash(—)를 쓰지 않고, 실제 숫자와 행동으로 담백하게 씁니다. 같은 길이의 불릿을 기계적으로 늘어놓지 않습니다. 이력서에 없는 경험·회사·수치를 만들어 내지 마세요.
@@ -2993,7 +3403,7 @@ ${buildResumePlainText(doc)}`;
           info: 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/70'
         };
         document.getElementById('diagFeedbackList').innerHTML = diag.feedback.map(f =>
-          `<div class="px-3 py-2 rounded-xl border text-xs leading-snug ${styles[f.type]}">${f.type === 'warn' ? '⚠️' : f.type === 'ok' ? '✅' : '💡'} ${escapeHtml(f.text)}</div>`
+          `<div class="px-3 py-2 rounded-xl border text-xs leading-snug ${styles[f.type]}">${f.type === 'warn' ? '' : f.type === 'ok' ? '' : ''} ${escapeHtml(f.text)}</div>`
         ).join('');
 
         document.querySelectorAll('.cpurpose-btn').forEach(btn => {
@@ -3129,12 +3539,12 @@ ${buildResumePlainText(doc)}`;
 
         const dot = document.getElementById('headerApiDot');
         const lbl = document.getElementById('headerApiLabel');
-        dot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-500' : 'bg-amber-400'}`;
+        dot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'}`;
         lbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} (키 미설정)`;
 
         // 사이드바 하단 AI 상태
         const sbDot = document.getElementById('sbApiDot');
-        if (sbDot) sbDot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-500' : 'bg-amber-400'}`;
+        if (sbDot) sbDot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'}`;
         const sbLbl = document.getElementById('sbApiLabel');
         if (sbLbl) sbLbl.textContent = ready ? `${def.shortName} · ${model}` : `${def.shortName} · 키 미설정`;
         if (state.workspace === 'config') renderConfigWorkspace();
@@ -3146,7 +3556,7 @@ ${buildResumePlainText(doc)}`;
             const p = AI_PROVIDERS[id];
             const m = getProviderEffectiveModel(id);
             const ok = isProviderConfigured(id);
-            return `<option value="${id}" ${id === activeId ? 'selected' : ''}>${ok ? '🟢' : '⚪'} ${p.shortName} (${escapeHtml(m)})</option>`;
+            return `<option value="${id}" ${id === activeId ? 'selected' : ''}>${ok ? '[연결됨] ' : ''}${p.shortName} (${escapeHtml(m)})</option>`;
           }).join('');
         });
       }
@@ -3163,7 +3573,7 @@ ${buildResumePlainText(doc)}`;
           return `
             <button type="button" data-api-prov="${id}" class="shrink-0 w-full min-w-0 text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${isSel ? 'bg-white dark:bg-slate-800 border-indigo-500 shadow-sm text-indigo-700 dark:text-indigo-300' : 'bg-transparent border-transparent hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full shrink-0 ${ok ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>
+                <span class="w-2 h-2 rounded-full shrink-0 ${ok ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'}"></span>
                 <span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span>
               </div>
               ${isAct ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300 shrink-0">사용중</span>' : ''}
@@ -3225,18 +3635,21 @@ ${buildResumePlainText(doc)}`;
       // =========================================================================
       // 10. 네비게이션 전환 (좌측 사이드바) 및 이벤트 바인딩
       // =========================================================================
-      const WS_SECTION = { resume: 'resume', career: 'career', portfolio: 'portfolio', interview: 'interview', config: 'config' };
+      const WS_SECTION = { resume: 'resume', jobs: 'jobs', career: 'career', portfolio: 'portfolio', interview: 'interview', config: 'config' };
       const SECTION_INFO = {
         resume: { label: '이력서 · 자기소개서', ws: 'resume' },
+        jobs: { label: '채용공고 탐색 · 적합성 진단', ws: 'jobs' },
         career: { label: '경력기술서 · 성과 정리', ws: 'career' },
         portfolio: { label: '포트폴리오 구성', ws: 'portfolio' },
         interview: { label: '면접 질문 · 답변 코칭', ws: 'interview' },
         config: { label: 'AI · Drive 설정', ws: 'config' }
       };
       const RESUME_VIEW_LABEL = { edit: '이력서 작성', consultant: 'AI 진단 · 윤문 · 맞춤', preview: 'A4 미리보기' };
-      const SECTION_TITLE = { resume: '이력서', career: '경력기술서', portfolio: '포트폴리오', interview: '면접', config: '설정' };
+      const SECTION_TITLE = { resume: '이력서', jobs: '채용공고', career: '경력기술서', portfolio: '포트폴리오', interview: '면접', config: '설정' };
+      // 3단계 흐름에서 각 섹션이 몇 번째 단계인지 (설정은 단계 없음)
+      const SECTION_STEP = { resume: 1, jobs: 2, career: 3, portfolio: 3, interview: 3, config: 0 };
       // 대분류별로 마지막에 보던 화면을 기억해 두었다가 다시 들어올 때 복귀한다.
-      const lastWsBySection = { resume: 'resume', career: 'career', portfolio: 'portfolio', interview: 'interview', config: 'config' };
+      const lastWsBySection = { resume: 'resume', jobs: 'jobs', career: 'career', portfolio: 'portfolio', interview: 'interview', config: 'config' };
 
       function saveNavState() {
         try {
@@ -3252,7 +3665,7 @@ ${buildResumePlainText(doc)}`;
       function loadNavState() {
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.NAV) || 'null'); } catch (e) {}
-        const wsList = ['resume', 'career', 'portfolio', 'interview', 'config'];
+        const wsList = ['resume', 'jobs', 'career', 'portfolio', 'interview', 'config'];
         const savedSection = raw && raw.sectionWs && typeof raw.sectionWs === 'object' ? raw.sectionWs : {};
         return {
           workspace: raw && wsList.includes(raw.workspace) ? raw.workspace : 'resume',
@@ -3260,6 +3673,7 @@ ${buildResumePlainText(doc)}`;
           collapsed: !!(raw && raw.collapsed),
           sectionWs: {
             resume: 'resume',
+            jobs: ['jobs'].includes(savedSection.jobs) ? savedSection.jobs : 'jobs',
             career: ['career'].includes(savedSection.career) ? savedSection.career : 'career',
             portfolio: 'portfolio',
             interview: 'interview',
@@ -3299,6 +3713,17 @@ ${buildResumePlainText(doc)}`;
           lbl.textContent = sub ? `${info.label} · ${sub}` : info.label;
         }
         document.title = `AI 커리어 스튜디오 — ${SECTION_TITLE[section] || '이력서'}`;
+        syncStepRail(section);
+      }
+
+      // 헤더 아래 3단계 레일 — 지금 단계는 남색으로 채운다.
+      function syncStepRail(section) {
+        const step = SECTION_STEP[section] || 0;
+        document.querySelectorAll('[data-step-chip]').forEach(chip => {
+          const n = Number(chip.getAttribute('data-step-chip'));
+          chip.classList.toggle('is-current', !!step && n === step);
+          chip.classList.toggle('is-done', !!step && n < step);
+        });
       }
 
       function setWorkspace(wsName) {
@@ -3310,6 +3735,7 @@ ${buildResumePlainText(doc)}`;
         if (panel) panel.classList.remove('hidden');
         if (wsName === 'resume') syncResumeInputsFromState();
         if (JOB_DEFS[wsName]) syncJobInputs(wsName);
+        if (wsName === 'jobs') renderJobsWorkspace();
         if (wsName === 'portfolio') { renderPortfolioInputs(); renderPortfolio(false); }
         if (wsName === 'config') renderConfigWorkspace();
         syncSidebarUI();
@@ -3392,7 +3818,7 @@ ${buildResumePlainText(doc)}`;
             const ok = isProviderConfigured(id);
             const isActive = id === activeId;
             return `<button type="button" data-config-provider="${id}" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-left transition ${isActive ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/50' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950/40 dark:hover:bg-slate-800'}">
-              <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'} shrink-0"></span>
+              <span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-slate-900 dark:bg-white' : 'bg-slate-300 dark:bg-slate-600'} shrink-0"></span>
               <span class="text-[11px] font-bold truncate ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300'}">${escapeHtml(p.shortName)}</span>
             </button>`;
           }).join('');
@@ -3443,8 +3869,8 @@ ${buildResumePlainText(doc)}`;
         try { localStorage.setItem(UPDATE_SEEN_KEY, APP_VERSION); } catch (e) {}
       }
 
-      // ---------- 📋 업데이트 이력(Changelog) ----------
-      // 배너의 '이력 보기'나 설정의 '📋 업데이트 이력'에서 연다. 배너를 닫아도 기록은 계속 남는다.
+      // ---------- 업데이트 이력(Changelog) ----------
+      // 배너의 '이력 보기'나 설정의 '업데이트 이력'에서 연다. 배너를 닫아도 기록은 계속 남는다.
       function changelogMetaText(entry) {
         return String(entry.version || '');
       }
@@ -3702,7 +4128,7 @@ ${buildResumePlainText(doc)}`;
         });
         on(ids.send, 'click', () => sendFollowup(channel));
         onEnter(ids.input, () => sendFollowup(channel));
-        // 답변마다 붙은 [📋 복사] — 그 답변 하나만 복사한다.
+        // 답변마다 붙은 [복사] — 그 답변 하나만 복사한다.
         onEl(document.getElementById(CHAT_UI[channel].log), 'click', e => {
           const btn = e.target && e.target.closest ? e.target.closest('[data-copy-msg]') : null;
           if (!btn) return;
@@ -3726,6 +4152,13 @@ ${buildResumePlainText(doc)}`;
       }
 
       function bindSidebarEvents() {
+        document.querySelectorAll('[data-step-chip]').forEach(b => {
+          b.addEventListener('click', () => {
+            const n = b.getAttribute('data-step-chip');
+            setSection(n === '1' ? 'resume' : n === '2' ? 'jobs' : 'career');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
         document.querySelectorAll('.sb-nav-item[data-sb-section]').forEach(b => {
           b.addEventListener('click', () => setSection(b.getAttribute('data-sb-section')));
         });
@@ -3755,8 +4188,7 @@ ${buildResumePlainText(doc)}`;
             closeSidebarDrawer();
           });
         });
-        on('btnSidebarBrand', 'click', () => setSection('resume'));
-        on('btnSidebarApi', 'click', () => openApiModal());
+        on('btnSidebarBrand', 'click', () => setSection('resume'));        on('btnSidebarApi', 'click', () => openApiModal());
         on('btnSidebarCollapse', 'click', toggleSidebarCollapsed);
         on('btnSidebarOpen', 'click', openSidebarDrawer);
         on('btnSidebarClose', 'click', closeSidebarDrawer);
@@ -3858,7 +4290,13 @@ ${buildResumePlainText(doc)}`;
         return {
           career: { material: '', target: '', org: '', jd: '', action: 'star' },
           portfolio: { docId: '', headline: '', memo: '', theme: 'modern', picked: [], action: 'outline' },
-          interview: { material: '', target: '', org: '', jd: '', action: 'questions' }
+          interview: { material: '', target: '', org: '', jd: '', action: 'questions' },
+          // 채용공고 탐색 · 직무적합성 진단 (v15)
+          search: {
+            material: '', role: '', company: '', location: '', url: '', jd: '',
+            postings: [], selected: -1, sources: [], resultText: '', at: '',
+            fit: null, fitText: '', fitPosting: -1, grounding: ''
+          }
         };
       }
 
@@ -3877,6 +4315,23 @@ ${buildResumePlainText(doc)}`;
           const actions = Object.keys(JOB_DEFS[k].actions);
           if (actions.includes(v.action)) def[k].action = v.action;
         });
+        const s = src.search && typeof src.search === 'object' ? src.search : {};
+        const postings = asList(s.postings).slice(0, 12).map(p => ({
+          company: asText(p.company), title: asText(p.title), location: asText(p.location),
+          employment: asText(p.employment), posted: asText(p.posted), summary: asText(p.summary), url: asText(p.url)
+        })).filter(p => p.title || p.company);
+        const sel = parseInt(s.selected, 10);
+        def.search = {
+          material: asText(s.material), role: asText(s.role), company: asText(s.company),
+          location: asText(s.location), url: asText(s.url), jd: asText(s.jd),
+          postings: postings,
+          selected: Number.isFinite(sel) && sel >= 0 && sel < postings.length ? sel : (postings.length ? 0 : -1),
+          sources: asList(s.sources).map(x => ({ title: asText(x.title), url: asText(x.url) })).filter(x => x.url).slice(0, 20),
+          resultText: asText(s.resultText), at: asText(s.at),
+          fit: normalizeFit(s.fit), fitText: asText(s.fitText),
+          fitPosting: Number.isFinite(parseInt(s.fitPosting, 10)) ? parseInt(s.fitPosting, 10) : -1,
+          grounding: asText(s.grounding)
+        };
         return def;
       }
 
@@ -4096,11 +4551,738 @@ ${buildResumePlainText(doc)}`;
         }));
       }
 
+      // =========================================================================
+      // 9-b. 채용공고 자동 탐색 · 직무적합성 진단 (v15 · STEP 02)
+      //  1) 지원 직무를 받아 Gemini google_search로 지금 열린 공고를 찾는다.
+      //  2) 고른 공고 × 내 이력서로 0~100점 적합도·갭·수정 전략 3가지를 뽑는다.
+      //  3) 그 전략을 그대로 이력서 맞춤 코칭으로 넘긴다.
+      // =========================================================================
+      let jobSearchBusy = false;
+      let jobFitBusy = false;
+      let searchAbort = null;
+      let fitAbort = null;
+
+      const JOB_SEARCH_SYSTEM = [
+        '당신은 채용 시장을 매일 뒤지는 커리어 리서처입니다. 지금 실제로 열려 있는 채용공고만 찾아 정리합니다.',
+        '검색해서 확인한 사실만 씁니다. 확인되지 않은 회사·공고·마감일·연봉을 만들어 내지 않습니다.',
+        '회사명과 공고명은 원문 그대로 옮기고, 링크는 검색 결과에 나온 실제 주소만 씁니다. 모르면 빈 값으로 둡니다.',
+        '한국어로 담백하게 씁니다. 과장된 수식어와 감탄은 쓰지 않습니다.'
+      ].join('\n');
+
+      const FIT_SYSTEM = [
+        '당신은 서류 통과율을 숫자로 관리해 온 채용 총괄입니다. 지원자 이력서와 공고를 한 줄씩 대조해 냉정하게 평가합니다.',
+        '점수는 요구 항목별 충족도와 증거의 강도로만 매깁니다. 기분이나 인상으로 점수를 올리지 않습니다.',
+        '이력서에 없는 경험·수치·회사는 절대 만들어 내지 않습니다. 근거가 없으면 갭으로 셉니다.',
+        '지적은 짧고 구체적으로 씁니다. 무엇을 어떻게 바꾸면 되는지까지 적습니다.'
+      ].join('\n');
+
+      function searchState() {
+        if (!state.jobs || typeof state.jobs !== 'object') state.jobs = getDefaultJobs();
+        if (!state.jobs.search || typeof state.jobs.search !== 'object') state.jobs.search = getDefaultJobs().search;
+        return state.jobs.search;
+      }
+
+      function isLiveSearchProvider(providerId) {
+        return providerId === 'gemini' || providerId === 'perplexity';
+      }
+
+      function searchMaterial() {
+        const s = searchState();
+        let text = String(s.material || '').trim();
+        if (!text) {
+          try { text = buildResumePlainText(getActiveResumeDoc()).trim(); } catch (e) { text = ''; }
+        }
+        return text || '(미입력 — 이력서도 비어 있습니다. 일반적인 직무 기준으로 찾아 주세요.)';
+      }
+
+      function buildJobSearchPrompt() {
+        const s = searchState();
+        const lines = [];
+        lines.push('[요청: 지금 지원 가능한 채용공고 탐색]');
+        lines.push(`- 지원 직무: ${s.role.trim() || '(미지정 — 지원자 이력에서 가장 맞는 직무로 판단)'}`);
+        if (s.company.trim()) lines.push(`- 희망 기업: ${s.company.trim()}`);
+        if (s.location.trim()) lines.push(`- 지역·근무형태: ${s.location.trim()}`);
+        if (s.url.trim()) lines.push(`- 참고 공고 URL: ${s.url.trim()}`);
+        lines.push('');
+        lines.push('1. 웹을 검색해 지금(최근 30일 안) 지원할 수 있는 실제 채용공고를 6~8개 찾습니다.');
+        lines.push('2. 공고마다 회사명 / 공고명 / 지역·근무형태 / 경력요건 / 게시일(확인되는 경우) / 핵심요건 2~3줄 / 원문 링크를 정리합니다.');
+        lines.push('3. 지원자 이력과 겹치는 부분이 많은 순서로 정렬하고, 공고마다 적합도를 상·중·하로 표시합니다.');
+        lines.push('4. 희망 기업이 있으면 그 회사의 최근 사업·조직·채용 동향을 먼저 3줄로 정리합니다.');
+        lines.push('5. 확인할 수 없는 항목은 "확인 불가"로 적고 추측으로 채우지 않습니다.');
+        lines.push('');
+        lines.push('마지막에 아래 형식의 JSON 블록을 하나만 넣으세요. 링크를 모르면 url은 빈 문자열로 둡니다.');
+        lines.push('```json');
+        lines.push('[{"company":"회사명","title":"공고명","location":"서울 성동구 · 정규직","employment":"경력 3~7년","posted":"2026-11-24","summary":"핵심 요건 두 줄","url":"https://..."}]');
+        lines.push('```');
+        lines.push('');
+        lines.push('[지원자 이력 / 경력]');
+        lines.push(searchMaterial());
+        const jd = String(s.jd || '').trim();
+        if (jd) { lines.push(''); lines.push('[지원자가 붙여넣은 공고 원문(JD)]'); lines.push(jd.slice(0, 6000)); }
+        return lines.join('\n');
+      }
+
+      function selectedPostingText() {
+        const s = searchState();
+        const p = s.postings[s.selected] || null;
+        const parts = [];
+        if (p) {
+          parts.push(`[회사] ${p.company || '확인 불가'}`);
+          parts.push(`[공고] ${p.title || '확인 불가'}`);
+          if (p.location) parts.push(`[지역·형태] ${p.location}`);
+          if (p.employment) parts.push(`[경력] ${p.employment}`);
+          if (p.posted) parts.push(`[게시일] ${p.posted}`);
+          if (p.summary) parts.push(`[요약]\n${p.summary}`);
+          if (p.url) parts.push(`[링크] ${p.url}`);
+        }
+        const jd = String(s.jd || '').trim();
+        if (jd) parts.push(`[공고 원문]\n${jd.slice(0, 6000)}`);
+        if (String(s.url || '').trim() && !(p && p.url)) parts.push(`[공고 URL] ${String(s.url).trim()}`);
+        return { text: parts.join('\n'), posting: p };
+      }
+
+      function buildFitPrompt() {
+        const s = searchState();
+        const picked = selectedPostingText();
+        const role = String(s.role || '').trim() || (picked.posting && picked.posting.title) || '';
+        const org = String(s.company || '').trim() || (picked.posting && picked.posting.company) || '';
+        const lines = [];
+        lines.push('[요청: 직무적합성 정량 진단]');
+        lines.push(`[지원 직무] ${role || '(미지정)'}`);
+        if (org) lines.push(`[지원 기업] ${org}`);
+        lines.push('');
+        lines.push('1. 아래 공고 요구사항을 5~10개 항목으로 쪼개고, 지원자 이력서에 그 요구를 증명하는 근거가 있는지 하나씩 대조합니다.');
+        lines.push('2. 종합 적합도를 0~100점으로 매기고 등급(A+ / A / B+ / B / C / D)을 붙입니다. 점수는 요구 항목 충족도와 증거의 강도로 계산합니다.');
+        lines.push('3. 충족 역량은 이력서의 실제 경험과 연결해 4~6개, 부족한 갭은 2~4개 적되 각 갭마다 [왜 부족한지]와 [이력서에서 어떻게 보완할지]를 함께 적습니다.');
+        lines.push('4. 합격률을 높이는 이력서 수정 전략을 정확히 3가지 적습니다. 각 전략은 "무엇을 → 어떻게 바꾼다" 형태의 한 문장으로, 바로 실행할 수 있게 씁니다.');
+        lines.push('5. 이력서에 없는 경험·수치·회사를 만들어 내지 않습니다. 근거가 없으면 갭으로 분류합니다.');
+        lines.push('');
+        lines.push('마지막에 아래 형식의 JSON 블록을 하나만 넣으세요.');
+        lines.push('```json');
+        lines.push('{"score":78,"grade":"B+","verdict":"한 줄 총평","matched":["..."],"gaps":[{"item":"","why":"","fix":""}],"strategies":["...","...","..."]}');
+        lines.push('```');
+        lines.push('');
+        lines.push('==================== [채용공고] ====================');
+        lines.push(picked.text || '(공고 원문이 없습니다. 지원 직무의 시장 표준 요구사항으로 진단해 주세요.)');
+        lines.push('');
+        lines.push('==================== [지원자 이력서] ====================');
+        lines.push(searchMaterial());
+        return lines.join('\n');
+      }
+
+      // ---- JSON 추출 (모델이 코드블록·설명을 섞어도 필요한 배열/객체만 집어낸다) ----
+      function extractJsonArray(text) {
+        const src = String(text || '');
+        for (let start = src.indexOf('['); start >= 0; start = src.indexOf('[', start + 1)) {
+          let depth = 0, inStr = false, esc = false;
+          for (let i = start; i < src.length; i++) {
+            const ch = src[i];
+            if (inStr) {
+              if (esc) esc = false;
+              else if (ch === '\\') esc = true;
+              else if (ch === '"') inStr = false;
+              continue;
+            }
+            if (ch === '"') inStr = true;
+            else if (ch === '[') depth++;
+            else if (ch === ']') {
+              depth--;
+              if (depth === 0) {
+                try {
+                  const parsed = JSON.parse(src.slice(start, i + 1));
+                  if (Array.isArray(parsed) && parsed.some(x => x && typeof x === 'object')) return parsed;
+                } catch (e) {}
+                break;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function extractJsonObject(text) {
+        const src = String(text || '');
+        for (let start = src.indexOf('{'); start >= 0; start = src.indexOf('{', start + 1)) {
+          let depth = 0, inStr = false, esc = false;
+          for (let i = start; i < src.length; i++) {
+            const ch = src[i];
+            if (inStr) {
+              if (esc) esc = false;
+              else if (ch === '\\') esc = true;
+              else if (ch === '"') inStr = false;
+              continue;
+            }
+            if (ch === '"') inStr = true;
+            else if (ch === '{') depth++;
+            else if (ch === '}') {
+              depth--;
+              if (depth === 0) {
+                try {
+                  const parsed = JSON.parse(src.slice(start, i + 1));
+                  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+                } catch (e) {}
+                break;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function safeUrl(url) {
+        const u = String(url || '').trim();
+        return /^https?:\/\//i.test(u) ? u : '';
+      }
+
+      function normalizePostings(list) {
+        return (Array.isArray(list) ? list : []).map(p => ({
+          company: asText(p && (p.company || p.org || p.name)),
+          title: asText(p && (p.title || p.position || p.job)),
+          location: asText(p && (p.location || p.region || p.workplace)),
+          employment: asText(p && (p.employment || p.experience || p.type)),
+          posted: asText(p && (p.posted || p.date || p.deadline)),
+          summary: asText(p && (p.summary || p.requirement || p.desc)),
+          url: safeUrl(p && (p.url || p.link))
+        })).filter(p => p.title || p.company).slice(0, 10);
+      }
+
+      function parsePostings(text) {
+        const raw = String(text || '');
+        const blocks = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m => m[1]);
+        for (const block of blocks.concat([raw])) {
+          const arr = extractJsonArray(block);
+          if (arr) {
+            const list = normalizePostings(arr);
+            if (list.length) return list;
+          }
+        }
+        return [];
+      }
+
+      function gradeFromScore(score) {
+        const n = Number(score) || 0;
+        if (n >= 90) return 'A+';
+        if (n >= 80) return 'A';
+        if (n >= 70) return 'B+';
+        if (n >= 60) return 'B';
+        if (n >= 45) return 'C';
+        return 'D';
+      }
+
+      function normalizeFit(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const scoreNum = parseInt(raw.score, 10);
+        const matched = asTextList(raw.matched).slice(0, 8);
+        const gaps = asList(raw.gaps).map(g => ({
+          item: asText(g.item || g.skill || g.name || g.gap),
+          why: asText(g.why || g.reason || g.note),
+          fix: asText(g.fix || g.how || g.action)
+        })).filter(g => g.item).slice(0, 6);
+        const strategies = asTextList(raw.strategies || raw.strategy).slice(0, 3);
+        if (!Number.isFinite(scoreNum) && !matched.length && !gaps.length && !strategies.length) return null;
+        const score = Math.max(0, Math.min(100, Number.isFinite(scoreNum) ? scoreNum : 0));
+        const grade = asText(raw.grade).toUpperCase().slice(0, 3) || gradeFromScore(score);
+        return { score, grade, verdict: asText(raw.verdict || raw.summary || raw.comment), matched, gaps, strategies };
+      }
+
+      function parseFitReport(text) {
+        const raw = String(text || '');
+        const blocks = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m => m[1]);
+        for (const block of blocks.concat([raw])) {
+          const fit = normalizeFit(extractJsonObject(block));
+          if (fit && (fit.matched.length || fit.gaps.length || fit.strategies.length || fit.score > 0)) return fit;
+        }
+        const m = raw.match(/(\d{1,3})\s*(?:\/\s*100|점)/);
+        if (m) return normalizeFit({ score: Number(m[1]), verdict: '' });
+        return null;
+      }
+
+      function groundingSources(meta) {
+        const chunks = meta && Array.isArray(meta.groundingChunks) ? meta.groundingChunks : [];
+        return chunks.map(c => {
+          const w = c && c.web ? c.web : null;
+          if (!w) return null;
+          const url = safeUrl(w.uri);
+          if (!url) return null;
+          const title = asText(w.title).trim() || (url.match(/^https?:\/\/([^/]+)/) || [])[1] || url;
+          return { title, url };
+        }).filter(Boolean);
+      }
+
+      function mergeSources(list, add) {
+        const out = Array.isArray(list) ? list.slice() : [];
+        (add || []).forEach(item => {
+          if (!item || !item.url) return;
+          if (!out.some(x => x.url === item.url)) out.push(item);
+        });
+        return out.slice(0, 12);
+      }
+
+      function timeLabel(iso) {
+        const d = iso ? new Date(iso) : new Date();
+        if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function setText(id, text) {
+        const el = byId(id);
+        if (el) el.textContent = text;
+      }
+
+      function setNotice(message) {
+        const el = byId('jobsNotice');
+        if (!el) return;
+        el.textContent = message || '';
+        el.classList.toggle('hidden', !message);
+      }
+
+      function showStream(id, text) {
+        const el = byId(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.textContent = String(text || '').slice(-6000);
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function hideStream(id) {
+        const el = byId(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.textContent = '';
+      }
+
+      function emptyNote(title, hint) {
+        return `<div class="empty-note"><p>${escapeHtml(title)}</p><p>${escapeHtml(hint)}</p></div>`;
+      }
+
+      function postingCard(p, idx, selected) {
+        const meta = [p.location, p.employment, p.posted].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('');
+        const link = p.url
+          ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-slate-900 dark:text-white underline underline-offset-2 break-all">공고 원문</a>`
+          : `<span class="text-[11px] font-medium text-slate-400">링크 확인 불가</span>`;
+        return `<div class="posting ${selected ? 'is-selected' : ''}" data-posting="${idx}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="posting-company">${escapeHtml(p.company || '회사 확인 불가')}</p>
+                <p class="posting-title">${escapeHtml(p.title || '공고명 확인 불가')}</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">${String(idx + 1).padStart(2, '0')}</span>
+            </div>
+            ${meta ? `<div class="posting-meta">${meta}</div>` : ''}
+            ${p.summary ? `<p class="posting-summary">${escapeHtml(p.summary)}</p>` : ''}
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+              ${link}
+              <button type="button" data-pick="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 transition">${selected ? '선택됨 · 다시 진단' : '이 공고로 진단'}</button>
+            </div>
+          </div>`;
+      }
+
+      function renderPostings() {
+        const s = searchState();
+        const box = byId('jobsPostingList');
+        if (!box) return;
+        if (!s.postings.length) {
+          box.innerHTML = s.resultText
+            ? `<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-3"><p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">정리된 목록이 없어 원문을 그대로 보여 줍니다.</p><div class="md-body text-slate-700 dark:text-slate-200 text-xs">${renderMarkdown(s.resultText)}</div></div>`
+            : emptyNote('아직 찾은 공고가 없습니다.', '왼쪽에 지원 직무를 적고 [실시간 채용공고 찾기]를 눌러 주세요.');
+          return;
+        }
+        box.innerHTML = s.postings.map((p, i) => postingCard(p, i, i === s.selected)).join('');
+      }
+
+      function renderSources() {
+        const s = searchState();
+        const box = byId('jobsSources');
+        if (!box) return;
+        if (!s.sources.length) { box.innerHTML = ''; return; }
+        box.innerHTML = `<span class="text-[10px] font-bold text-slate-400 self-center mr-0.5">검색 출처</span>` +
+          s.sources.map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 max-w-[220px] px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"><span class="truncate">${escapeHtml(x.title)}</span></a>`).join('');
+      }
+
+      function renderSelectedPosting() {
+        const s = searchState();
+        const box = byId('jobsSelected');
+        if (!box) return;
+        const p = s.postings[s.selected];
+        if (!p) {
+          box.innerHTML = emptyNote('진단할 공고를 아직 고르지 않았습니다.', '위 목록에서 [이 공고로 진단]을 누르거나, 공고 원문을 붙여넣고 진단을 눌러 주세요.');
+          setText('jobsFitMeta', '공고를 먼저 고르세요');
+          return;
+        }
+        box.innerHTML = `<div class="posting is-selected">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="posting-company">${escapeHtml(p.company || '회사 확인 불가')}</p>
+                <p class="posting-title">${escapeHtml(p.title || '공고명 확인 불가')}</p>
+              </div>
+              ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-slate-900 dark:text-white underline underline-offset-2">원문 열기</a>` : ''}
+            </div>
+            ${(p.location || p.employment) ? `<div class="posting-meta">${[p.location, p.employment, p.posted].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}</div>` : ''}
+          </div>`;
+        setText('jobsFitMeta', s.fit && s.fitPosting === s.selected ? `진단 완료 · ${s.fit.score}점` : '진단 준비됨');
+      }
+
+      function renderFitReport(fit) {
+        const box = byId('jobsFitReport');
+        if (!box) return;
+        if (!fit) { box.innerHTML = ''; return; }
+        const grade = fit.grade || gradeFromScore(fit.score);
+        const matched = fit.matched.length
+          ? fit.matched.map(m => `<span class="fit-chip">${escapeHtml(m)}</span>`).join('')
+          : '<p class="text-[11.5px] text-slate-400">충족으로 분류된 역량이 없습니다.</p>';
+        const gaps = fit.gaps.length
+          ? fit.gaps.map(g => `<div class="fit-gap"><p class="fit-gap-item">${escapeHtml(g.item)}</p>${g.why ? `<p class="fit-gap-why">${escapeHtml(g.why)}</p>` : ''}${g.fix ? `<p class="fit-gap-fix">${escapeHtml(g.fix)}</p>` : ''}</div>`).join('')
+          : '<p class="text-[11.5px] text-slate-400">드러난 갭이 없습니다.</p>';
+        const strategies = fit.strategies.length
+          ? fit.strategies.map((t, i) => `<div class="fit-strategy"><span class="fit-strategy-num">0${i + 1}</span><p class="fit-strategy-txt">${escapeHtml(t)}</p></div>`).join('')
+          : '<p class="text-[11.5px] text-slate-400">전략이 나오지 않았습니다. 다시 진단해 보세요.</p>';
+        box.innerHTML = `<div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div class="flex flex-wrap items-end gap-x-6 gap-y-3 p-4 bg-slate-50 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <p class="text-[10px] font-extrabold tracking-[0.16em] text-slate-400">종합 적합도</p>
+                <div class="flex items-end gap-2 mt-1">
+                  <span class="fit-score">${fit.score}</span>
+                  <span class="text-xs font-bold text-slate-400 mb-1">/ 100</span>
+                  <span class="fit-grade mb-0.5">${escapeHtml(grade)}</span>
+                </div>
+              </div>
+              ${fit.verdict ? `<p class="flex-1 min-w-[200px] text-[11.5px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(fit.verdict)}</p>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2">
+              <div class="p-4 sm:border-r border-slate-200 dark:border-slate-800">
+                <p class="fit-col-title">충족 역량 · Matched</p>
+                <div class="flex flex-wrap gap-1.5">${matched}</div>
+              </div>
+              <div class="p-4 border-t sm:border-t-0 border-slate-200 dark:border-slate-800">
+                <p class="fit-col-title">부족한 갭 · Gap</p>
+                ${gaps}
+              </div>
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+              <p class="fit-col-title">합격률을 높이는 이력서 수정 전략 3가지</p>
+              ${strategies}
+              <button id="jobsTailor" type="button" class="mt-3 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">이 전략으로 맞춤 이력서 작성</button>
+            </div>
+          </div>`;
+      }
+
+      function setBusy(which, on) {
+        if (which === 'search') jobSearchBusy = on; else jobFitBusy = on;
+        const find = byId('jobsFind');
+        const stop = byId('jobsStop');
+        const diag = byId('jobsDiagnose');
+        const fstop = byId('jobsFitStop');
+        if (find) { find.textContent = jobSearchBusy ? '찾는 중...' : '실시간 채용공고 찾기'; find.disabled = jobSearchBusy; find.classList.toggle('opacity-60', jobSearchBusy); }
+        if (stop) stop.classList.toggle('hidden', !jobSearchBusy);
+        if (diag) { diag.textContent = jobFitBusy ? '진단 중...' : '0~100점 직무적합성 진단'; diag.disabled = jobFitBusy; diag.classList.toggle('opacity-60', jobFitBusy); }
+        if (fstop) fstop.classList.toggle('hidden', !jobFitBusy);
+      }
+
+      async function runJobSearch() {
+        if (jobSearchBusy) return showToast('이미 공고를 찾는 중입니다.', 'info');
+        if (!ensureProviderReady()) return;
+        const s = searchState();
+        const providerId = state.api.activeProvider;
+        const prompt = String((byId('jobsPromptOutput') || {}).value || '').trim() || buildJobSearchPrompt();
+        const speed = normalizeAiSpeed((byId('jobsSpeed') || {}).value || state.api.speed);
+        const live = isLiveSearchProvider(providerId);
+        s.grounding = live ? (providerId === 'gemini' ? 'google_search' : 'web_search') : 'none';
+        setNotice(live ? '' : `${AI_PROVIDERS[providerId].name}에는 실시간 검색이 붙어 있지 않습니다. 모델이 아는 범위에서만 제안하니, 실제 공고는 Google Gemini로 찾는 편이 정확합니다.`);
+        setBusy('search', true);
+        setText('jobsSearchMeta', '찾는 중');
+        hideStream('jobsSearchStream');
+        s.sources = [];
+        renderSources();
+        searchAbort = new AbortController();
+        try {
+          const res = await callAIProvider({
+            providerId,
+            systemPrompt: JOB_SEARCH_SYSTEM,
+            messages: [{ role: 'user', content: prompt }],
+            speed,
+            grounding: providerId === 'gemini',
+            onGrounding: meta => { s.sources = mergeSources(s.sources, groundingSources(meta)); renderSources(); },
+            signal: searchAbort.signal,
+            onStatus: st => setText('jobsSearchMeta', /혼잡|다시|중$/.test(st) ? st.slice(0, 24) : '찾는 중'),
+            onDelta: text => showStream('jobsSearchStream', text)
+          });
+          s.resultText = String(res.text || '');
+          s.postings = parsePostings(s.resultText);
+          s.selected = s.postings.length ? 0 : -1;
+          s.at = new Date().toISOString();
+          s.fit = null;
+          s.fitText = '';
+          s.fitPosting = -1;
+          if (res.groundingDropped) setNotice('이 모델·요금제가 실시간 검색 도구를 받지 않아, 검색 없이 모델이 아는 범위에서 정리했습니다. Google Gemini를 선택하면 실제 공고를 검색합니다.');
+          if (s.postings.length && !s.sources.length) {
+            s.sources = mergeSources([], s.postings.filter(p => p.url).map(p => ({ title: p.company || p.url, url: p.url })));
+          }
+          renderPostings();
+          renderSources();
+          renderSelectedPosting();
+          renderFitReport(null);
+          saveJobsState();
+          setText('jobsSearchMeta', s.postings.length ? `공고 ${s.postings.length}건 · ${timeLabel(s.at)}` : '정리된 목록 없음');
+          showToast(s.postings.length ? `공고 ${s.postings.length}건을 찾았습니다.` : '공고 목록을 정리하지 못했습니다. 원문을 확인해 주세요.', s.postings.length ? 'success' : 'info');
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            setText('jobsSearchMeta', '중지됨');
+          } else {
+            setText('jobsSearchMeta', '오류');
+            setNotice(err && err.message ? err.message : '공고를 찾지 못했습니다.');
+          }
+        } finally {
+          hideStream('jobsSearchStream');
+          searchAbort = null;
+          setBusy('search', false);
+        }
+      }
+
+      function selectPosting(idx) {
+        const s = searchState();
+        if (!s.postings[idx]) return;
+        if (s.selected === idx && s.fit && s.fitPosting === idx) {
+          runJobFit();
+          return;
+        }
+        s.selected = idx;
+        s.fit = null;
+        s.fitText = '';
+        s.fitPosting = -1;
+        renderPostings();
+        renderSelectedPosting();
+        renderFitReport(null);
+        saveJobsState();
+        const card = byId('jobsFitCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function runJobFit() {
+        if (jobFitBusy) return showToast('이미 진단 중입니다.', 'info');
+        if (!ensureProviderReady()) return;
+        const s = searchState();
+        const picked = selectedPostingText();
+        if (!picked.text) {
+          return showToast('진단할 공고를 먼저 고르거나 공고 원문을 붙여넣어 주세요.', 'info');
+        }
+        const providerId = state.api.activeProvider;
+        setBusy('fit', true);
+        setText('jobsFitMeta', '진단 중');
+        hideStream('jobsFitStream');
+        fitAbort = new AbortController();
+        try {
+          const res = await callAIProvider({
+            providerId,
+            systemPrompt: FIT_SYSTEM,
+            messages: [{ role: 'user', content: buildFitPrompt() }],
+            speed: normalizeAiSpeed((byId('jobsSpeed') || {}).value || state.api.speed),
+            signal: fitAbort.signal,
+            onStatus: st => setText('jobsFitMeta', /혼잡|다시/.test(st) ? st.slice(0, 24) : '진단 중'),
+            onDelta: text => showStream('jobsFitStream', text)
+          });
+          s.fitText = String(res.text || '');
+          const fit = parseFitReport(s.fitText);
+          if (!fit) {
+            setText('jobsFitMeta', '정리 실패');
+            hideStream('jobsFitStream');
+            const box = byId('jobsFitReport');
+            if (box) box.innerHTML = `<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-3"><p class="text-[11px] font-bold text-slate-500 mb-1">점수 형식을 읽지 못해 원문을 보여 줍니다.</p><div class="md-body text-slate-700 dark:text-slate-200 text-xs">${renderMarkdown(s.fitText)}</div></div>`;
+            return;
+          }
+          s.fit = fit;
+          s.fitPosting = s.selected;
+          renderFitReport(fit);
+          renderSelectedPosting();
+          saveJobsState();
+          setText('jobsFitMeta', `진단 완료 · ${fit.score}점`);
+          showToast(`적합도 ${fit.score}점(${fit.grade || gradeFromScore(fit.score)})입니다.`, 'success');
+        } catch (err) {
+          if (err && err.name === 'AbortError') setText('jobsFitMeta', '중지됨');
+          else {
+            setText('jobsFitMeta', '오류');
+            setNotice(err && err.message ? err.message : '진단하지 못했습니다.');
+          }
+        } finally {
+          hideStream('jobsFitStream');
+          fitAbort = null;
+          setBusy('fit', false);
+        }
+      }
+
+      // 적합성 전략 → 이력서 맞춤 코칭으로 그대로 넘긴다.
+      function applyFitToResume() {
+        const s = searchState();
+        const doc = getActiveResumeDoc();
+        const picked = selectedPostingText();
+        if (picked.text) doc.jdText = picked.text.slice(0, 6000);
+        const p = picked.posting;
+        if (p) {
+          if (!String(doc.profile.role || '').trim() && p.title) doc.profile.role = p.title;
+          if (!String(doc.profile.targetOrg || '').trim() && p.company) doc.profile.targetOrg = p.company;
+        }
+        state.careerPromptPurpose = 'tailor';
+        state.fitStrategies = (s.fit && s.fit.strategies || []).filter(Boolean).slice(0, 3);
+        // 경력기술서 화면에도 같은 공고·기업을 채워 둔다(이력서·경력 산출물 모두 같은 공고 기준).
+        if (state.jobs && state.jobs.career) {
+          const cj = state.jobs.career;
+          if (picked.text) cj.jd = picked.text.slice(0, 6000);
+          if (!String(cj.target || '').trim()) cj.target = doc.profile.role || '';
+          if (!String(cj.org || '').trim()) cj.org = doc.profile.targetOrg || '';
+          syncJobInputs('career');
+        }
+        saveJobsState();
+        saveResumeState();
+        syncResumeInputsFromState();
+        setWorkspace('resume');
+        setResumeView('consultant');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isProviderConfigured(state.api.activeProvider)) {
+          runCareerAi();
+          showToast('공고를 이력서에 채우고 맞춤 이력서를 생성합니다.', 'success');
+        } else {
+          showToast('공고를 이력서에 채웠습니다. AI 키를 설정하면 맞춤 이력서가 생성됩니다.', 'info');
+        }
+      }
+
+      function syncJobSearchInputs() {
+        const s = searchState();
+        const pairs = [['jobsMaterial', 'material'], ['jobsTargetRole', 'role'], ['jobsCompany', 'company'], ['jobsLocation', 'location'], ['jobsUrl', 'url'], ['jobsJd', 'jd']];
+        pairs.forEach(([id, key]) => {
+          const el = byId(id);
+          if (el) el.value = s[key] || '';
+        });
+        const stat = byId('jobsMaterialStat');
+        if (stat) {
+          const len = searchMaterial().replace(/\s/g, '').length;
+          stat.textContent = String(s.material || '').trim()
+            ? `지원자 자료 ${len.toLocaleString()}자`
+            : `비어 있어 이력서 내용(${len.toLocaleString()}자)으로 진단합니다.`;
+        }
+        const promptEl = byId('jobsPromptOutput');
+        if (promptEl) promptEl.value = buildJobSearchPrompt();
+        const picker = byId('jobsResumePicker');
+        if (picker) {
+          const docs = (state.resumeStore && state.resumeStore.docs) || [];
+          picker.innerHTML = '<option value="">직접 입력한 자료를 그대로 쓰기</option>' + docs.map(d =>
+            `<option value="${escapeHtml(d.id)}">${escapeHtml(d.docTitle || '제목 없는 문서')}</option>`
+          ).join('');
+        }
+        const mode = byId('jobsSearchMode');
+        if (mode) {
+          const id = state.api.activeProvider;
+          mode.textContent = id === 'gemini'
+            ? 'Google 검색으로 지금 열린 공고를 찾습니다.'
+            : id === 'perplexity'
+              ? 'Perplexity 웹 검색으로 공고를 찾습니다.'
+              : `${AI_PROVIDERS[id].name}에는 실시간 검색이 없습니다. Google Gemini를 고르면 실제 공고를 찾습니다.`;
+        }
+      }
+
+      function renderJobsWorkspace() {
+        syncJobSearchInputs();
+        renderPostings();
+        renderSources();
+        renderSelectedPosting();
+        renderFitReport(searchState().fit);
+        const s = searchState();
+        setText('jobsSearchMeta', s.postings.length ? `공고 ${s.postings.length}건 · ${timeLabel(s.at)}` : '아직 없음');
+      }
+
+      function bindJobSearchEvents() {
+        const s = searchState();
+        [['jobsMaterial', 'material'], ['jobsTargetRole', 'role'], ['jobsCompany', 'company'], ['jobsLocation', 'location'], ['jobsUrl', 'url'], ['jobsJd', 'jd']].forEach(([id, key]) => {
+          const el = byId(id);
+          if (!el) return;
+          el.addEventListener('input', e => {
+            s[key] = e.target.value;
+            saveJobsState();
+            const promptEl = byId('jobsPromptOutput');
+            if (promptEl) promptEl.value = buildJobSearchPrompt();
+            if (key === 'material') syncJobSearchInputs();
+          });
+        });
+        on('jobsImportResume', 'click', () => {
+          const text = buildResumePlainText(getActiveResumeDoc());
+          s.material = text;
+          const el = byId('jobsMaterial');
+          if (el) el.value = text;
+          saveJobsState();
+          syncJobSearchInputs();
+          showToast('이력서 내용을 이 칸에 채웠습니다.', 'success');
+        });
+        const picker = byId('jobsResumePicker');
+        if (picker) {
+          picker.addEventListener('change', e => {
+            const id = e.target.value;
+            if (!id) return;
+            const doc = (state.resumeStore.docs || []).find(d => d.id === id);
+            if (!doc) return;
+            const text = buildResumePlainText(doc);
+            s.material = text;
+            const el = byId('jobsMaterial');
+            if (el) el.value = text;
+            saveJobsState();
+            syncJobSearchInputs();
+            showToast(`${doc.docTitle || '이력서'} 내용을 불러왔습니다.`, 'success');
+          });
+        }
+        on('jobsOpenUrl', 'click', () => {
+          const url = safeUrl((byId('jobsUrl') || {}).value);
+          if (!url) return showToast('공고 주소(https://...)를 먼저 넣어 주세요.', 'info');
+          window.open(url, '_blank', 'noopener');
+        });
+        on('jobsFind', 'click', runJobSearch);
+        on('jobsStop', 'click', () => { if (searchAbort) searchAbort.abort(); });
+        on('jobsDiagnose', 'click', runJobFit);
+        on('jobsFitStop', 'click', () => { if (fitAbort) fitAbort.abort(); });
+        on('jobsCopyPrompt', 'click', () => copyToClipboard(`${JOB_SEARCH_SYSTEM}\n\n${(byId('jobsPromptOutput') || {}).value || buildJobSearchPrompt()}`, '탐색 프롬프트를 복사했습니다.'));
+        on('jobsCopyResult', 'click', () => {
+          const text = getLatestSearchText();
+          if (!text) return showToast('복사할 결과가 없습니다.', 'info');
+          copyToClipboard(text, '공고 결과를 복사했습니다.');
+        });
+        on('jobsSearchMd', 'click', () => {
+          const text = getLatestSearchText();
+          if (!text) return showToast('저장할 결과가 없습니다.', 'info');
+          downloadFile(text, `채용공고_탐색_${todayStamp()}.md`, 'text/markdown;charset=utf-8');
+        });
+        on('jobsCopyFit', 'click', () => {
+          const fit = searchState().fit;
+          if (!fit) return showToast('진단 결과가 없습니다.', 'info');
+          copyToClipboard(fitToText(fit), '진단 결과를 복사했습니다.');
+        });
+        onEl(byId('jobsPostingList'), 'click', e => {
+          const btn = e.target && e.target.closest ? e.target.closest('[data-pick]') : null;
+          if (!btn) return;
+          selectPosting(Number(btn.getAttribute('data-pick')));
+        });
+        onEl(byId('jobsFitReport'), 'click', e => {
+          const btn = e.target && e.target.closest ? e.target.closest('#jobsTailor') : null;
+          if (btn) applyFitToResume();
+        });
+      }
+
+      function getLatestSearchText() {
+        const s = searchState();
+        if (!s.resultText) return '';
+        return s.resultText;
+      }
+
+      function fitToText(fit) {
+        const lines = [`종합 적합도 ${fit.score}/100 (${fit.grade || gradeFromScore(fit.score)})`];
+        if (fit.verdict) lines.push(fit.verdict);
+        if (fit.matched.length) lines.push('', '[충족 역량]', ...fit.matched.map(m => `- ${m}`));
+        if (fit.gaps.length) lines.push('', '[부족한 갭]', ...fit.gaps.map(g => `- ${g.item}${g.why ? ` — ${g.why}` : ''}${g.fix ? ` / 보완: ${g.fix}` : ''}`));
+        if (fit.strategies.length) lines.push('', '[이력서 수정 전략]', ...fit.strategies.map((t, i) => `${i + 1}. ${t}`));
+        return lines.join('\n');
+      }
+
       // ---------- 포트폴리오: 화면 미리보기 · PDF · HTML 파일 ----------
       const PF_THEMES = {
-        modern: { accent: '#4f46e5', soft: '#eef2ff', hero: 'linear-gradient(135deg,#0f172a 0%,#312e81 55%,#4f46e5 100%)', radius: '22px', card: '18px', font: "'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif", ink: '#0f172a' },
-        classic: { accent: '#0f766e', soft: '#ecfdf5', hero: 'linear-gradient(135deg,#0f172a 0%,#134e4a 100%)', radius: '6px', card: '6px', font: "'Noto Serif KR','Apple SD Gothic Neo',Georgia,serif", ink: '#111827' },
-        creative: { accent: '#e11d48', soft: '#fff1f2', hero: 'linear-gradient(135deg,#312e81 0%,#be185d 60%,#f97316 100%)', radius: '28px', card: '22px', font: "'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif", ink: '#1f2937' }
+        modern: { accent: '#0F172A', soft: '#F8FAFC', hero: 'linear-gradient(180deg,#0F172A 0%,#132038 100%)', radius: '14px', card: '10px', font: "'Pretendard Variable','Pretendard','Apple SD Gothic Neo',system-ui,sans-serif", ink: '#0F172A' },
+        classic: { accent: '#0F172A', soft: '#FFFFFF', hero: 'linear-gradient(180deg,#0F172A 0%,#0F172A 100%)', radius: '4px', card: '4px', font: "'Pretendard Variable','Pretendard','Apple SD Gothic Neo',system-ui,sans-serif", ink: '#0F172A' },
+        creative: { accent: '#1D4ED8', soft: '#F8FAFC', hero: 'linear-gradient(180deg,#0F172A 0%,#1E3A8A 100%)', radius: '16px', card: '10px', font: "'Pretendard Variable','Pretendard','Apple SD Gothic Neo',system-ui,sans-serif", ink: '#0F172A' }
       };
 
       function portfolioDoc() {
@@ -4172,38 +5354,38 @@ ${buildResumePlainText(doc)}`;
         .pf *{box-sizing:border-box}
         .pf-hero{position:relative;overflow:hidden;background:${t.hero};color:#fff;border-radius:${t.radius};padding:38px 34px}
         .pf-hero::after{content:'';position:absolute;right:-70px;top:-90px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.13)}
-        .pf-eyebrow{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.24em;opacity:.72}
-        .pf-name{margin:0;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+        .pf-eyebrow{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.24em;opacity:.72}
+        .pf-name{margin:0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
         .pf-role{margin:8px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.94)}
-        .pf-headline{margin:16px 0 0;max-width:640px;font-size:15px;line-height:1.72;color:rgba(255,255,255,.93)}
+        .pf-headline{margin:16px 0 0;max-width:640px;font-size:14px;line-height:1.72;color:rgba(255,255,255,.93)}
         .pf-contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:12px;color:rgba(255,255,255,.82)}
         .pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px;position:relative;z-index:1}
         .pf-kpi{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:12px 14px}
-        .pf-kpi b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
-        .pf-kpi span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.82)}
+        .pf-kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+        .pf-kpi span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:rgba(255,255,255,.82)}
         .pf-section{margin-top:26px}
-        .pf-h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+        .pf-h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
         .pf-h2::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
         .pf-slides{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
         .pf-card{flex:0 0 310px;max-width:88%;scroll-snap-align:start;background:#fff;border:1px solid #e5e7eb;border-radius:${t.card};padding:20px;box-shadow:0 18px 44px -34px rgba(15,23,42,.55)}
         .pf-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
         .pf-org{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
-        .pf-period{font-size:11px;color:#64748b;white-space:nowrap}
+        .pf-period{font-size:12px;color:#64748b;white-space:nowrap}
         .pf-card-role{margin:4px 0 0;font-size:12px;font-weight:700;color:var(--accent)}
         .pf-metrics{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-        .pf-metric{font-size:11px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px}
-        .pf-bullets{margin:12px 0 0;padding-left:16px;font-size:13px;line-height:1.68;color:#334155}
+        .pf-metric{font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px}
+        .pf-bullets{margin:12px 0 0;padding-left:16px;font-size:14px;line-height:1.68;color:#334155}
         .pf-bullets li{margin:3px 0}
         .pf-skills{display:flex;flex-wrap:wrap;gap:8px}
         .pf-chip{font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;color:#334155}
-        .pf-foot{margin-top:26px;font-size:11px;color:#94a3b8;text-align:center}
-        .pf-empty{padding:40px 10px;text-align:center;color:#94a3b8;font-size:13px}
-        @media (max-width:640px){.pf-hero{padding:26px 20px;border-radius:18px}.pf-name{font-size:27px}.pf-card{flex-basis:260px}}`;
+        .pf-foot{margin-top:26px;font-size:12px;color:#94a3b8;text-align:center}
+        .pf-empty{padding:40px 10px;text-align:center;color:#94a3b8;font-size:14px}
+        @media (max-width:640px){.pf-hero{padding:26px 20px;border-radius:18px}.pf-name{font-size:24px}.pf-card{flex-basis:260px}}`;
       }
 
       function portfolioBodyHTML(m) {
         const contact = [
-          m.email ? `✉ ${m.email}` : '', m.phone ? `☎ ${m.phone}` : '', m.link ? `↗ ${m.link}` : ''
+          m.email ? `Email · ${m.email}` : '', m.phone ? `Tel · ${m.phone}` : '', m.link ? `Link · ${m.link}` : ''
         ].filter(Boolean);
         const kpis = (m.kpis || []).length
           ? `<div class="pf-kpis">${m.kpis.map(k => `<div class="pf-kpi"><b>${escapeHtml(k.value)}</b><span>${escapeHtml(k.label)}</span></div>`).join('')}</div>`
@@ -4239,7 +5421,7 @@ ${buildResumePlainText(doc)}`;
 
       function buildPortfolioSheet(m) {
         if (!hasPortfolioContent(m)) {
-          return `<div class="pf"><div class="pf-empty">이력서에 이름·경력·역량을 먼저 적어 주세요.<br />왼쪽에서 다른 이력서 문서를 고르거나, 📄 이력서 화면에서 작성하면 여기에 바로 나옵니다.</div></div>`;
+          return `<div class="pf"><div class="pf-empty">이력서에 이름·경력·역량을 먼저 적어 주세요.<br />왼쪽에서 다른 이력서 문서를 고르거나, 이력서 화면에서 작성하면 여기에 바로 나옵니다.</div></div>`;
         }
         return `<style>${portfolioCSS(m.theme)}</style><div class="pf pf--${escapeHtml(m.theme)}">${portfolioBodyHTML(m)}</div>`;
       }
@@ -4644,9 +5826,9 @@ ${buildPortfolioText(m)}`;
             const result = await testApiConnection(providerId, s => show(s, 'text-amber-600 dark:text-amber-400'));
             const secs = ((Date.now() - start) / 1000).toFixed(1);
             const note = result.note ? `\n${result.note}` : '';
-            show(`✅ 연결 성공 · ${secs}초 (${result.model})${note}`, result.note ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400');
+            show(`연결 성공 · ${secs}초 (${result.model})${note}`, result.note ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400');
           } catch (err) {
-            show(`⚠️ ${err.name === 'AbortError' ? '시간이 초과되어 중단했습니다. 잠시 뒤 다시 시도해 주세요.' : err.message}`, 'text-rose-600 dark:text-rose-400');
+            show(`${err.name === 'AbortError' ? '시간이 초과되어 중단했습니다. 잠시 뒤 다시 시도해 주세요.' : err.message}`, 'text-rose-600 dark:text-rose-400');
           } finally {
             btn.disabled = false;
           }
@@ -4863,7 +6045,7 @@ ${buildPortfolioText(m)}`;
           saveDriveSettings();
           closeDriveModal();
           loadGoogleSignIn().then(
-            () => showToast('설정했습니다. [💾 드라이브]를 누르면 바로 업로드합니다.', 'success'),
+            () => showToast('설정했습니다. [드라이브]를 누르면 바로 업로드합니다.', 'success'),
             err => showToast(err.message, 'error')
           );
         });
@@ -4873,6 +6055,10 @@ ${buildPortfolioText(m)}`;
         syncResumeInputsFromState();
         syncApiStatusUI();
         syncJobsUI();
+        syncJobSearchInputs();
+        renderPostings();
+        renderSources();
+        renderSelectedPosting();
         renderPortfolioInputs();
         renderPortfolio(false);
       }
@@ -4895,6 +6081,7 @@ ${buildPortfolioText(m)}`;
         bindResumeEvents();
         bindApiEvents();
         bindJobEvents();
+        bindJobSearchEvents();
         bindDriveEvents();
 
         refreshAllUI();
