@@ -5066,7 +5066,8 @@ ${buildResumePlainText(doc)}`;
 
       function syncWriterInputs() {
         const w = state.writer;
-        ['Idea', 'Total', 'Pov', 'Tone', 'Synopsis', 'Direction', 'Batch', 'ExternalFeedback'].forEach(k => { byId(`writer${k}`).value = w[k.toLowerCase()]; });
+        ['Idea', 'Total', 'Pov', 'Tone', 'Synopsis', 'Direction', 'Batch'].forEach(k => { byId(`writer${k}`).value = w[k.toLowerCase()]; });
+        byId('writerExternalFeedback').value = w.externalFeedback || '';
         if (!byId('writerPov').value) { w.pov = getDefaultWriter().pov; byId('writerPov').value = w.pov; }
         byId('writerAutoFit').checked = w.autoFit;
         renderWriterMeta();
