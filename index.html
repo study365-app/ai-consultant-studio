@@ -1741,11 +1741,12 @@
   </div>
 
   <!-- ================= v16 AI 연결 안내 (키가 없을 때 그 자리에서) ================= -->
-  <div id="aiSetupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="aiSetupTitle">
+  <div id="aiSetupModal" class="hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="aiSetupTitle">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-4">
       <div>
         <h3 id="aiSetupTitle" class="text-base font-extrabold text-slate-900 dark:text-white">AI를 한 번만 연결해 주세요</h3>
-        <p id="aiSetupBody" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">이 기능은 AI가 글을 씁니다. Google AI 무료 키를 붙여넣으면 바로 됩니다.<br />1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료</p>
+        <p id="aiSetupBody" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">이 기능은 AI가 글을 씁니다. Google AI 무료 키를 붙여넣으면 바로 됩니다.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료</p>
       </div>
       <div class="flex flex-col gap-2">
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Google AI 무료 키 받기</a>
@@ -1756,7 +1757,7 @@
   </div>
 
   <!-- ================= v16 현재 작업 저장 ================= -->
-  <div id="workSaveModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="workSaveTitle">
+  <div id="workSaveModal" class="hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="workSaveTitle">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-3.5">
       <div>
         <h3 id="workSaveTitle" class="text-base font-extrabold text-slate-900 dark:text-white">현재 작업 저장</h3>
@@ -4402,7 +4403,7 @@ ${buildResumePlainText(doc)}`;
         on('btnAiSetupLater', 'click', closeAiSetupModal);
         on('aiSetupModal', 'click', e => { if (e.target.id === 'aiSetupModal') closeAiSetupModal(); });
         on('btnSaveWork', 'click', openWorkSaveModal);
-        on('btnWorksSaveCurrent', 'click', () => { closeWorksDrawer(); openWorkSaveModal(); });
+        on('btnWorksSaveCurrent', 'click', () => { openWorkSaveModal(); });
         on('btnWorkSaveCancel', 'click', closeWorkSaveModal);
         on('btnWorkSaveConfirm', 'click', confirmWorkSave);
         onEnter('workTitleInput', confirmWorkSave);
@@ -6843,7 +6844,7 @@ ${text}` : ''}`;
               localOnly = true;
               if (!parsedHasContent(parsed)) {
                 state.pendingResumeFile = file;
-                openAiSetupModal('파일에서 칸을 찾지 못했습니다. AI를 연결하면 파일을 읽어 칸을 채웁니다. 1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료');
+                openAiSetupModal('파일에서 칸을 찾지 못했습니다. AI를 연결하면 파일을 읽어 칸을 채웁니다.');
                 setStatus('');
                 return null;
               }
@@ -6851,7 +6852,7 @@ ${text}` : ''}`;
           } else {
             if (!isProviderConfigured('gemini')) {
               state.pendingResumeFile = file;
-              openAiSetupModal('PDF·사진은 Google Gemini가 읽습니다. 키를 넣으면 방금 고른 파일을 바로 채웁니다. 1. Google AI 무료 키 받기 → 2. 붙여넣기 → 3. 완료');
+              openAiSetupModal('PDF·사진은 Google Gemini가 읽습니다. 키를 넣으면 방금 고른 파일을 바로 채웁니다.');
               setStatus('');
               return null;
             }
