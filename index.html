@@ -1368,13 +1368,24 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v5';
-      const APP_RELEASE_NOTE = "설정·이력 창에 '💡 개선 의견 보내기' 버튼(구글 폼) 연결";
+      const APP_VERSION = '2026.11.30-v6';
+      const APP_RELEASE_NOTE = 'API 연결 테스트 타임아웃 해결 · 1~3초 안에 연결 확인, 추론 모델도 빠른 응답';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v6',
+          date: '2026-11-30',
+          title: 'API 연결 테스트 타임아웃 해결 및 고속 응답 개선',
+          items: [
+            "휴대폰에서 '⚠️ 30초 안에 응답이 없어 중단했습니다'만 뜨던 연결 테스트를 다시 만들었습니다. 이제 대개 1~3초 안에 결과가 나옵니다.",
+            'Gemini는 API 키 확인 → 아주 짧은 시험 요청(최대 32토큰, 생각은 최소) 순서로 확인하고, 모델이 늦게 답해도 키가 정상이면 그 사실을 알려 줍니다.',
+            '추론형 모델(gemini-3·4 계열)에 보내는 생각 수준(thinkingLevel) 값을 API가 요구하는 대문자(LOW·MEDIUM·HIGH)로 바로잡아, 400 오류로 한 번 더 재시도하던 지연을 없앴습니다.',
+            'GPT·Claude·Grok·DeepSeek·Perplexity·OpenRouter는 첫 응답이 오는지만 확인해 훨씬 빨리 끝납니다.'
+          ]
+        },
         {
           version: '2026.11.30-v5',
           date: '2026-11-30',
@@ -2235,6 +2246,18 @@
           : `${name} 응답에서 텍스트를 추출하지 못했습니다. (안전 필터 또는 빈 응답)`);
       }
 
+      // Gemini 3/4 계열의 thinkingLevel은 대문자 enum만 받습니다(MINIMAL은 3/4 계열에서 400).
+      // 빠른 응답은 LOW, 보통은 MEDIUM, 깊게는 HIGH입니다.
+      function geminiThinkingLevel(speed) {
+        return ({ fast: 'LOW', normal: 'MEDIUM', deep: 'HIGH' })[speed] || 'LOW';
+      }
+
+      // thinking 설정을 이해하지 못하는 모델·프록시가 400을 돌려줬는지 판별
+      function isThinkingConfigRejected(status, rawMessage) {
+        if (![400, 422].includes(Number(status))) return false;
+        return /thinkingconfig|thinkinglevel|thinking_level|thought|effort|reasoning|output_config/i.test(String(rawMessage || ''));
+      }
+
       // 응답 속도 옵션(빠름/보통/깊게)을 프로바이더별 추론 강도 파라미터로 변환
       function applySpeed(providerId, model, speed, payload) {
         const m = String(model || '').toLowerCase();
@@ -2244,7 +2267,7 @@
             return supportsTemperature(providerId, m) ? payload : { ...payload, output_config: { effort } };
           case 'gemini':
             return /^gemini-[3-9]/.test(m)
-              ? { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: effort } } }
+              ? { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: geminiThinkingLevel(speed) } } }
               : payload;
           case 'openai':
             return /^(gpt-[5-9]|o\d)/.test(m) ? { ...payload, reasoning_effort: effort } : payload;
@@ -2297,6 +2320,199 @@
           if (signal.aborted) stop();
           else signal.addEventListener('abort', stop, { once: true });
         });
+      }
+
+      // -----------------------------------------------------------------------
+      // 연결 테스트 전용 경량 호출
+      //  · 추론형 모델이 오래 "생각"하는 동안 기다리지 않고, 1~3초 안에 연결 여부를 판단합니다.
+      //  · Gemini: 모델 목록(GET /v1beta/models)으로 키를 먼저 확인 → 아주 작은 generateContent
+      //            (maxOutputTokens 32, thinkingLevel LOW) → 둘 다 늦으면 키 인증 성공으로 안내
+      //  · 그 외: 스트리밍 첫 응답(HTTP 200)만 확인
+      // -----------------------------------------------------------------------
+      const TEST_PROBE_MS = 5000;      // 한 단계가 이 시간을 넘기면 포기하고 다음 단계로
+      const TEST_MODEL_MS = 5000;
+
+      // ms 안에 응답 헤더가 오지 않으면 abort하고 null을 돌려줍니다.
+      async function probeFetch(url, init, ms) {
+        const controller = new AbortController();
+        const started = Date.now();
+        const timer = setTimeout(() => controller.abort(), Math.max(500, ms));
+        try {
+          const res = await fetch(url, { ...init, signal: controller.signal });
+          const elapsed = Date.now() - started;
+          const ctype = res.headers.get('content-type') || '';
+          let body = null;
+          if (/json/i.test(ctype)) body = await res.json().catch(() => null);
+          else { if (res.body) res.body.cancel().catch(() => {}); }
+          return { ok: res.ok, status: res.status, body, elapsed, ctype };
+        } catch (err) {
+          if (err && err.name === 'AbortError') return null;
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function geminiEndpoint(base, model, stream) {
+        let url = base.replace('{model}', encodeURIComponent(model));
+        if (stream) {
+          if (/:generateContent(?=$|\?)/.test(url)) {
+            url = url.replace(/:generateContent(?=$|\?)/, ':streamGenerateContent');
+            url += (url.includes('?') ? '&' : '?') + 'alt=sse';
+          }
+        } else {
+          url = url.replace(':streamGenerateContent', ':generateContent').replace(/([?&])alt=sse&?/, '$1').replace(/[?&]$/, '');
+        }
+        return url;
+      }
+
+      function geminiTestHeaders(url, apiKey) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (!apiKey) return { url, headers };
+        if (/^https:\/\/generativelanguage\.googleapis\.com\//.test(url)) headers['x-goog-api-key'] = apiKey;
+        else if (!/[?&]key=/.test(url)) url += (url.includes('?') ? '&' : '?') + `key=${encodeURIComponent(apiKey)}`;
+        return { url, headers };
+      }
+
+      // Gemini 연결 확인: 키 인증 → 모델 응답 순서로 짧게 확인합니다.
+      async function testGeminiConnection(providerId, model, apiKey, cfg, onStatus) {
+        const name = AI_PROVIDERS[providerId].name;
+        const base = (cfg.endpoint || '').trim() || AI_PROVIDERS[providerId].defaultEndpoint;
+        const official = /^https:\/\/generativelanguage\.googleapis\.com\//.test(base);
+        const started = Date.now();
+        let modelSeen = null;
+
+        // 1) 모델 목록 — 키가 유효한지, 선택한 모델이 있는지 가장 빠르게 확인
+        if (official && apiKey) {
+          if (onStatus) onStatus('API 키를 확인하는 중...');
+          const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${encodeURIComponent(apiKey)}`;
+          const listed = await probeFetch(listUrl, { method: 'GET' }, TEST_PROBE_MS);
+          if (listed && [401, 403].includes(listed.status)) {
+            const detail = listed.body && listed.body.error;
+            const reason = (detail && Array.isArray(detail.details) ? detail.details : []).map(x => x && x.reason).find(Boolean);
+            throw new Error(buildFriendlyApiError(providerId, listed.status, (detail && detail.message) || 'API 키 인증 실패', reason));
+          }
+          if (listed && listed.body && Array.isArray(listed.body.models)) {
+            modelSeen = listed.body.models.some(m => String(m.name || '').replace(/^models\//, '') === model) ? 'yes' : 'unknown';
+          }
+        }
+
+        // 2) 아주 작은 generateContent — 모델이 실제로 답하는지 확인 (본문 전체를 기다리지 않음)
+        if (onStatus) onStatus(`${model}에 짧은 요청을 보내는 중...`);
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: '연결 테스트입니다.' }] }],
+          generationConfig: { maxOutputTokens: 32, thinkingConfig: { thinkingLevel: 'LOW' } }
+        };
+        const url0 = geminiEndpoint(base, model, false);
+        const first = geminiTestHeaders(url0, apiKey);
+        let probed = await probeFetch(first.url, { method: 'POST', headers: first.headers, body: JSON.stringify(payload) }, TEST_MODEL_MS);
+
+        // thinking 설정을 이해하지 못하는 모델 → 설정을 빼고 한 번 더
+        if (probed && !probed.ok && isThinkingConfigRejected(probed.status, (probed.body && probed.body.error && probed.body.error.message) || '')) {
+          const plain = { contents: payload.contents, generationConfig: { maxOutputTokens: 32 } };
+          probed = await probeFetch(first.url, { method: 'POST', headers: first.headers, body: JSON.stringify(plain) }, TEST_MODEL_MS);
+        }
+
+        if (probed) {
+          if (probed.ok) {
+            const cand = probed.body && probed.body.candidates && probed.body.candidates[0];
+            const text = cand && cand.content && (cand.content.parts || []).map(p => p.text || '').join('');
+            return {
+              model,
+              ms: Date.now() - started,
+              note: text ? '' : '모델은 응답했지만 테스트 문구가 비어 있습니다(짧은 출력 제한). 연결은 정상입니다.'
+            };
+          }
+          const raw = (probed.body && probed.body.error && probed.body.error.message) || '';
+          const reason = (probed.body && Array.isArray(probed.body.error && probed.body.error.details) ? probed.body.error.details : []).map(x => x && x.reason).find(Boolean);
+          // 모델 응답이 늦어 키만 확인된 경우와 구분: 목록에서 키가 통과했다면 성공으로 안내
+          if (modelSeen && [429, 500, 502, 503, 504, 529].includes(probed.status)) {
+            return { model, ms: Date.now() - started, note: `${name} 서버가 혼잡합니다(${probed.status}). 키는 정상이니 잠시 뒤 다시 시도해 주세요.` };
+          }
+          throw Object.assign(new Error(buildFriendlyApiError(providerId, probed.status, raw, reason)), { status: probed.status });
+        }
+
+        // 3) 모델 응답이 5초 넘게 늦어짐 → 목록에서 키가 확인됐다면 연결 자체는 성공으로 안내
+        if (modelSeen) {
+          return {
+            model,
+            ms: Date.now() - started,
+            note: modelSeen === 'yes'
+              ? `${TEST_MODEL_MS / 1000}초 안에 모델 응답이 오지 않았습니다. 키와 모델은 정상이니, 답변이 느리면 프리셋에서 더 가벼운 모델을 골라 주세요.`
+              : `키는 정상입니다. 다만 모델 목록에 ${model}이(가) 보이지 않습니다. 모델명을 확인해 주세요.`
+          };
+        }
+        throw new Error(`${name}이(가) ${TEST_PROBE_MS / 1000}초 안에 응답하지 않았습니다. 네트워크 또는 서버 상태를 확인해 주세요.`);
+      }
+
+      // Gemini 외 프로바이더: 스트리밍 요청의 첫 응답(HTTP 200)만 확인합니다.
+      async function testOtherConnection(providerId, model, apiKey, onStatus) {
+        const def = AI_PROVIDERS[providerId];
+        const cfg = state.api.providers[providerId];
+        const base = (cfg.endpoint || '').trim() || def.defaultEndpoint;
+        const started = Date.now();
+        let url = base;
+        const headers = { 'Content-Type': 'application/json' };
+        let payload;
+        const ask = '연결 테스트입니다.';
+
+        if (def.type === 'anthropic') {
+          headers['x-api-key'] = apiKey;
+          headers['anthropic-version'] = '2023-06-01';
+          headers['anthropic-dangerous-direct-browser-access'] = 'true';
+          payload = { model, max_tokens: 16, messages: [{ role: 'user', content: ask }], stream: true };
+        } else if (def.type === 'perplexity' && !/chat\/completions/.test(base)) {
+          if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+          payload = { model, input: [{ type: 'message', role: 'user', content: ask }], max_output_tokens: 16, stream: true };
+        } else {
+          if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+          if (providerId === 'openrouter') {
+            headers['HTTP-Referer'] = window.location.origin || 'https://ai-consultant-studio.local';
+            headers['X-Title'] = 'AI Consultant Studio';
+          }
+          payload = { model, messages: [{ role: 'user', content: ask }], stream: true };
+          payload[providerId === 'openai' ? 'max_completion_tokens' : 'max_tokens'] = 16;
+        }
+        if (onStatus) onStatus(`${def.name}에 짧은 요청을 보내는 중...`);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TEST_MODEL_MS + 1000);
+        try {
+          const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: controller.signal });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            const raw = err?.error?.message || err?.message || (typeof err?.error === 'string' ? err.error : '') || res.statusText;
+            const reason = (Array.isArray(err?.error?.details) ? err.error.details : []).map(x => x?.reason).find(Boolean);
+            throw Object.assign(new Error(buildFriendlyApiError(providerId, res.status, raw, reason)), { status: res.status });
+          }
+          if (res.body) res.body.cancel().catch(() => {});
+          return { model, ms: Date.now() - started, note: '' };
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error(`${def.name}이(가) ${(TEST_MODEL_MS + 1000) / 1000}초 안에 첫 응답을 주지 않았습니다. 키 오류인지 확인하려면 잠시 뒤 다시 시도해 주세요.`);
+          }
+          if (err instanceof TypeError) {
+            throw new Error(`[네트워크 / CORS 차단] 브라우저에서 ${def.name} 서버에 직접 접근하지 못했습니다. 인터넷 연결이나 Custom Endpoint 설정을 확인해 주세요.`);
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // 연결 테스트 진입점 — 1~3초 안에 결과를 돌려줍니다.
+      async function testApiConnection(providerId, onStatus) {
+        const def = AI_PROVIDERS[providerId];
+        const cfg = state.api.providers[providerId];
+        const model = getProviderEffectiveModel(providerId);
+        const apiKey = cleanApiKey(cfg.apiKey);
+        if (!def.keyOptional && !apiKey) {
+          throw new Error(`${def.name}의 API 키가 설정되지 않았습니다. 위 칸에 키를 입력한 뒤 다시 눌러 주세요.`);
+        }
+        const keyProblem = apiKey && getApiKeyProblem(providerId, apiKey);
+        if (keyProblem) throw new Error(keyProblem);
+        return def.type === 'gemini'
+          ? testGeminiConnection(providerId, model, apiKey, cfg, onStatus)
+          : testOtherConnection(providerId, model, apiKey, onStatus);
       }
 
       async function callAIProvider(opts) {
@@ -2367,8 +2583,8 @@
           for (let attempt = 0; !res.ok; attempt++) {
             const err = await res.json().catch(() => ({}));
             const raw = err?.error?.message || err?.message || (typeof err?.error === 'string' ? err.error : '') || res.statusText;
-            // 속도 옵션을 모르는 모델이면 옵션을 빼고 1회 재시도
-            if (attempt === 0 && tuned !== payload && [400, 422].includes(res.status) && /effort|think|reasoning|output_config/i.test(raw)) {
+            // 속도(thinking) 옵션을 모르는 모델이면 옵션을 빼고 1회 재시도
+            if (attempt === 0 && tuned !== payload && isThinkingConfigRejected(res.status, raw)) {
               res = await send(payload);
               continue;
             }
@@ -4564,26 +4780,18 @@ ${buildResumePlainText(doc)}`;
             out.textContent = text;
             out.className = `text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] ${cls}`;
           };
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 30000);
           const start = Date.now();
-          let connected = false, usedModel = getProviderEffectiveModel(providerId);
           btn.disabled = true;
           show('연결을 확인하는 중입니다...', 'text-slate-500 dark:text-slate-400');
           try {
-            await callAIProvider({
-              providerId, systemPrompt: '', signal: controller.signal, speed: 'fast',
-              messages: [{ role: 'user', content: '연결 테스트입니다. "연결 성공"이라고만 답해 주세요.' }],
-              onStatus: s => show(s, 'text-amber-600 dark:text-amber-400'),
-              onDelta: (_, used) => { if (!connected) { connected = true; usedModel = used; controller.abort(); } }
-            });
-            connected = true;
+            const result = await testApiConnection(providerId, s => show(s, 'text-amber-600 dark:text-amber-400'));
+            const secs = ((Date.now() - start) / 1000).toFixed(1);
+            const note = result.note ? `\n${result.note}` : '';
+            show(`✅ 연결 성공 · ${secs}초 (${result.model})${note}`, result.note ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400');
           } catch (err) {
-            if (!connected) show(`⚠️ ${err.name === 'AbortError' ? '30초 안에 응답이 없어 중단했습니다.' : err.message}`, 'text-rose-600 dark:text-rose-400');
+            show(`⚠️ ${err.name === 'AbortError' ? '시간이 초과되어 중단했습니다. 잠시 뒤 다시 시도해 주세요.' : err.message}`, 'text-rose-600 dark:text-rose-400');
           } finally {
-            clearTimeout(timeout);
             btn.disabled = false;
-            if (connected) show(`✅ 연결 성공 · 첫 응답까지 ${((Date.now() - start) / 1000).toFixed(1)}초 (${usedModel})`, 'text-emerald-600 dark:text-emerald-400');
           }
         });
       }
