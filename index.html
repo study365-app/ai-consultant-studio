@@ -158,21 +158,24 @@
     @media print {
       @page { size: A4; margin: 14mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      .no-print, header, #appSidebar, #sidebarBackdrop, #workspace-config,
-      #workspace-career, #workspace-portfolio, #workspace-interview, #resumeToolbar,
-      #resumeLeftColumn, #resumeMobileTabs, #resumePreviewHeader,
-      #confirmModal, #apiModal, #toastContainer, #updateNotice, .pf-toolbar {
+      .no-print, header, #appSidebar, #sidebarBackdrop, #updateNotice, .pf-toolbar,
+      #workspace-config, #workspace-career, #workspace-interview,
+      #resumeToolbar, #resumeLeftColumn, #resumeMobileTabs, #resumePreviewHeader,
+      #confirmModal, #apiModal, #driveModal, #changelogModal, #toastContainer {
         display: none !important;
       }
       #appMainColumn { margin-left: 0 !important; }
-      #workspace-resume {
+
+      /* 이력서 A4 인쇄 */
+      body:not(.printing-portfolio) #workspace-portfolio { display: none !important; }
+      body:not(.printing-portfolio) #workspace-resume {
         display: block !important;
         padding: 0 !important;
         margin: 0 !important;
         max-width: 100% !important;
       }
-      #resumeGrid { display: block !important; }
-      #resumePreviewColumn {
+      body:not(.printing-portfolio) #resumeGrid { display: block !important; }
+      body:not(.printing-portfolio) #resumePreviewColumn {
         display: block !important;
         position: static !important;
         width: 100% !important;
@@ -183,7 +186,7 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      #resumePaper {
+      body:not(.printing-portfolio) #resumePaper {
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
@@ -196,18 +199,34 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
+
       /* 포트폴리오: 미리보기만 종이에 찍는다 */
-      body.printing-portfolio * { visibility: hidden !important; }
-      body.printing-portfolio #portfolioSheet,
-      body.printing-portfolio #portfolioSheet * { visibility: visible !important; }
+      body.printing-portfolio #workspace-resume { display: none !important; }
+      body.printing-portfolio #workspace-portfolio {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      body.printing-portfolio #pfIntroCard,
+      body.printing-portfolio #pfSettingsCol,
+      body.printing-portfolio #pfChatCard { display: none !important; }
+      body.printing-portfolio #pfLayout { display: block !important; }
+      body.printing-portfolio #pfPreviewCol { width: 100% !important; max-width: none !important; }
       body.printing-portfolio #portfolioSheet {
-        position: absolute !important;
-        left: 0; top: 0; width: 100% !important;
-        margin: 0 !important; padding: 0 !important;
-        border: 0 !important; box-shadow: none !important; background: #ffffff !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
       }
       body.printing-portfolio .pf-slides { display: block !important; overflow: visible !important; }
-      body.printing-portfolio .pf-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 7mm; }
+      body.printing-portfolio .pf-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 7mm;
+        box-shadow: none !important;
+      }
     }
   </style>
 </head>
@@ -840,7 +859,7 @@
        워크스페이스: 포트폴리오 구성 (미리보기 · PDF · HTML 다운로드)
   ========================================================================= -->
   <section id="workspace-portfolio" class="ws-panel hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 space-y-4">
-    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
+    <div id="pfIntroCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">🗂️ 포트폴리오 구성</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">이력서의 경력과 성과로 바로 보여 줄 수 있는 포트폴리오를 만듭니다. 화면에서 확인하고 PDF로 저장하거나 HTML 파일로 내려받아 그대로 보내면 됩니다.</p>
@@ -848,9 +867,9 @@
       <button type="button" class="open-api-modal-trigger shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">API 설정</button>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="pfLayout" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- 좌: 설정 -->
-      <div class="lg:col-span-4 space-y-3.5 min-w-0">
+      <div id="pfSettingsCol" class="lg:col-span-4 space-y-3.5 min-w-0">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">무엇으로 만들까요</h3>
           <label class="block"><span class="block text-[11px] font-semibold text-slate-500 mb-1">이력서 문서</span>
@@ -907,7 +926,7 @@
       </div>
 
       <!-- 우: 미리보기 -->
-      <div class="lg:col-span-8 min-w-0 space-y-3">
+      <div id="pfPreviewCol" class="lg:col-span-8 min-w-0 space-y-3">
         <div class="pf-toolbar bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold text-slate-600 dark:text-slate-300">미리보기 · <span id="pfStatus" class="font-normal text-slate-400">이력서를 고르고 [포트폴리오 만들기]를 눌러 주세요</span></span>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -923,7 +942,7 @@
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+        <div id="pfChatCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
           <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-900 dark:text-white truncate">AI 포트폴리오 코칭</span>
@@ -4145,7 +4164,7 @@ ${buildResumePlainText(doc)}`;
         .pf-hero::after{content:'';position:absolute;right:-70px;top:-90px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.13)}
         .pf-eyebrow{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.24em;opacity:.72}
         .pf-name{margin:0;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
-        .pf-role{margin:8px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.86)}
+        .pf-role{margin:8px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.94)}
         .pf-headline{margin:16px 0 0;max-width:640px;font-size:15px;line-height:1.72;color:rgba(255,255,255,.93)}
         .pf-contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:12px;color:rgba(255,255,255,.82)}
         .pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px;position:relative;z-index:1}
