@@ -1375,13 +1375,24 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v8';
-      const APP_RELEASE_NOTE = '429·503 혼잡 시 0.5초 만에 빠른 모델로 자동 전환 · 모든 산출물에 원클릭 복사 버튼';
+      const APP_VERSION = '2026.11.30-v9';
+      const APP_RELEASE_NOTE = '이력서·커리어·AI PD 대화까지 앱 전체 기본 초고속(LOW) 스트리밍 — 고성능 모델도 첫 글자가 바로 나옵니다';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v9',
+          date: '2026-11-30',
+          title: '앱 전체 기본 초고속(LOW) 스트리밍 · 실시간 이력서·커리어·AI PD 대화까지',
+          items: [
+            '소설 쓰기처럼 빠르게 — 이제 이력서 자가진단·커리어 컨설팅(갭 분석·면접 질문·자기소개서)·AI PD 검수 대화도 기본이 초고속(생각 수준 LOW) 스트리밍입니다. gemini-3.8-flash 같은 고성능 모델을 그대로 써도 첫 글자가 1~2초 안에 흘러나옵니다.',
+            '이력서·커리어·채팅·소설 쓰기 어느 화면에서든 따로 지정하지 않은 AI 요청은 전부 빠름(fast)으로 나갑니다.',
+            "화면의 [응답 속도] 선택은 그대로 있습니다. '깊게'를 고르면 그 요청만 오래 생각하고, 새로 앱을 열었을 때 기본값은 '빠름'입니다.",
+            "예전에 '보통'으로 저장돼 있던 설정은 이번 버전에서 한 번만 '빠름'으로 되돌립니다. 이후에 직접 고른 값은 그대로 유지됩니다."
+          ]
+        },
         {
           version: '2026.11.30-v8',
           date: '2026-11-30',
@@ -1571,6 +1582,16 @@
       const DEFAULT_MAX_TOKENS = 16384;
       const PROVIDER_ORDER = ['gemini', 'openai', 'anthropic', 'xai', 'deepseek', 'perplexity', 'openrouter', 'custom'];
 
+      // 앱 전체 기본 응답 속도 -----------------------------------------------------
+      // 소설 쓰기뿐 아니라 이력서 진단·커리어 컨설팅·AI PD 대화까지, 속도를 따로
+      // 넘기지 않은 모든 AI 호출은 'fast'(생각 수준 LOW)로 나가 첫 글자를 바로 스트리밍합니다.
+      // 화면의 [응답 속도]에서 '깊게'를 고른 요청만 오래 생각합니다.
+      const DEFAULT_AI_SPEED = 'fast';
+      const AI_SPEED_VALUES = ['fast', 'normal', 'deep'];
+      function normalizeAiSpeed(speed) {
+        return AI_SPEED_VALUES.includes(speed) ? speed : DEFAULT_AI_SPEED;
+      }
+
       const CAREER_MODES = {
         corp_exp: {
           label: '일반 기업 (경력직)',
@@ -1708,8 +1729,8 @@
         return {
           activeProvider: 'gemini',
           persistKeys: true,
-          schema: 5,
-          speed: 'fast',
+          schema: 6,
+          speed: DEFAULT_AI_SPEED,
           providers
         };
       }
@@ -2581,7 +2602,9 @@
         throw lastErr;
       }
 
-      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed = state.api.speed }) {
+      async function callAIOnce({ providerId, model, systemPrompt, messages, signal, onDelta, onStatus, speed }) {
+        // 속도를 넘기지 않은 호출은 앱의 현재 선택값을 쓰고, 값이 없거나 잘못됐으면 '빠름'(LOW).
+        speed = normalizeAiSpeed(speed || (state.api && state.api.speed));
         const def = AI_PROVIDERS[providerId];
         const cfg = state.api.providers[providerId];
         const apiKey = cleanApiKey(cfg.apiKey);
@@ -2881,6 +2904,8 @@
             providerId,
             systemPrompt: chat.systemPrompt,
             messages: apiMessages,
+            // 이력서·커리어 컨설팅·AI PD 대화도 기본은 초고속(LOW) 스트리밍입니다.
+            speed: normalizeAiSpeed(state.api.speed),
             signal: chat.controller.signal,
             onStatus: s => { chat.liveStatus = s; renderChatLog(channel); },
             onDelta: partial => {
@@ -4208,7 +4233,10 @@ ${buildResumePlainText(doc)}`;
             if (cfg.maxTokens === 4096) cfg.maxTokens = DEFAULT_MAX_TOKENS;
           });
         }
-        if (saved && ['fast', 'normal', 'deep'].includes(saved.speed)) state.api.speed = saved.speed;
+        // v9: 앱 전체 기본을 초고속으로 바꾸면서, 예전에 저장된 속도 값은 한 번만
+        // '빠름'으로 되돌립니다. 이 버전 이후에 직접 고른 값은 그대로 유지됩니다.
+        if (saved && !(saved.schema >= 6)) state.api.speed = DEFAULT_AI_SPEED;
+        else if (saved && AI_SPEED_VALUES.includes(saved.speed)) state.api.speed = saved.speed;
         replaceRetiredModels();
         if (saved) saveApiState();
       }
