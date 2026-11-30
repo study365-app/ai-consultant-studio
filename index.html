@@ -284,6 +284,7 @@
       <p class="flex-1 min-w-0 text-[11px] sm:text-xs font-semibold leading-snug line-clamp-2">
         <span id="updateNoticeVersion" class="font-extrabold mr-1.5"></span><span id="updateNoticeNote"></span>
       </p>
+      <button id="btnViewChangelog" type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white/20 hover:bg-white/30 text-white border border-white/40 transition active:scale-[0.97]">이력 보기</button>
       <button id="btnDismissUpdate" type="button" aria-label="업데이트 안내 닫기" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-indigo-700 hover:bg-indigo-50 transition active:scale-[0.97]">확인</button>
     </div>
   </div>
@@ -837,6 +838,15 @@
       </div>
       <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">저장 위치: 이 브라우저의 로컬 저장소 · 화면을 닫아도 자동 저장됩니다.</p>
     </div>
+
+    <!-- 업데이트 이력 -->
+    <div id="configChangelogCard" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">📋 업데이트 이력</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">지금 버전 <b id="configVersionText" class="text-indigo-600 dark:text-indigo-400">v2026.11.30-v3</b> · 버전별로 무엇이 바뀌었는지 모아 봅니다. 배너를 닫아도 여기서 언제든 볼 수 있습니다.</p>
+      </div>
+      <button id="btnConfigChangelog" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">이력 보기</button>
+    </div>
   </section>
 
   <!-- =========================================================================
@@ -1267,6 +1277,25 @@
     </div>
   </div>
 
+  <!-- 📋 업데이트 이력(Changelog) 모달 -->
+  <div id="changelogModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg max-h-[90dvh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="changelogTitle" class="text-base font-extrabold text-slate-900 dark:text-white">📋 업데이트 이력</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">새 버전마다 무엇이 바뀌었는지 모아 두었습니다.</p>
+        </div>
+        <button id="btnChangelogClose" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="업데이트 이력 닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="changelogList" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-3"></div>
+      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800">
+        <button id="btnChangelogOk" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Google 드라이브 저장 방식 -->
   <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-3">
@@ -1329,9 +1358,46 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v2';
-      const APP_RELEASE_NOTE = '좌측 접이식 사이드바 · 새 앱 아이콘 · 새로고침 · 모바일 확대 방지 적용';
+      const APP_VERSION = '2026.11.30-v3';
+      const APP_RELEASE_NOTE = '업데이트 이력 보관 · 이력 보기 버튼 · 설정에서 언제든 다시 보기';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
+
+      // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
+      // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
+      const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v3',
+          date: '2026-11-30',
+          title: '업데이트 이력 보관',
+          items: [
+            "새 버전 배너에 '이력 보기' 버튼을 붙였습니다. 확인을 눌러 닫아도 언제든 다시 열 수 있습니다.",
+            "'⚙️ AI · Drive 설정' 화면에 '📋 업데이트 이력' 카드를 넣었습니다.",
+            '오늘 올린 v1·v2에서 무엇이 바뀌었는지 앱 안에 그대로 남겨 둡니다.'
+          ]
+        },
+        {
+          version: '2026.11.30-v2',
+          date: '2026-11-30',
+          title: '좌측 접이식 사이드바 · 앱 아이콘 · 새로고침 · 모바일 확대 방지',
+          items: [
+            '웹소설·커리어·설정 대분류를 왼쪽 접이식 사이드바로 정리했고, 모바일에서는 ☰ 드로어로 엽니다.',
+            '새 앱 아이콘을 넣고 상단에 🔄 새로고침 버튼을 붙였습니다.',
+            '아이폰 입력창을 16px로 고정해 누를 때 화면이 확대되지 않게 했고, 옆으로 밀리던 화면도 고쳤습니다.',
+            '새 버전이 나오면 맨 위에 한 줄로 알려 주는 배너를 넣었습니다.'
+          ]
+        },
+        {
+          version: '2026.11.30-v1',
+          date: '2026-11-30',
+          title: 'AI 컨설턴트 Studio 첫 공개',
+          items: [
+            '웹소설 검수·윤문(AI PD): 번역투 금지어·클리셰 사전과 작품별 프리셋으로 원고를 검수하고 다듬습니다.',
+            '이력서·경력기술서 편집과 AI 커리어 컨설턴트, A4 미리보기.',
+            'Gemini·Claude·GPT 등 8종 AI를 골라 연결하고 모델을 직접 지정합니다.',
+            '결과를 텍스트로 내려받거나 Google 드라이브에 저장하고, 앱 데이터는 JSON으로 백업·복원합니다.'
+          ]
+        }
+      ];
 
       const AI_PROVIDERS = {
         gemini: {
@@ -3606,6 +3672,9 @@ ${buildResumePlainText(doc)}`;
         const activeEl = byId('configActiveProvider');
         if (activeEl) activeEl.textContent = `${def.name} · ${getProviderEffectiveModel(activeId)}`;
 
+        const versionEl = byId('configVersionText');
+        if (versionEl) versionEl.textContent = `v${APP_VERSION}`;
+
         const listEl = byId('configProviderList');
         if (listEl) {
           listEl.innerHTML = PROVIDER_ORDER.map(id => {
@@ -3662,6 +3731,53 @@ ${buildResumePlainText(doc)}`;
         const el = byId('updateNotice');
         if (el) el.classList.add('hidden');
         try { localStorage.setItem(UPDATE_SEEN_KEY, APP_VERSION); } catch (e) {}
+      }
+
+      // ---------- 📋 업데이트 이력(Changelog) ----------
+      // 배너의 '이력 보기'나 설정의 '📋 업데이트 이력'에서 연다. 배너를 닫아도 기록은 계속 남는다.
+      function changelogMetaText(entry) {
+        const dateKey = String(entry.date || '').replace(/-/g, '.');
+        const showDate = entry.date && dateKey && String(entry.version || '').indexOf(dateKey) === -1;
+        return showDate ? `${entry.version} · ${entry.date}` : String(entry.version || '');
+      }
+
+      function renderChangelog() {
+        const box = byId('changelogList');
+        if (!box) return;
+        const list = Array.isArray(APP_CHANGELOG) ? APP_CHANGELOG : [];
+        const rows = list.map((entry, idx) => {
+          const isCurrent = entry.version === APP_VERSION;
+          const badge = isCurrent
+            ? '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold shrink-0">지금 버전</span>'
+            : (idx === 0 ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 text-[10px] font-bold shrink-0">최신</span>' : '');
+          const items = (entry.items || []).map(t => `<li class="flex gap-2"><span class="text-indigo-400">·</span><span class="flex-1">${escapeHtml(t)}</span></li>`).join('');
+          return `<article class="rounded-2xl border p-4 ${isCurrent ? 'border-indigo-200 bg-indigo-50/50 dark:border-indigo-800 dark:bg-indigo-950/30' : 'border-slate-200 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-950/40'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 break-all">${escapeHtml(changelogMetaText(entry))}</p>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 break-words">${escapeHtml(entry.title || '')}</h3>
+              </div>
+              ${badge}
+            </div>
+            <ul class="mt-2 space-y-1 text-[12px] text-slate-600 dark:text-slate-300 leading-relaxed">${items}</ul>
+          </article>`;
+        }).join('');
+        box.innerHTML = rows || '<p class="text-sm text-slate-500">아직 기록된 이력이 없습니다.</p>';
+      }
+
+      function openChangelog() {
+        closeSidebarDrawer();
+        renderChangelog();
+        const el = byId('changelogModal');
+        if (!el) return;
+        el.classList.remove('hidden');
+        const list = byId('changelogList');
+        if (list) list.scrollTop = 0;
+      }
+
+      function closeChangelog() {
+        const el = byId('changelogModal');
+        if (el) el.classList.add('hidden');
       }
 
       function setSubtab(tab) {
@@ -3975,6 +4091,11 @@ ${buildResumePlainText(doc)}`;
         on('sidebarBackdrop', 'click', closeSidebarDrawer);
         on('btnReloadApp', 'click', reloadApp);
         on('btnDismissUpdate', 'click', dismissUpdateNotice);
+        on('btnViewChangelog', 'click', openChangelog);
+        on('btnConfigChangelog', 'click', openChangelog);
+        on('btnChangelogClose', 'click', closeChangelog);
+        on('btnChangelogOk', 'click', closeChangelog);
+        on('changelogModal', 'click', e => { if (e.target.id === 'changelogModal') closeChangelog(); });
         on('btnConfigBackup', 'click', backupAllData);
         on('btnConfigRestore', 'click', () => byId('globalRestoreInput').click());
         on('btnConfigOpenApi', 'click', () => openApiModal());
@@ -4005,7 +4126,8 @@ ${buildResumePlainText(doc)}`;
         on('confirmModal', 'click', e => { if (e.target.id === 'confirmModal') closeConfirmModal(); });
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
-          if (!byId('confirmModal').classList.contains('hidden')) closeConfirmModal();
+          if (!byId('changelogModal').classList.contains('hidden')) closeChangelog();
+          else if (!byId('confirmModal').classList.contains('hidden')) closeConfirmModal();
           else if (!byId('driveModal').classList.contains('hidden')) closeDriveModal();
           else if (!byId('apiModal').classList.contains('hidden')) closeApiModal();
           else if (byId('appSidebar').classList.contains('is-open')) closeSidebarDrawer();
