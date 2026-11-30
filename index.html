@@ -64,7 +64,7 @@
     @media print {
       @page { size: A4; margin: 14mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      .no-print, header, #workspace-editor, #workspace-settings, #resumeToolbar,
+      .no-print, header, #workspace-editor, #workspace-polish, #workspace-settings, #resumeToolbar,
       #resumeLeftColumn, #resumeMobileTabs, #resumePreviewHeader,
       #confirmModal, #apiModal, #toastContainer {
         display: none !important;
@@ -128,13 +128,16 @@
       <!-- 중앙 3대 워크스페이스 전환 탭 -->
       <nav aria-label="메인 워크스페이스" class="order-3 lg:order-2 w-full lg:w-auto flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 gap-1">
         <button type="button" data-workspace="editor" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
-          <span>1. 원고 검수 & 교정</span>
+          <span>소설 쓰기</span>
+        </button>
+        <button type="button" data-workspace="polish" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+          <span>윤문</span>
         </button>
         <button type="button" data-workspace="settings" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-          <span>2. 커스텀 규칙 설정</span>
+          <span>규칙 설정</span>
         </button>
         <button type="button" data-workspace="resume" class="ws-tab-btn flex-1 lg:flex-none px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs xl:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-          <span>3. 이력서·커리어 컨설턴트</span>
+          <span>이력서</span>
         </button>
       </nav>
 
@@ -179,131 +182,97 @@
        워크스페이스 1: 원고 검수 & 교정 (웹소설 PD)
   ========================================================================= -->
   <section id="workspace-editor" class="ws-panel flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5">
-    <!-- AI 시놉시스 & 집필 (원고 검수 위) -->
-    <div id="writerSection" class="mb-5 scroll-mt-32 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">AI 시놉시스 & 소설 집필</h2>
-        <div class="flex items-center gap-3 shrink-0">
-          <button type="button" class="open-api-modal-trigger text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">API 설정</button>
-          <button id="btnToggleWriter" type="button" class="text-xs font-semibold text-slate-500 hover:underline">접기 ▲</button>
-        </div>
+    <!-- AI 소설 쓰기 -->
+    <div id="writerSection" class="mb-5 scroll-mt-32 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <h2 class="text-base font-extrabold text-slate-900 dark:text-white">AI 소설 쓰기</h2>
+      <textarea id="writerIdea" rows="4" placeholder="어떤 이야기를 쓸까요? 떠오르는 대로 편하게 적어 주세요.&#10;예: 10년 전으로 회귀한 헌터가 길드를 떠나 혼자 게이트를 관리한다. 전생에 배신한 친구가 다시 다가오는데..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <label class="flex items-center gap-2">한 화 글자 수
+          <input id="writerTarget" type="number" min="1000" max="10000" step="100" class="w-24 px-2.5 py-1.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer"><input id="writerAutoFit" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />분량 자동 맞춤</label>
       </div>
-      <div id="writerBody" class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="writerProviderQuickSelect" class="quick-provider-select flex-1 min-w-[160px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <select id="writerSpeedSelect" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="응답 속도" title="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
-            </div>
-        <div class="flex p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 gap-1">
-          <button type="button" data-wstep="1">1. 줄글</button>
-          <button type="button" data-wstep="2">2. 시놉시스</button>
-          <button type="button" data-wstep="3">3. 집필·교정</button>
-        </div>
-            <p id="writerError" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"></p>
-          <!-- 1단계: 줄글 아이디어 -->
-          <div id="writerStep1" class="space-y-2.5">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">1. 대략적인 내용 (줄글)</h3>
-            <textarea id="writerIdea" rows="6" placeholder="떠오르는 대로 편하게 적어 주세요.&#10;예: 10년 전으로 회귀한 헌터가 이번엔 길드를 떠나 혼자 게이트를 관리한다. 전생에 배신한 친구가 이번 생에도 다가오는데..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <label class="space-y-0.5"><span class="text-slate-500">회차 구성 수</span><input id="writerTotal" type="number" min="1" max="50" value="10" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
-              <label class="space-y-0.5"><span class="text-slate-500">시점</span><select id="writerPov" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="3인칭 주인공 시점">3인칭 주인공</option><option value="1인칭 주인공 시점">1인칭 주인공</option><option value="3인칭 전지적 시점">3인칭 전지적</option></select></label>
-            </div>
-            <input id="writerTone" type="text" placeholder="문체·분위기 (선택, 예: 빠른 전개, 건조하고 사이다)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">작품명·장르는 [작품 / 회차 메모], 분량과 금지어·클리셰는 현재 프리셋과 규칙 설정이 자동 반영됩니다.</p>
-            <button id="btnMakeSynopsis" type="button" class="writer-run w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition">시놉시스 만들기</button>
-          </div>
+      <button id="btnWriterMain" type="button" class="writer-run w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-sm transition">소설 쓰기</button>
+      <p id="writerMainHint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+      <p id="writerError" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"></p>
 
-          <!-- 2단계: 시놉시스 -->
-          <div id="writerStep2" class="hidden space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">2. 시놉시스 <span class="text-[11px] font-normal text-slate-400">(직접 수정 가능)</span></h3>
-              <div class="flex gap-1.5">
-                <button id="btnCopySynopsis" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">복사</button>
-                <button id="btnDownloadSynopsis" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">.md</button>
-              </div>
-            </div>
-            <textarea id="writerSynopsis" rows="12" placeholder="시놉시스가 여기에 만들어집니다. 이미 써 둔 시놉시스를 붙여넣어도 됩니다." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
-            <div class="flex gap-2">
-              <input id="writerRevise" type="text" placeholder="수정 요청 (예: 주인공을 더 냉정하게, 3화에 반전 추가)" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button id="btnReviseSynopsis" type="button" class="writer-run px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white transition shrink-0">수정</button>
-            </div>
+      <details id="writerSynopsisBox" class="rounded-xl border border-slate-200 dark:border-slate-700">
+        <summary class="px-3 py-2.5 text-xs font-bold cursor-pointer select-none">시놉시스 <span id="writerSynopsisState" class="font-normal text-slate-400"></span></summary>
+        <div class="p-3 pt-0 space-y-2">
+          <textarea id="writerSynopsis" rows="10" placeholder="소설 쓰기를 누르면 자동으로 만들어집니다. 써 둔 시놉시스를 붙여넣어도 됩니다." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          <div class="flex gap-2">
+            <input id="writerRevise" type="text" placeholder="고칠 점 (예: 주인공을 더 냉정하게)" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnReviseSynopsis" type="button" class="writer-run px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white transition shrink-0">수정</button>
           </div>
-
-          <!-- 3단계: 회차 집필 -->
-          <div id="writerStep3" class="hidden space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">3. 소설 집필</h3>
-              <select id="writerEpisodeList" aria-label="저장된 회차" class="max-w-[60%] px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <label class="space-y-0.5"><span class="text-slate-500">집필할 회차</span><input id="writerEpisode" type="number" min="1" max="999" value="1" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
-              <label class="space-y-0.5"><span class="text-slate-500">연속 집필</span><select id="writerBatch" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="1">1화만</option><option value="2">2화 연속</option><option value="3">3화 연속</option><option value="5">5화 연속</option></select></label>
-            </div>
-            <input id="writerDirection" type="text" placeholder="이번 회차 요청 (선택, 예: 전투 장면 길게, 마지막에 반전)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <div class="grid grid-cols-2 gap-2">
-              <button id="btnWriteEpisode" type="button" class="writer-run py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition">집필 시작</button>
-              <button id="btnFitEpisode" type="button" class="writer-run py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">분량 맞추기</button>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-              <span id="writerDraftLabel">1화 원고</span>
-              <span id="writerDraftStats" class="font-semibold">0자</span>
-            </div>
-            <textarea id="writerDraft" rows="14" placeholder="집필된 원고가 여기에 표시되고 회차별로 자동 저장됩니다." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-[1.85]"></textarea>
-            <div class="grid grid-cols-3 gap-2">
-              <button id="btnFixDraft" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">바로 교정</button>
-              <button id="btnPolishDraft" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">AI 교정</button>
-              <button id="btnUndoDraft" type="button" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">바로 교정은 따옴표·줄바꿈 같은 서식을 즉시 고치고, AI 교정은 맞춤법·금지어·어색한 문장까지 다듬습니다.</p>
-            <button id="btnSendToEditor" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold text-xs sm:text-sm transition">아래 원고 검수로 보내기 ↓</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button id="btnCopyEpisode" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">이 회차 복사</button>
-              <button id="btnDownloadNovel" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">전체 회차 .txt</button>
-              <button id="btnDeleteEpisode" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">이 회차 삭제</button>
-              <button id="btnResetWriter" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">새 작품 시작</button>
-            </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnMakeSynopsis" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">새로 만들기</button>
+            <button id="btnCopySynopsis" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">복사</button>
+            <button id="btnDownloadSynopsis" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">파일 저장</button>
           </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button id="btnWriterPrev" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">← 이전</button>
-          <button id="btnWriterNext" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">다음 →</button>
         </div>
-      </div>
+      </details>
+
+      <details class="rounded-xl border border-slate-200 dark:border-slate-700">
+        <summary class="px-3 py-2.5 text-xs font-bold cursor-pointer select-none">세부 설정 <span class="font-normal text-slate-400">AI 모델 · 시점 · 문체 · 회차</span></summary>
+        <div class="p-3 pt-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="writerProviderQuickSelect" class="quick-provider-select flex-1 min-w-[160px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2"></select>
+            <select id="writerSpeedSelect" class="ai-speed-select bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2" aria-label="응답 속도"><option value="fast">빠름</option><option value="normal">보통</option><option value="deep">깊게</option></select>
+            <button type="button" class="open-api-modal-trigger text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">API 설정</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            <label class="space-y-0.5"><span class="text-slate-500">전체 회차 수</span><input id="writerTotal" type="number" min="1" max="50" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+            <label class="space-y-0.5"><span class="text-slate-500">한 번에 쓸 화 수</span><select id="writerBatch" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="1">1화</option><option value="2">2화</option><option value="3">3화</option><option value="5">5화</option></select></label>
+            <label class="space-y-0.5"><span class="text-slate-500">시점</span><select id="writerPov" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="3인칭 주인공 시점">3인칭 주인공</option><option value="1인칭 주인공 시점">1인칭 주인공</option><option value="3인칭 전지적 시점">3인칭 전지적</option></select></label>
+          </div>
+          <input id="writerTone" type="text" placeholder="문체·분위기 (예: 빠른 전개, 건조하고 사이다)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <input id="writerDirection" type="text" placeholder="다음에 쓸 화 요청 (예: 전투 장면 길게, 마지막에 반전)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <button id="btnResetWriter" type="button" class="text-[11px] font-semibold text-rose-500 hover:underline">새 작품 시작 (줄글·시놉시스·회차 지우기)</button>
+        </div>
+      </details>
     </div>
 
-    <h2 id="reviewHeading" class="scroll-mt-32 mb-2.5 text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">원고 검수 & 교정</h2>
+    <h2 id="reviewHeading" class="scroll-mt-32 mb-2.5 text-base font-extrabold text-slate-900 dark:text-white">원고 검수 & 교정</h2>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <!-- 좌측 7컬럼: 원고 입력 에디터 + 작품 메모 -->
       <div class="lg:col-span-7 flex flex-col gap-3.5 min-w-0">
         <!-- 상단 에디터 툴바 -->
-        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <select id="presetSelect" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </select>
-            <input type="file" id="fileUploadInput" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
-            <button id="btnUploadFile" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
-              파일 불러오기 (.txt/.md)
-            </button>
-            <button id="btnGoWriter" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/70 transition">
-              ↑ 집필로
-            </button>
-            <button id="btnLoadSample" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">
-              샘플 원고
-            </button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center gap-2">
+            <select id="writerEpisodeList" aria-label="회차 선택" class="flex-1 min-w-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <div class="inline-flex shrink-0 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <button id="btnModeEdit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">편집</button>
               <button id="btnModeHighlight" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition">하이라이트 검수</button>
             </div>
-            <button id="btnClearManuscript" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">비우기</button>
           </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="btnFitNow" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">분량 맞추기</button>
+            <button id="btnFixNow" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">바로 교정</button>
+            <button id="btnPolishNow" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">AI 교정</button>
+            <button id="btnUndoFix" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
+          </div>
+          <details class="rounded-xl border border-slate-200 dark:border-slate-700">
+            <summary class="px-3 py-2 text-xs font-semibold text-slate-500 cursor-pointer select-none">더보기 · 파일 · 플랫폼 기준</summary>
+            <div class="p-3 pt-1 flex flex-wrap items-center gap-2">
+              <select id="presetSelect" aria-label="플랫폼 기준" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold rounded-xl px-3 py-2"></select>
+              <input type="file" id="fileUploadInput" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
+              <button id="btnUploadFile" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">파일 불러오기</button>
+              <button id="btnCopyEpisode" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">원고 복사</button>
+              <button id="btnDownloadNovel" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">전체 회차 저장</button>
+              <button id="btnLoadSample" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">샘플 원고</button>
+              <button id="btnRewriteEpisode" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">이 화 다시 쓰기</button>
+              <button id="btnClearManuscript" type="button" class="writer-run px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-50 disabled:opacity-50 dark:hover:bg-rose-950/40">비우기</button>
+            </div>
+          </details>
         </div>
 
         <!-- 접이식 작품/회차 메모 -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button id="btnToggleMemo" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">작품 / 회차 메모 (AI PD 프롬프트 자동 반영)</span>
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">작품 메모 (제목·장르·참고 사항)</span>
               <span id="memoPreviewBadge" class="text-[11px] text-slate-400 truncate max-w-[200px] sm:max-w-[340px]"></span>
             </div>
             <svg id="memoChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -336,13 +305,10 @@
       <!-- 우측 5컬럼: 실시간 린터 / 원클릭 교정 / AI PD 실행 & 대화 -->
       <div class="lg:col-span-5 flex flex-col gap-3.5 min-w-0">
         <!-- 우측 3분할 서브탭 -->
-        <div class="grid grid-cols-3 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 gap-1">
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 gap-1">
           <button type="button" data-subtab="lint" class="subtab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm flex items-center justify-center gap-1">
             <span>실시간 린터</span>
             <span id="badgeTotalIssues" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-600 dark:bg-rose-900/60 dark:text-rose-300">0</span>
-          </button>
-          <button type="button" data-subtab="fix" class="subtab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-            원클릭 교정
           </button>
           <button type="button" data-subtab="prompt" class="subtab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
             AI PD 실행
@@ -403,11 +369,6 @@
                 <input id="optCommentDash" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
                 <span class="font-semibold">댓글 서식 `─ ` 통일</span>
               </label>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button id="btnFixNow" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">바로 교정</button>
-              <button id="btnPolishNow" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition">AI 교정</button>
-              <button id="btnUndoFix" type="button" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
             </div>
             <button id="btnRunAutoFix" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
               고치기 전후 비교해서 보기
@@ -519,13 +480,55 @@
   </section>
 
   <!-- =========================================================================
+       워크스페이스: 윤문
+  ========================================================================= -->
+  <section id="workspace-polish" class="ws-panel hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5 space-y-4">
+    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white">윤문</h2>
+        <button type="button" class="open-api-modal-trigger text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">API 설정</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">내용은 그대로 두고 문장만 매끄럽게 다듬습니다. 긴 글은 나눠서 끝까지 처리합니다.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        <label class="space-y-0.5"><span class="text-slate-500">글 종류</span><select id="polishType" class="w-full px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="novel">소설·웹소설</option><option value="essay">에세이·블로그</option><option value="business">업무 문서·자기소개서</option></select></label>
+        <label class="space-y-0.5"><span class="text-slate-500">다듬는 정도</span><select id="polishLevel" class="w-full px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="light">가볍게 (맞춤법·어색한 곳만)</option><option value="normal">보통 (문장 흐름까지)</option><option value="strong">적극적으로 (표현 새로 쓰기)</option></select></label>
+        <label class="space-y-0.5"><span class="text-slate-500">방향</span><select id="polishStyle" class="w-full px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="natural">자연스럽게</option><option value="concise">간결하고 빠르게</option><option value="vivid">생생하고 몰입감 있게</option><option value="plain">번역투·군더더기 없애기</option><option value="dialogue">대사 살리기</option></select></label>
+      </div>
+      <input id="polishRequest" type="text" placeholder="추가 요청 (선택, 예: 주인공 말투는 반말 유지)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button id="btnRunPolish" type="button" class="writer-run w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white font-bold text-sm shadow-sm transition">윤문하기</button>
+      <p id="polishError" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"></p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">원문 <span id="polishSourceCount" class="text-[11px] font-normal text-slate-400"></span></h3>
+          <button id="btnPolishImport" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">원고 가져오기</button>
+        </div>
+        <textarea id="polishSource" rows="14" placeholder="다듬을 글을 붙여넣으세요." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-[1.85]"></textarea>
+      </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">윤문 결과 <span id="polishResultCount" class="text-[11px] font-normal text-slate-400"></span></h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnPolishApply" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white">원고에 적용</button>
+            <button id="btnPolishAgain" type="button" class="writer-run px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700">결과를 원문으로</button>
+            <button id="btnPolishCopy" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">복사</button>
+          </div>
+        </div>
+        <textarea id="polishResult" rows="14" placeholder="윤문된 글이 여기에 나옵니다. 직접 고칠 수도 있습니다." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-[1.85]"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
        워크스페이스 2: 커스텀 규칙 설정
   ========================================================================= -->
   <section id="workspace-settings" class="ws-panel hidden flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5 space-y-5">
     <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">커스텀 검수 규칙 & 프롬프트 템플릿</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">변경 사항은 자동 저장되며 1번 탭 [원고 검수 & 교정]에 즉시 반영됩니다.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">변경 사항은 자동 저장되며 [소설 쓰기]에 즉시 반영됩니다.</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btnExportRules" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">규칙 JSON 내보내기</button>
@@ -1051,7 +1054,8 @@
         RESUME_STORE: 'ai_consultant_studio_resumes_v3',
         LEGACY_RESUME: 'ai_webnovel_pd_v2_resume',
         API_SETTINGS: 'ai_consultant_studio_api_v4',
-        WRITER: 'ai_consultant_studio_writer_v1'
+        WRITER: 'ai_consultant_studio_writer_v1',
+        POLISH: 'ai_consultant_studio_polish_v1'
       };
 
       const AI_PROVIDERS = {
@@ -1475,6 +1479,7 @@
       };
 
       function saveManuscriptState() {
+        syncLinkedEpisode();
         try {
           localStorage.setItem(STORAGE_KEYS.MANUSCRIPT, JSON.stringify({
             manuscript: state.manuscript,
@@ -1512,7 +1517,10 @@
       }
 
       function getCurrentPreset() {
-        return state.rules.presets.find(p => p.id === state.selectedPresetId) || state.rules.presets[0];
+        const preset = state.rules.presets.find(p => p.id === state.selectedPresetId) || state.rules.presets[0];
+        // 집필 화면에서 정한 한 화 글자 수가 있으면 우선 적용 (±5%)
+        const target = state.writer && state.writer.target;
+        return target ? { ...preset, minChars: Math.round(target * 0.95), maxChars: Math.round(target * 1.05) } : preset;
       }
 
       function loadAllFromStorage() {
@@ -3395,11 +3403,13 @@ ${buildResumePlainText(doc)}`;
 
       function loadManuscriptFile(file) {
         if (!/\.(txt|md)$/i.test(file.name)) return showToast('.txt 또는 .md 파일만 불러올 수 있습니다.', 'error');
+        if (writerJob.running) return showToast('집필이 끝난 뒤 불러올 수 있습니다.', 'info');
         const apply = () => readTextFile(file, text => {
+          detachEpisode();
           setManuscript(text.replace(/\r\n?/g, '\n'));
           showToast(`"${file.name}" 파일을 불러왔습니다.`, 'success');
         });
-        if (state.manuscript.trim()) openConfirmModal('원고 교체', '현재 원고를 불러온 파일 내용으로 교체할까요?', apply);
+        if ((state.writer.linked ? state.writer.free : state.manuscript).trim()) openConfirmModal('자유 원고 교체', '자유 원고를 불러온 파일 내용으로 교체할까요? (회차 원고는 그대로입니다)', apply);
         else apply();
       }
 
@@ -3490,7 +3500,7 @@ ${buildResumePlainText(doc)}`;
           downloadFile(JSON.stringify({
             app: 'ai_consultant_studio', version: 1, exportedAt: new Date().toISOString(),
             manuscript: state.manuscript, selectedPresetId: state.selectedPresetId, memo: state.memo,
-            rules: state.rules, resumeStore: state.resumeStore, writer: state.writer,
+            rules: state.rules, resumeStore: state.resumeStore, writer: state.writer, polish: state.polish,
             api: { activeProvider: state.api.activeProvider, providers }
           }, null, 2), `AI컨설턴트Studio_백업_${todayStamp()}.json`, 'application/json;charset=utf-8');
           showToast('전체 데이터를 백업했습니다. (API 키·엔드포인트 제외)', 'success');
@@ -3506,7 +3516,13 @@ ${buildResumePlainText(doc)}`;
             if (data.memo) state.memo = normalizeMemo(data.memo);
             if (data.rules) state.rules = normalizeRules(data.rules);
             if (data.resumeStore) state.resumeStore = normalizeResumeStore(data.resumeStore);
-            if (data.writer) { state.writer = normalizeWriter(data.writer); saveWriterState(); }
+            if (data.writer) {
+              state.writer = normalizeWriter(data.writer);
+              if (state.writer.linked) state.manuscript = state.writer.episodes[state.writer.linked];
+            } else {
+              state.writer.linked = 0;
+            }
+            if (data.polish) { state.polish = normalizePolish(data.polish); savePolishState(); }
             if (data.selectedPresetId) state.selectedPresetId = asText(data.selectedPresetId);
             const api = data.api || {};
             if (PROVIDER_ORDER.includes(api.activeProvider)) state.api.activeProvider = api.activeProvider;
@@ -3545,12 +3561,12 @@ ${buildResumePlainText(doc)}`;
         syncApiStatusUI();
       }
 
+      let manuscriptTimer = null;
       function bindEditorEvents() {
-        let timer = null;
         on('manuscriptInput', 'input', e => {
           state.manuscript = e.target.value;
-          clearTimeout(timer);
-          timer = setTimeout(() => { saveManuscriptState(); runFullAnalysis(); }, 150);
+          clearTimeout(manuscriptTimer);
+          manuscriptTimer = setTimeout(() => { saveManuscriptState(); runFullAnalysis(); }, 150);
         });
         window.addEventListener('beforeunload', saveManuscriptState);
 
@@ -3574,13 +3590,20 @@ ${buildResumePlainText(doc)}`;
         });
 
         on('btnLoadSample', 'click', () => {
-          const apply = () => { setManuscript(SAMPLE_MANUSCRIPT); showToast('샘플 원고를 불러왔습니다.', 'success'); };
-          if (state.manuscript.trim()) openConfirmModal('샘플 원고', '현재 원고를 샘플 원고로 교체할까요?', apply);
+          const apply = () => { detachEpisode(); setManuscript(SAMPLE_MANUSCRIPT); showToast('샘플 원고를 불러왔습니다.', 'success'); };
+          if ((state.writer.linked ? state.writer.free : state.manuscript).trim()) openConfirmModal('샘플 원고', '자유 원고를 샘플 원고로 교체할까요? (회차 원고는 그대로입니다)', apply);
           else apply();
         });
         on('btnClearManuscript', 'click', () => {
-          if (!state.manuscript) return;
-          openConfirmModal('원고 비우기', '작성 중인 원고를 모두 지웁니다. 계속할까요?', () => {
+          if (!state.manuscript && !state.writer.linked) return;
+          openConfirmModal('원고 비우기', state.writer.linked ? `화를 삭제합니다. 되돌릴 수 없습니다.` : '자유 원고를 모두 지웁니다. 계속할까요?', () => {
+            if (state.writer.linked) {
+              delete state.writer.episodes[state.writer.linked];
+              delete undoStore[state.writer.linked];
+              state.writer.linked = 0;
+              setManuscript(state.writer.free);
+              return;
+            }
             setManuscript('');
             byId('fixResultBox').classList.add('hidden');
           });
@@ -3910,23 +3933,29 @@ ${buildResumePlainText(doc)}`;
       }
 
       // =========================================================================
-      // 10-1. 시놉시스 생성 & 소설 집필
+      // 10-1. AI 소설 쓰기 (원고 칸 하나로 통합)
+      //  - linked: 원고 칸에 열린 회차 번호 (0 = 자유 원고)
       // =========================================================================
       function getDefaultWriter() {
-        return { idea: '', total: 10, pov: '3인칭 주인공 시점', tone: '', synopsis: '', episode: 1, direction: '', episodes: {} };
+        return { idea: '', total: 10, pov: '3인칭 주인공 시점', tone: '', synopsis: '', direction: '', batch: 1, target: 0, autoFit: true, linked: 0, free: '', episodes: {} };
       }
 
       function normalizeWriter(raw) {
         const src = raw && typeof raw === 'object' ? raw : {};
         const w = getDefaultWriter();
-        ['idea', 'tone', 'synopsis', 'direction'].forEach(k => { w[k] = asText(src[k]); });
+        ['idea', 'tone', 'synopsis', 'direction', 'free'].forEach(k => { w[k] = asText(src[k]); });
         if (asText(src.pov)) w.pov = asText(src.pov);
         w.total = Math.min(50, Math.max(1, asInt(src.total, 10)));
-        w.episode = Math.min(999, Math.max(1, asInt(src.episode, 1)));
+        w.batch = [1, 2, 3, 5].includes(src.batch) ? src.batch : 1;
+        const target = asInt(src.target, 0);
+        w.target = target ? Math.min(10000, Math.max(1000, target)) : 0;
+        w.autoFit = src.autoFit !== false;
         Object.entries(src.episodes && typeof src.episodes === 'object' ? src.episodes : {}).forEach(([k, v]) => {
           const n = parseInt(k, 10);
           if (n >= 1 && n <= 999 && asText(v)) w.episodes[n] = asText(v);
         });
+        const linked = asInt(src.linked, 0);
+        w.linked = w.episodes[linked] ? linked : 0;
         return w;
       }
 
@@ -3936,7 +3965,7 @@ ${buildResumePlainText(doc)}`;
           localStorage.setItem(STORAGE_KEYS.WRITER, JSON.stringify(state.writer));
           writerSaveWarned = false;
         } catch (e) {
-          if (!writerSaveWarned) showToast('저장 공간이 부족해 집필 내용을 저장하지 못했습니다. [전체 회차 .txt]로 보관해 주세요.', 'error');
+          if (!writerSaveWarned) showToast('저장 공간이 부족해 집필 내용을 저장하지 못했습니다. [전체 회차 저장]으로 보관해 주세요.', 'error');
           writerSaveWarned = true;
         }
       }
@@ -3945,39 +3974,66 @@ ${buildResumePlainText(doc)}`;
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.WRITER)); } catch (e) {}
         state.writer = normalizeWriter(raw);
+        if (state.writer.linked) state.manuscript = state.writer.episodes[state.writer.linked];
       }
 
       const writerJob = { running: false, controller: null };
       const countChars = t => t.replace(/\r?\n/g, '').length;
-      const writerDraft = () => state.writer.episodes[state.writer.episode] || '';
       const writerNumbers = () => Object.keys(state.writer.episodes).map(Number).sort((a, b) => a - b);
+      const nextEpisodeNo = () => Math.min(999, (writerNumbers().pop() || 0) + 1);
 
-      function setWriterDraft(n, text) {
-        if (text) state.writer.episodes[n] = text;
-        else delete state.writer.episodes[n];
+      // 원고 칸의 내용을 연결된 회차에 반영 (원고 저장 시마다 호출)
+      function syncLinkedEpisode() {
+        const w = state.writer;
+        if (!w || writerJob.running) return;
+        if (w.linked) w.episodes[w.linked] = state.manuscript;
+        else w.free = state.manuscript;
+        saveWriterState();
+        if (navReady) renderWriterMeta();
+      }
+
+      function openEpisode(n) {
+        const w = state.writer;
+        if (!w.linked) w.free = state.manuscript;
+        w.linked = n;
+        if (n) {
+          if (w.episodes[n] === undefined) w.episodes[n] = '';
+          state.memo.episode = `${n}화`;
+          byId('memoEpisode').value = state.memo.episode;
+        }
+        setEditorMode('edit');
+        setManuscript(n ? w.episodes[n] : w.free);
+        byId('manuscriptInput').scrollTop = 0;
+        renderWriterMeta();
+      }
+
+      // 파일·샘플을 불러오면 회차를 덮어쓰지 않고 자유 원고로 전환
+      function detachEpisode() {
+        state.writer.linked = 0;
       }
 
       function renderWriterMeta() {
         const w = state.writer;
         const p = getCurrentPreset();
-        byId('writerDraftLabel').textContent = `${w.episode}화 원고`;
-        byId('writerDraftStats').textContent = `${countChars(writerDraft()).toLocaleString()}자 / 목표 ${p.minChars.toLocaleString()}~${p.maxChars.toLocaleString()}자`;
-        const nums = writerNumbers();
-        byId('writerEpisodeList').innerHTML = '<option value="">저장된 회차</option>' + nums.map(n =>
-          `<option value="${n}" ${n === w.episode ? 'selected' : ''}>${n}화 (${countChars(w.episodes[n]).toLocaleString()}자)</option>`).join('');
+        const mark = t => { const c = countChars(t); return !c ? '비어 있음' : `${c.toLocaleString()}자${c < p.minChars ? ' · 부족' : c > p.maxChars ? ' · 초과' : ' ✓'}`; };
+        byId('writerEpisodeList').innerHTML = `<option value="0" ${w.linked ? '' : 'selected'}>자유 원고 (직접 입력)</option>` + writerNumbers().map(n =>
+          `<option value="${n}" ${n === w.linked ? 'selected' : ''}>${n}화 (${mark(w.episodes[n])})</option>`).join('');
+        const has = w.synopsis.trim();
+        byId('writerSynopsisState').textContent = has ? `${countChars(w.synopsis).toLocaleString()}자 · 눌러서 보기/수정` : '아직 없음';
+        const n = nextEpisodeNo();
+        const many = w.batch > 1 ? `${n}~${n + w.batch - 1}화` : `${n}화`;
+        byId('btnWriterMain').textContent = has ? `${many} 쓰기` : `소설 쓰기 (시놉시스 → ${many})`;
+        byId('writerMainHint').textContent = has
+          ? '시놉시스를 바탕으로 다음 화를 이어 씁니다.'
+          : '시놉시스를 먼저 만들고 이어서 원고까지 씁니다. 완성되면 아래 원고 칸에 나옵니다.';
+        byId('writerTarget').value = w.target || Math.round((p.minChars + p.maxChars) / 2);
       }
 
       function syncWriterInputs() {
         const w = state.writer;
-        byId('writerIdea').value = w.idea;
-        byId('writerTotal').value = w.total;
-        byId('writerPov').value = w.pov;
+        ['Idea', 'Total', 'Pov', 'Tone', 'Synopsis', 'Direction', 'Batch'].forEach(k => { byId(`writer${k}`).value = w[k.toLowerCase()]; });
         if (!byId('writerPov').value) { w.pov = getDefaultWriter().pov; byId('writerPov').value = w.pov; }
-        byId('writerTone').value = w.tone;
-        byId('writerSynopsis').value = w.synopsis;
-        byId('writerEpisode').value = w.episode;
-        byId('writerDirection').value = w.direction;
-        byId('writerDraft').value = writerDraft();
+        byId('writerAutoFit').checked = w.autoFit;
         renderWriterMeta();
       }
 
@@ -3985,13 +4041,16 @@ ${buildResumePlainText(doc)}`;
         writerJob.running = busy;
         byId('writerStatusBox').classList.toggle('hidden', !busy);
         document.querySelectorAll('.writer-run').forEach(b => { b.disabled = busy; });
-        ['writerSynopsis', 'writerDraft', 'writerEpisode'].forEach(id => { byId(id).readOnly = busy; });
-        ['writerEpisodeList', 'btnDeleteEpisode', 'btnResetWriter'].forEach(id => { byId(id).disabled = busy; });
+        ['writerSynopsis', 'manuscriptInput', 'polishSource', 'polishResult'].forEach(id => { byId(id).readOnly = busy; });
+        ['writerEpisodeList', 'btnResetWriter', 'presetSelect', 'writerTarget'].forEach(id => { byId(id).disabled = busy; });
       }
 
       function showWriterError(msg) {
-        byId('writerError').textContent = msg || '';
-        byId('writerError').classList.toggle('hidden', !msg);
+        ['writerError', 'polishError'].forEach(id => {
+          byId(id).textContent = msg || '';
+          byId(id).classList.toggle('hidden', !msg);
+        });
+        if (msg) showToast(msg.split('\n')[0].slice(0, 80), 'error');
       }
 
       // 스트리밍 값을 textarea에 표시 (사용자가 위를 읽는 중이면 스크롤 유지)
@@ -4001,6 +4060,12 @@ ${buildResumePlainText(doc)}`;
         const top = el.scrollTop;
         el.value = text;
         el.scrollTop = stick ? el.scrollHeight : top;
+      }
+
+      function streamManuscript(text) {
+        state.manuscript = text;
+        if (state.writer.linked) state.writer.episodes[state.writer.linked] = text;
+        streamInto('manuscriptInput', text);
       }
 
       // 공용 생성기: 중단·오류가 나도 받은 부분까지 onText로 전달됨
@@ -4042,18 +4107,26 @@ ${buildResumePlainText(doc)}`;
       async function writerTask(fn) {
         if (writerJob.running || !ensureProviderReady()) return;
         showWriterError('');
+        clearTimeout(manuscriptTimer);
+        state.manuscript = byId('manuscriptInput').value;
+        syncLinkedEpisode();
+        setEditorMode('edit');
         writerJob.controller = new AbortController();
         setWriterBusy(true);
+        let error = null;
         try {
           await fn();
         } catch (err) {
-          if (err.name === 'AbortError') showToast('생성을 중지했습니다. 작성된 부분은 저장되었습니다.', 'info');
-          else showWriterError(`⚠️ ${err.message || '알 수 없는 오류가 발생했습니다.'}`);
-        } finally {
-          setWriterBusy(false);
-          saveWriterState();
-          syncWriterInputs();
+          error = err;
         }
+        setWriterBusy(false);
+        setManuscript(state.manuscript);
+        saveWriterState();
+        savePolishState();
+        syncWriterInputs();
+        syncPolishInputs();
+        if (error && error.name === 'AbortError') showToast('생성을 중지했습니다. 작성된 부분은 남아 있습니다.', 'info');
+        else if (error) showWriterError(`⚠️ ${error.message || '알 수 없는 오류가 발생했습니다.'}`);
       }
 
       function writerMemoText() {
@@ -4119,18 +4192,30 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
 - 본문만 출력하고 설명, 인사말, 작가 후기는 쓰지 말 것.`;
       }
 
-      function makeSynopsis() {
+      async function generateSynopsis() {
         const w = state.writer;
-        if (!w.idea.trim()) return showToast('대략적인 내용을 먼저 적어 주세요.', 'info');
-        const run = () => writerTask(async () => {
-          setWriterStep(2);
-          const before = w.synopsis;
+        const before = w.synopsis;
+        let received = false;
+        try {
           const cut = await runWriterAi('시놉시스', WRITER_SYSTEM, [{ role: 'user', content: buildSynopsisPrompt() }], t => {
+            received = true;
             w.synopsis = t;
             streamInto('writerSynopsis', t);
-          }).catch(err => { if (!w.synopsis) w.synopsis = before; throw err; });
-          if (!cut) setWriterStep(2);
-          showToast(cut ? '시놉시스가 길어 중간에 잘렸습니다. 회차 수를 줄이거나 Max Tokens를 늘려 주세요.' : '시놉시스를 만들었습니다.', cut ? 'error' : 'success');
+          });
+          if (cut) throw new Error('시놉시스가 길어 중간에 잘렸습니다. 세부 설정에서 전체 회차 수를 줄이거나 API 설정의 Max Tokens를 늘린 뒤 [새로 만들기]를 눌러 주세요.');
+          saveWriterState();
+        } catch (err) {
+          if (!received) w.synopsis = before;
+          throw err;
+        }
+      }
+
+      function makeSynopsis() {
+        const w = state.writer;
+        if (!w.idea.trim()) return showToast('어떤 이야기인지 먼저 적어 주세요.', 'info');
+        const run = () => writerTask(async () => {
+          await generateSynopsis();
+          showToast('시놉시스를 만들었습니다.', 'success');
         });
         if (w.synopsis.trim()) openConfirmModal('시놉시스 새로 만들기', '현재 시놉시스를 새로 만든 내용으로 교체합니다. 계속할까요?', run);
         else run();
@@ -4140,27 +4225,21 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
         const w = state.writer;
         const req = byId('writerRevise').value.trim();
         if (!w.synopsis.trim()) return showToast('먼저 시놉시스를 만들어 주세요.', 'info');
-        if (!req) return showToast('수정 요청을 입력해 주세요.', 'info');
+        if (!req) return showToast('고칠 점을 입력해 주세요.', 'info');
         const before = w.synopsis;
         writerTask(async () => {
-          try {
-            const cut = await runWriterAi('시놉시스 수정', WRITER_SYSTEM, [{
-              role: 'user',
-              content: `아래 시놉시스를 요청에 맞게 고쳐 전체를 다시 출력해 주세요. 요청과 관계없는 부분과 형식은 유지하고, 설명은 쓰지 마세요.\n\n[수정 요청]\n${req}\n\n[시놉시스]\n${before}`
-            }], t => streamInto('writerSynopsis', t));
-            if (cut) throw new Error('수정본이 길어 중간에 잘렸습니다. 기존 시놉시스를 유지합니다. API 설정에서 Max Tokens를 늘려 주세요.');
-            w.synopsis = byId('writerSynopsis').value;
-            byId('writerRevise').value = '';
-            showToast('시놉시스를 수정했습니다.', 'success');
-          } catch (err) {
-            // 수정이 끝나지 않으면 기존 시놉시스 유지
-            w.synopsis = before;
-            throw err;
-          }
+          let out = '';
+          const cut = await runWriterAi('시놉시스 수정', WRITER_SYSTEM, [{
+            role: 'user',
+            content: `아래 시놉시스를 요청에 맞게 고쳐 전체를 다시 출력해 주세요. 요청과 관계없는 부분과 형식은 유지하고, 설명은 쓰지 마세요.\n\n[수정 요청]\n${req}\n\n[시놉시스]\n${before}`
+          }], t => { out = t; streamInto('writerSynopsis', t); });
+          if (cut) throw new Error('수정본이 길어 중간에 잘렸습니다. 기존 시놉시스를 유지합니다.');
+          w.synopsis = out;
+          byId('writerRevise').value = '';
+          showToast('시놉시스를 수정했습니다.', 'success');
         });
       }
 
-      // ---------- 분량 맞춤 집필: 나눠 쓰고 실제 글자 수를 재서 마지막 부분을 조정 ----------
       const PART_CHARS = 1700;
 
       function cleanPart(text, isFirst) {
@@ -4169,7 +4248,7 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
         return autoFixText(t, { split: false, curly: true, md: true, comment: false }).text;
       }
 
-      function buildPartPrompt(n, sofar, want, isFinal, hint) {
+      function buildPartPrompt(n, sofar, want, isFinal) {
         const isFirst = !sofar.trim();
         const paragraphs = Math.max(4, Math.round(want / 70));
         return `${buildEpisodePrompt(n)}
@@ -4178,175 +4257,216 @@ ${w.direction || `시놉시스의 ${n}화 구성을 따름 (구성이 없으면 
 ${isFirst ? `${n}화의 첫 부분입니다. 첫 줄에 제목을 쓰고 본문을 시작하세요.` : `아래 [지금까지 쓴 ${n}화] 바로 다음부터 이어 쓰세요. 이미 쓴 문장과 제목은 반복하지 마세요.`}
 ${isFinal ? `${n}화의 마지막 부분입니다. 사건을 마무리하고 다음 화가 궁금해지는 장면에서 끝내세요.` : `아직 ${n}화를 끝내지 마세요. 결말이나 마무리 없이 장면 중간에서 멈추세요.`}
 이번 부분의 분량: 공백 포함 ${want.toLocaleString()}자 (반드시 ${Math.round(want * 0.92).toLocaleString()}~${Math.round(want * 1.08).toLocaleString()}자, 짧은 문단 약 ${paragraphs}개). 위 집필 규칙의 전체 분량 대신 이 분량을 지키세요.
-${hint ? `\n[도달해야 할 내용 — 이 흐름과 결말을 살려 다시 쓸 것]\n${hint}\n` : ''}${isFirst ? '' : `\n[지금까지 쓴 ${n}화]\n${sofar}`}`;
+${isFirst ? '' : `\n[지금까지 쓴 ${n}화]\n${sofar}`}`;
       }
 
-      async function composeEpisode(n, startText, hint, onText) {
+      async function composeEpisode(n, onText) {
         const p = getCurrentPreset();
-        const min = Math.min(p.minChars, p.maxChars);
-        const max = Math.max(p.minChars, p.maxChars);
-        const target = Math.round((min + max) / 2);
+        const target = Math.round((p.minChars + p.maxChars) / 2);
         const join = (a, b) => (a && b ? `${a}\n\n${b}` : a || b);
-        const write = async (head, want, isFinal, label, extra) => {
-          let part = '';
-          await runWriterAi(label, WRITER_SYSTEM, [{ role: 'user', content: buildPartPrompt(n, head, want, isFinal, extra) }], t => {
-            part = t;
-            onText(join(head, t));
-          });
-          return cleanPart(part, !head);
-        };
-
-        let text = startText.trim();
-        for (let i = 1; i <= 8; i++) {
+        let text = '';
+        for (let i = 1; i <= 10; i++) {
           const left = target - countChars(text);
           const isFinal = left <= PART_CHARS * 1.35;
           const want = Math.max(350, isFinal ? left : PART_CHARS);
           const head = text;
-          let part = await write(head, want, isFinal, `${n}화 ${i}번째 부분`, isFinal ? hint : '');
-          text = join(head, part);
+          let part = '';
+          await runWriterAi(`${n}화 ${i}번째 부분`, WRITER_SYSTEM, [{ role: 'user', content: buildPartPrompt(n, head, want, isFinal) }], t => {
+            part = t;
+            onText(join(head, t));
+          });
+          text = join(head, cleanPart(part, !head));
           onText(text);
-          if (!isFinal) continue;
-
-          // 마지막 부분을 다시 써서 목표 구간에 맞춤 (가장 가까운 결과 채택)
-          const gap = t => { const c = countChars(t); return c < min ? min - c : c > max ? c - max : 0; };
-          let best = text;
-          for (let k = 1; k <= 2 && gap(best) > 0; k++) {
-            const now = countChars(part);
-            const need = Math.max(300, target - countChars(head));
-            // 모델이 짧게/길게 쓰는 경향을 반영해 요청 글자 수 보정
-            const ask = Math.max(300, Math.round(need * Math.min(1.6, Math.max(0.6, need / Math.max(1, now)))));
-            part = await write(head, ask, true, `${n}화 분량 조정`, part);
-            const cand = join(head, part);
-            if (gap(cand) < gap(best)) best = cand;
-          }
-          onText(best);
-          return best;
+          if (isFinal) break;
         }
-        return text;
+        return state.writer.autoFit ? resizeText(text, `${n}화 분량 맞춤`, onText) : text;
       }
 
-      function lengthReport(n) {
+      const lengthGap = t => {
         const p = getCurrentPreset();
-        const c = countChars(state.writer.episodes[n] || '');
-        if (c < p.minChars) return `${n}화 ${c.toLocaleString()}자 (${(p.minChars - c).toLocaleString()}자 부족)`;
-        if (c > p.maxChars) return `${n}화 ${c.toLocaleString()}자 (${(c - p.maxChars).toLocaleString()}자 초과)`;
+        const c = countChars(t);
+        return c < p.minChars ? p.minChars - c : c > p.maxChars ? c - p.maxChars : 0;
+      };
+
+      // 원고 중간의 한 구간을 골라 늘리거나 줄여 목표 글자 수에 맞춤 (줄거리·결말 유지)
+      async function resizeText(text, label, onText) {
+        const p = getCurrentPreset();
+        const target = Math.round((p.minChars + p.maxChars) / 2);
+        const spots = [0.45, 0.25, 0.65, 0.1, 0.8, 0.55, 0.35, 0.7];
+        let best = text.trim();
+        let bias = 1; // 모델이 요청보다 짧게/길게 쓰는 정도를 보정
+        for (let k = 0; k < spots.length && lengthGap(best) > 0; k++) {
+          const diff = target - countChars(best);
+          const paras = best.split(/\n+/).filter(s => s.trim());
+          const body = /^제?\s*\d+\s*화/.test(paras[0]) ? 1 : 0; // 제목 줄 보호
+          const size = diff > 0 ? Math.min(1400, Math.max(400, diff)) : Math.min(3000, Math.max(700, Math.round(-diff * 1.8)));
+          let from = body + Math.floor((paras.length - body) * spots[k]);
+          let to = from, len = 0;
+          while (to < paras.length && len < size) len += paras[to++].length;
+          while (from > body && len < size) len += paras[--from].length;
+          const chunk = paras.slice(from, to).join('\n');
+          const chunkLen = countChars(chunk);
+          if (!chunkLen) break;
+          const want = diff > 0 ? chunkLen + Math.min(1600, diff) : Math.max(Math.round(chunkLen * 0.35), chunkLen + diff);
+          const ask = Math.round(want * bias);
+          let out = '';
+          await runWriterAi(`${label} (${countChars(best).toLocaleString()}자 → ${target.toLocaleString()}자)`, WRITER_SYSTEM, [{
+            role: 'user',
+            content: `웹소설 원고의 일부 구간을 ${diff > 0 ? '늘려' : '줄여'} 주세요.
+
+- [고칠 구간]만 새로 써서 출력하세요. 앞뒤 내용은 다시 쓰지 마세요.
+- 새 분량: 공백 포함 ${ask.toLocaleString()}자 (현재 ${chunkLen.toLocaleString()}자). 반드시 이 분량에 가깝게 쓰세요.
+- ${diff > 0 ? '행동, 감각, 표정, 심리, 대사를 구체적으로 더해 늘리고 같은 말을 반복하지 마세요.' : '중복되거나 늘어지는 묘사를 덜어 내되 핵심 사건과 중요한 대사는 남기세요.'}
+- 사건의 순서와 결과, 인물의 말투, 시점은 그대로 두고 앞뒤와 자연스럽게 이어지게 하세요.
+- 대사는 둥근 따옴표(“ ”)로 한 줄에 단독 배치하고, 설명이나 제목 없이 본문만 출력하세요.
+
+[앞 내용]
+${paras.slice(body, from).join('\n').slice(-600) || '(없음)'}
+
+[고칠 구간]
+${chunk}
+
+[뒤 내용]
+${paras.slice(to).join('\n').slice(0, 400) || '(원고의 끝)'}`
+          }], t => {
+            out = t;
+            onText([...paras.slice(0, from), t, ...paras.slice(to)].join('\n\n'));
+          });
+          const fresh = cleanPart(out, false);
+          const got = countChars(fresh);
+          if (got) bias = Math.min(1.8, Math.max(0.5, bias * Math.min(1.5, Math.max(0.67, want / got))));
+          const cand = [...paras.slice(0, from), fresh, ...paras.slice(to)].join('\n\n');
+          if (got && lengthGap(cand) < lengthGap(best)) best = cand;
+          onText(best);
+        }
+        return best;
+      }
+
+      function lengthReport(text) {
+        const p = getCurrentPreset();
+        const c = countChars(text);
+        if (c < p.minChars) return `${c.toLocaleString()}자 (${(p.minChars - c).toLocaleString()}자 부족)`;
+        if (c > p.maxChars) return `${c.toLocaleString()}자 (${(c - p.maxChars).toLocaleString()}자 초과)`;
         return '';
       }
 
-      function writeEpisodes() {
+      async function writeEpisodeRange(start, count) {
         const w = state.writer;
-        if (!w.synopsis.trim()) return showToast('먼저 시놉시스를 만들거나 붙여넣어 주세요.', 'info');
-        const start = w.episode;
-        const count = parseInt(byId('writerBatch').value, 10) || 1;
-        const targets = Array.from({ length: count }, (_, i) => start + i).filter(n => n <= 999);
-        const exist = targets.filter(n => w.episodes[n]);
-        const run = () => writerTask(async () => {
-          for (const n of targets) {
-            const before = w.episodes[n] || '';
-            let received = false;
-            w.episode = n;
-            byId('writerEpisode').value = n;
-            byId('writerDraft').value = '';
-            byId('writerDraftLabel').textContent = `${n}화 원고`;
-            try {
-              await composeEpisode(n, '', '', t => {
-                received = true;
-                setWriterDraft(n, t);
-                streamInto('writerDraft', t);
-              });
-            } catch (err) {
-              if (!received) setWriterDraft(n, before);
-              throw err;
-            }
-            if (before) writerUndo[n] = before;
-            saveWriterState();
-          }
-          const off = targets.map(lengthReport).filter(Boolean);
-          showToast(off.length ? `집필을 마쳤지만 목표 분량과 다릅니다: ${off.join(', ')}. [분량 맞추기]를 눌러 주세요.` : '목표 분량에 맞춰 집필을 마쳤습니다.', off.length ? 'error' : 'success');
-        });
-        if (exist.length) openConfirmModal('원고 덮어쓰기', `${exist.join(', ')}화 원고가 이미 있습니다. 새로 쓴 내용으로 교체할까요?`, run);
-        else run();
-      }
-
-      // 문단 경계에서 앞부분을 최대 limit자까지 남기고 나눔
-      function splitAtParagraph(text, limit) {
-        const paras = text.split(/\n+/);
-        const head = [];
-        let len = 0;
-        for (const para of paras) {
-          if (head.length && len + para.length > limit) break;
-          head.push(para);
-          len += para.length;
-        }
-        const headText = head.join('\n');
-        return [headText, paras.slice(head.length).join('\n')];
-      }
-
-      function fitEpisodeLength() {
-        const w = state.writer;
-        const n = w.episode;
-        const before = writerDraft().trim();
-        if (!before) return showToast('원고가 없습니다. [집필 시작]을 먼저 눌러 주세요.', 'info');
-        if (!w.synopsis.trim()) return showToast('먼저 시놉시스를 만들거나 붙여넣어 주세요.', 'info');
-        const p = getCurrentPreset();
-        const len = countChars(before);
-        if (len >= p.minChars && len <= p.maxChars) return showToast('이미 목표 분량에 맞습니다.', 'success');
-        const target = Math.round((p.minChars + p.maxChars) / 2);
-        // 부족하면 결말부(약 700자)만, 초과하면 목표에 맞는 지점부터 다시 씀
-        const limit = len < p.minChars ? Math.max(200, len - 700) : Math.max(200, target - 1300);
-        const [head, tail] = splitAtParagraph(before, limit);
-        writerTask(async () => {
+        const off = [];
+        for (let n = start; n < start + count && n <= 999; n++) {
+          if (!w.linked) w.free = state.manuscript;
+          const before = w.episodes[n] || '';
+          w.linked = n;
+          w.episodes[n] = '';
+          state.memo.episode = `${n}화`;
+          byId('memoEpisode').value = state.memo.episode;
+          renderWriterMeta();
+          byId('manuscriptInput').value = '';
+          byId('reviewHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          let received = false;
           try {
-            const result = await composeEpisode(n, head, tail, t => streamInto('writerDraft', t));
-            setWriterDraft(n, result);
-            writerUndo[n] = before;
+            const text = await composeEpisode(n, t => { received = true; streamManuscript(t); });
+            streamManuscript(text);
           } catch (err) {
-            setWriterDraft(n, before);
+            if (!received) {
+              if (before) w.episodes[n] = before;
+              else { delete w.episodes[n]; w.linked = writerNumbers().pop() || 0; }
+              state.manuscript = w.linked ? w.episodes[w.linked] : w.free;
+            }
             throw err;
           }
-          const off = lengthReport(n);
-          showToast(off ? `아직 목표와 다릅니다: ${off}` : '목표 분량에 맞췄습니다.', off ? 'error' : 'success');
+          if (before) undoStore[n] = before;
+          saveWriterState();
+          const r = lengthReport(state.manuscript);
+          if (r) off.push(`${n}화 ${r}`);
+        }
+        showToast(off.length ? `집필 완료. 목표와 다른 화: ${off.join(', ')}` : '목표 분량에 맞춰 집필을 마쳤습니다.', off.length ? 'error' : 'success');
+      }
+
+      function runWriterMain() {
+        const w = state.writer;
+        if (!w.synopsis.trim() && !w.idea.trim()) {
+          byId('writerIdea').focus();
+          return showToast('어떤 이야기인지 먼저 적어 주세요.', 'info');
+        }
+        writerTask(async () => {
+          if (!w.synopsis.trim()) {
+            byId('writerSynopsisBox').open = true;
+            await generateSynopsis();
+            byId('writerSynopsisBox').open = false;
+          }
+          await writeEpisodeRange(nextEpisodeNo(), w.batch);
         });
       }
 
-      // ---------- 바로 교정 / AI 교정 / 되돌리기 ----------
-      const writerUndo = {};
-      let manuscriptUndo = null;
-
-      function fixDraftNow() {
-        const n = state.writer.episode;
-        const before = writerDraft();
-        if (!before.trim()) return showToast('교정할 원고가 없습니다.', 'info');
-        if (writerJob.running) return showToast('집필이 끝난 뒤 교정할 수 있습니다.', 'info');
-        const r = autoFixText(before);
-        if (r.text === before) return showToast('고칠 서식이 없습니다.', 'success');
-        writerUndo[n] = before;
-        setWriterDraft(n, r.text);
-        saveWriterState();
-        syncWriterInputs();
-        showToast(`서식 ${r.changes}곳을 바로 교정했습니다.`, 'success');
+      function rewriteEpisode() {
+        const n = state.writer.linked;
+        if (!n) return showToast('다시 쓸 회차를 먼저 선택해 주세요.', 'info');
+        if (!state.writer.synopsis.trim()) return showToast('먼저 시놉시스를 만들거나 붙여넣어 주세요.', 'info');
+        openConfirmModal('이 화 다시 쓰기', `${n}화를 처음부터 다시 씁니다. [되돌리기]로 이전 원고를 되찾을 수 있습니다.`, () => writerTask(() => writeEpisodeRange(n, 1)));
       }
 
-      function fixManuscriptNow() {
-        const before = state.manuscript;
-        if (!before.trim()) return showToast('교정할 원고를 먼저 입력해 주세요.', 'info');
-        const r = autoFixText(before);
-        if (r.text === before) return showToast('고칠 서식이 없습니다.', 'success');
-        manuscriptUndo = before;
-        setManuscript(r.text);
-        byId('fixResultBox').classList.add('hidden');
-        showToast(`서식 ${r.changes}곳을 바로 교정했습니다.`, 'success');
+      // ---------- 분량 맞추기 / 바로 교정 / AI 교정 / 되돌리기 (현재 원고 칸) ----------
+      const undoStore = {};
+
+      function applyEdit(text) {
+        undoStore[state.writer.linked] = undoStore.pending;
+        setManuscript(text);
       }
 
-      // 린터가 찾은 문장을 AI가 고친 전체 원고를 반환 (잘리거나 내용이 크게 줄면 거부)
-      async function polishText(text, label, onText) {
+      function currentText() {
+        clearTimeout(manuscriptTimer);
+        state.manuscript = byId('manuscriptInput').value;
+        undoStore.pending = state.manuscript;
+        return state.manuscript;
+      }
+
+      // AI가 원고를 고치는 동안 화면에 미리 보여 주고, 실패하면 원본으로 되돌림
+      function editWithAi(work, doneMsg) {
+        const before = currentText();
+        if (!before.trim()) return showToast('원고가 없습니다.', 'info');
+        writerTask(async () => {
+          let result;
+          try {
+            result = await work(before, t => streamInto('manuscriptInput', t));
+          } finally {
+            state.manuscript = before;
+          }
+          if (result === before) return showToast('바꿀 내용이 없습니다.', 'info');
+          undoStore[state.writer.linked] = before;
+          state.manuscript = result;
+          const msg = doneMsg(result);
+          showToast(msg[0], msg[1]);
+        });
+      }
+
+      function fitNow() {
+        const text = currentText();
+        if (text.trim() && !lengthGap(text)) return showToast('이미 목표 분량에 맞습니다.', 'success');
+        editWithAi((before, show) => resizeText(before, '분량 맞춤', show), t => {
+          const off = lengthReport(t);
+          return off ? [`아직 목표와 다릅니다: ${off}. 한 번 더 눌러 주세요.`, 'error'] : ['목표 분량에 맞췄습니다.', 'success'];
+        });
+      }
+
+      function fixNow() {
+        const before = currentText();
+        if (!before.trim()) return showToast('원고가 없습니다.', 'info');
+        const r = autoFixText(before, { split: true, curly: true, md: true, comment: true });
+        if (r.text === before) return showToast('고칠 서식이 없습니다.', 'success');
+        applyEdit(r.text);
+        showToast(`서식 ${r.changes}곳을 교정했습니다.`, 'success');
+      }
+
+      // 린터가 찾은 문장을 포함해 AI가 다듬은 전체 원고를 반환 (잘리거나 크게 줄면 거부)
+      async function polishText(text, onText) {
         const p = getCurrentPreset();
         const res = analyzeManuscript(text);
         const lines = text.split(/\r?\n/);
         const issues = res.ruleList.filter(r => r.lines.length).map(r =>
           `- ${r.title}: ${r.lines.slice(0, 12).map(i => `"${lines[i].trim().slice(0, 60)}"`).join(' / ')}`).join('\n');
         let out = '';
-        const cut = await runWriterAi(label, '당신은 한국 웹소설 전문 교정자입니다. 줄거리, 사건 순서, 인물, 말투는 바꾸지 않고 문장만 다듬습니다.', [{
+        const cut = await runWriterAi('AI 교정', '당신은 한국 웹소설 전문 교정자입니다. 줄거리, 사건 순서, 인물, 말투는 바꾸지 않고 문장만 다듬습니다.', [{
           role: 'user',
           content: `아래 원고를 교정해 전체 원고를 출력해 주세요.
 
@@ -4364,87 +4484,25 @@ ${issues ? `\n[린터가 찾은 부분]\n${issues}\n` : ''}
 [원고]
 ${text}`
         }], t => { out = t; onText(t); });
-        const fixed = autoFixText(out.trim()).text;
+        const fixed = cleanPart(out, true);
         if (cut || countChars(fixed) < res.charCount * 0.75) throw new Error('교정본이 잘렸거나 너무 짧아 적용하지 않았습니다. 기존 원고를 유지합니다.');
-        return fixed;
+        return state.writer.autoFit && !lengthGap(text) && lengthGap(fixed) ? resizeText(fixed, '분량 맞춤', onText) : fixed;
       }
 
-      function aiPolishDraft() {
-        const n = state.writer.episode;
-        const before = writerDraft();
-        if (!before.trim()) return showToast('교정할 원고가 없습니다.', 'info');
-        writerTask(async () => {
-          const fixed = await polishText(before, `${n}화 AI 교정`, t => streamInto('writerDraft', t));
-          writerUndo[n] = before;
-          setWriterDraft(n, fixed);
-          showToast('AI 교정을 적용했습니다. 마음에 들지 않으면 [되돌리기]를 누르세요.', 'success');
-        });
-      }
-
-      function aiPolishManuscript() {
-        const before = state.manuscript;
-        if (!before.trim()) return showToast('교정할 원고를 먼저 입력해 주세요.', 'info');
-        writerTask(async () => {
-          const fixed = await polishText(before, '원고 AI 교정', () => {});
-          if (state.manuscript !== before) throw new Error('교정 중에 원고가 바뀌어 적용하지 않았습니다.');
-          manuscriptUndo = before;
-          setManuscript(fixed);
-          byId('fixResultBox').classList.add('hidden');
-          showToast('AI 교정을 적용했습니다. 마음에 들지 않으면 [되돌리기]를 누르세요.', 'success');
-        });
-      }
-
-      function undoDraft() {
-        const n = state.writer.episode;
-        if (writerJob.running) return showToast('작업이 끝난 뒤 되돌릴 수 있습니다.', 'info');
-        if (!writerUndo[n]) return showToast('되돌릴 내용이 없습니다.', 'info');
-        const now = writerDraft();
-        setWriterDraft(n, writerUndo[n]);
-        writerUndo[n] = now;
-        saveWriterState();
-        syncWriterInputs();
+      function undoEdit() {
+        const key = state.writer.linked;
+        if (undoStore[key] === undefined) return showToast('되돌릴 내용이 없습니다.', 'info');
+        const now = currentText();
+        const prev = undoStore[key];
+        undoStore[key] = now;
+        setManuscript(prev);
         showToast('이전 원고로 되돌렸습니다. 다시 누르면 취소됩니다.', 'info');
-      }
-
-      function undoManuscript() {
-        if (manuscriptUndo === null) return showToast('되돌릴 내용이 없습니다.', 'info');
-        const now = state.manuscript;
-        setManuscript(manuscriptUndo);
-        manuscriptUndo = now;
-        showToast('이전 원고로 되돌렸습니다. 다시 누르면 취소됩니다.', 'info');
-      }
-
-      // ---------- 집필 단계 이동 ----------
-      let writerStep = 1;
-      function setWriterStep(step) {
-        writerStep = Math.min(3, Math.max(1, step));
-        [1, 2, 3].forEach(i => byId(`writerStep${i}`).classList.toggle('hidden', i !== writerStep));
-        document.querySelectorAll('[data-wstep]').forEach(b => {
-          const active = Number(b.getAttribute('data-wstep')) === writerStep;
-          b.className = 'flex-1 py-2 px-1 rounded-xl text-[11px] sm:text-xs transition ' + (active
-            ? 'font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
-            : 'font-semibold text-slate-600 dark:text-slate-400');
-        });
-        byId('btnWriterPrev').disabled = writerStep === 1;
-        byId('btnWriterNext').textContent = writerStep === 3 ? '원고 검수 ↓' : '다음 →';
-        pushNav();
-      }
-
-      function setWriterCollapsed(hide) {
-        byId('writerBody').classList.toggle('hidden', hide);
-        byId('btnToggleWriter').textContent = hide ? '펼치기 ▼' : '접기 ▲';
-      }
-
-      function goWriter(step) {
-        setWriterCollapsed(false);
-        if (step) setWriterStep(step);
-        byId('writerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
       // ---------- 뒤로가기 (브라우저 뒤로 버튼 · 상단 ← 버튼) ----------
       let navReady = false, navRestoring = false, navDepth = 0;
       const currentNav = () => ({
-        ws: state.workspace, sub: state.activeSubtab, step: writerStep, mode: state.editorMode, left: state.resumeLeftTab,
+        ws: state.workspace, sub: state.activeSubtab, mode: state.editorMode, left: state.resumeLeftTab,
         modal: !byId('apiModal').classList.contains('hidden')
       });
 
@@ -4478,7 +4536,6 @@ ${text}`
           if (nav.sub !== state.activeSubtab) setSubtab(nav.sub);
           if (nav.mode !== state.editorMode) setEditorMode(nav.mode);
           if (nav.left !== state.resumeLeftTab) setResumeLeftTab(nav.left);
-          if (nav.step !== writerStep) setWriterStep(nav.step);
           const open = !byId('apiModal').classList.contains('hidden');
           if (open && !nav.modal) hideApiModal();
           else if (!open && nav.modal) openApiModal();
@@ -4487,97 +4544,221 @@ ${text}`
         });
       }
 
-      function sendDraftToEditor() {
-        const text = writerDraft();
-        if (!text.trim()) return showToast('보낼 원고가 없습니다.', 'info');
-        if (writerJob.running) return showToast('집필이 끝난 뒤 보낼 수 있습니다.', 'info');
-        const apply = () => {
-          state.memo.episode = `${state.writer.episode}화`;
-          byId('memoEpisode').value = state.memo.episode;
-          setManuscript(text);
-          setEditorMode('edit');
-          setSubtab('lint');
-          byId('manuscriptInput').scrollTop = 0;
-          byId('reviewHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast(`${state.writer.episode}화 원고를 에디터로 보냈습니다.`, 'success');
-        };
-        if (state.manuscript.trim() && state.manuscript !== text) openConfirmModal('에디터로 보내기', '에디터의 현재 원고를 집필한 원고로 교체할까요?', apply);
-        else apply();
-      }
-
       function bindWriterEvents() {
         const w = () => state.writer;
         const bind = (id, evt, fn) => on(id, evt, e => { fn(e.target.value); saveWriterState(); });
         bind('writerIdea', 'input', v => { w().idea = v; });
         bind('writerTone', 'input', v => { w().tone = v; });
         bind('writerPov', 'change', v => { w().pov = v; });
-        bind('writerSynopsis', 'input', v => { w().synopsis = v; });
         bind('writerDirection', 'input', v => { w().direction = v; });
+        bind('writerSynopsis', 'input', v => { w().synopsis = v; renderWriterMeta(); });
+        bind('writerBatch', 'change', v => { w().batch = parseInt(v, 10) || 1; renderWriterMeta(); });
+        on('writerAutoFit', 'change', e => { w().autoFit = e.target.checked; saveWriterState(); });
         on('writerTotal', 'change', e => {
           w().total = Math.min(50, Math.max(1, parseInt(e.target.value, 10) || 10));
           e.target.value = w().total;
           saveWriterState();
         });
-        const selectEpisode = n => {
-          w().episode = Math.min(999, Math.max(1, n || 1));
+        on('writerTarget', 'change', e => {
+          const v = parseInt(e.target.value, 10);
+          w().target = v ? Math.min(10000, Math.max(1000, v)) : 0;
           saveWriterState();
-          byId('writerEpisode').value = w().episode;
-          byId('writerDraft').value = writerDraft();
-          byId('writerDraft').scrollTop = 0;
+          runFullAnalysis();
           renderWriterMeta();
-        };
-        on('writerEpisode', 'change', e => selectEpisode(parseInt(e.target.value, 10)));
-        on('writerEpisodeList', 'change', e => { if (e.target.value) selectEpisode(parseInt(e.target.value, 10)); });
-        on('writerDraft', 'input', e => { setWriterDraft(w().episode, e.target.value); saveWriterState(); renderWriterMeta(); });
+        });
+        on('presetSelect', 'change', () => { w().target = 0; saveWriterState(); runFullAnalysis(); renderWriterMeta(); });
+        on('writerEpisodeList', 'change', e => openEpisode(parseInt(e.target.value, 10) || 0));
 
+        on('btnWriterMain', 'click', runWriterMain);
         on('btnMakeSynopsis', 'click', makeSynopsis);
         on('btnReviseSynopsis', 'click', reviseSynopsis);
         onEnter('writerRevise', reviseSynopsis);
-        on('btnWriteEpisode', 'click', writeEpisodes);
-        on('btnFitEpisode', 'click', fitEpisodeLength);
-        on('btnFixDraft', 'click', fixDraftNow);
-        on('btnPolishDraft', 'click', aiPolishDraft);
-        on('btnUndoDraft', 'click', undoDraft);
-        on('btnFixNow', 'click', fixManuscriptNow);
-        on('btnPolishNow', 'click', aiPolishManuscript);
-        on('btnUndoFix', 'click', undoManuscript);
-        document.querySelectorAll('[data-wstep]').forEach(b => b.addEventListener('click', () => setWriterStep(Number(b.getAttribute('data-wstep')))));
-        on('btnWriterPrev', 'click', () => setWriterStep(writerStep - 1));
-        on('btnWriterNext', 'click', () => {
-          if (writerStep < 3) setWriterStep(writerStep + 1);
-          else byId('reviewHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        on('btnToggleWriter', 'click', () => setWriterCollapsed(!byId('writerBody').classList.contains('hidden')));
-        on('btnNavBack', 'click', () => history.back());
+        on('btnRewriteEpisode', 'click', rewriteEpisode);
         on('btnStopWriter', 'click', () => { if (writerJob.controller) writerJob.controller.abort(); });
-        on('btnSendToEditor', 'click', sendDraftToEditor);
+        on('btnFitNow', 'click', fitNow);
+        on('btnFixNow', 'click', fixNow);
+        on('btnPolishNow', 'click', () => editWithAi(polishText, () => ['AI 교정을 적용했습니다. 마음에 들지 않으면 [되돌리기]를 누르세요.', 'success']));
+        on('btnUndoFix', 'click', undoEdit);
+        on('btnNavBack', 'click', () => history.back());
         on('btnCopySynopsis', 'click', () => copyToClipboard(w().synopsis, '시놉시스를 복사했습니다.'));
-        on('btnCopyEpisode', 'click', () => copyToClipboard(writerDraft(), '원고를 복사했습니다.'));
+        on('btnCopyEpisode', 'click', () => copyToClipboard(byId('manuscriptInput').value, '원고를 복사했습니다.'));
         const baseName = () => safeFilename(state.memo.workTitle || '소설');
         on('btnDownloadSynopsis', 'click', () => {
           if (!w().synopsis.trim()) return showToast('저장할 시놉시스가 없습니다.', 'info');
           downloadFile(w().synopsis, `${baseName()}_시놉시스.md`, 'text/markdown;charset=utf-8');
         });
         on('btnDownloadNovel', 'click', () => {
-          const nums = writerNumbers();
+          const nums = writerNumbers().filter(n => w().episodes[n].trim());
           if (!nums.length) return showToast('저장할 회차가 없습니다.', 'info');
           downloadFile(nums.map(n => w().episodes[n].trim()).join('\n\n\n'), `${baseName()}_${nums[0]}-${nums[nums.length - 1]}화.txt`);
         });
-        on('btnDeleteEpisode', 'click', () => {
-          const n = w().episode;
-          if (!w().episodes[n]) return showToast('삭제할 원고가 없습니다.', 'info');
-          openConfirmModal('회차 삭제', `${n}화 원고를 삭제합니다. 되돌릴 수 없습니다.`, () => { setWriterDraft(n, ''); saveWriterState(); syncWriterInputs(); });
-        });
-        on('btnResetWriter', 'click', () => openConfirmModal('새 작품 시작', '줄글, 시놉시스, 모든 회차 원고를 지웁니다. 되돌릴 수 없으니 필요하면 먼저 저장해 주세요.', () => {
-          state.writer = getDefaultWriter();
-          saveWriterState();
+        on('btnResetWriter', 'click', () => openConfirmModal('새 작품 시작', '줄글, 시놉시스, 모든 회차 원고를 지웁니다. 되돌릴 수 없으니 필요하면 먼저 저장해 주세요. (자유 원고는 남습니다)', () => {
+          const free = w().linked ? w().free : state.manuscript;
+          state.writer = Object.assign(getDefaultWriter(), { free });
+          Object.keys(undoStore).forEach(k => { delete undoStore[k]; });
           showWriterError('');
+          setManuscript(free);
           syncWriterInputs();
         }));
         // 집필 중 탭을 닫거나 전환해도 받은 부분까지 저장
         window.addEventListener('pagehide', saveWriterState);
         document.addEventListener('visibilitychange', () => { if (document.hidden && writerJob.running) saveWriterState(); });
-        on('btnGoWriter', 'click', () => goWriter());
+      }
+
+      // =========================================================================
+      // 10-2. 윤문 전용 메뉴
+      // =========================================================================
+      const POLISH_OPTIONS = {
+        type: { novel: '소설·웹소설', essay: '에세이·블로그 글', business: '업무 문서·자기소개서' },
+        level: {
+          light: '맞춤법, 띄어쓰기, 명백히 어색한 표현만 고치고 원문 문장을 최대한 유지',
+          normal: '문장 흐름과 호응, 반복, 어색한 연결을 다듬되 원문의 개성은 유지',
+          strong: '내용과 순서는 유지하면서 표현과 문장 구조를 적극적으로 새로 다듬기'
+        },
+        style: {
+          natural: '소리 내어 읽었을 때 자연스러운 한국어 문장',
+          concise: '짧고 간결하며 속도감 있는 문장',
+          vivid: '감각과 행동이 살아 있는 생생하고 몰입감 있는 문장',
+          plain: '번역투(~것이다, ~에 의해, 불필요한 대명사 등)와 군더더기를 없앤 담백한 문장',
+          dialogue: '인물의 개성과 감정이 드러나는 자연스러운 대사'
+        }
+      };
+
+      function normalizePolish(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const pick = (k, def) => Object.prototype.hasOwnProperty.call(POLISH_OPTIONS[k], src[k]) ? src[k] : def;
+        return {
+          type: pick('type', 'novel'), level: pick('level', 'normal'), style: pick('style', 'natural'),
+          request: asText(src.request), source: asText(src.source), result: asText(src.result)
+        };
+      }
+
+      function savePolishState() {
+        try { localStorage.setItem(STORAGE_KEYS.POLISH, JSON.stringify(state.polish)); } catch (e) {}
+      }
+
+      function loadPolishState() {
+        let raw = null;
+        try { raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.POLISH)); } catch (e) {}
+        state.polish = normalizePolish(raw);
+      }
+
+      function renderPolishCounts() {
+        const c = t => (t ? `${countChars(t).toLocaleString()}자` : '');
+        byId('polishSourceCount').textContent = c(state.polish.source);
+        byId('polishResultCount').textContent = c(state.polish.result);
+      }
+
+      function syncPolishInputs() {
+        ['Type', 'Level', 'Style', 'Request', 'Source', 'Result'].forEach(k => { byId(`polish${k}`).value = state.polish[k.toLowerCase()]; });
+        renderPolishCounts();
+      }
+
+      // 문단 경계에서 나누고, 한 문단이 너무 길면 문장 단위로 나눔
+      function splitForPolish(text, size = 2200) {
+        const units = [];
+        text.replace(/\r\n?/g, '\n').split(/(\n+)/).forEach(u => {
+          if (u.length <= size) return units.push(u);
+          let buf = '';
+          u.split(/([.!?…”"]\s+)/).forEach(s => {
+            if (buf && buf.length + s.length > size) { units.push(buf); buf = ''; }
+            buf += s;
+            while (buf.length > size * 1.5) { units.push(buf.slice(0, size)); buf = buf.slice(size); }
+          });
+          if (buf) units.push(buf);
+        });
+        const chunks = [];
+        let cur = '';
+        units.forEach(u => {
+          if (cur.trim() && cur.length + u.length > size) { chunks.push(cur); cur = ''; }
+          cur += u;
+        });
+        if (cur.trim()) chunks.push(cur);
+        return chunks;
+      }
+
+      function runPolish() {
+        const s = state.polish;
+        s.source = byId('polishSource').value;
+        if (!s.source.trim()) return showToast('다듬을 글을 먼저 넣어 주세요.', 'info');
+        const run = () => writerTask(async () => {
+          const chunks = splitForPolish(s.source);
+          const system = `당신은 ${POLISH_OPTIONS.type[s.type]} 전문 윤문가입니다. 뜻, 사실, 사건의 순서, 인물, 시점, 말투를 바꾸지 않고 문장만 다듬습니다.`;
+          let done = '';
+          let first = true;
+          for (let i = 0; i < chunks.length; i++) {
+            const gap = first ? '' : (/\n\s*$/.test(chunks[i - 1]) ? chunks[i - 1].match(/\s*$/)[0] : ' ');
+            const body = chunks[i].trim();
+            let out = '';
+            const cut = await runWriterAi(chunks.length > 1 ? `윤문 ${i + 1}/${chunks.length}` : '윤문', system, [{
+              role: 'user',
+              content: `[윤문할 글]만 다듬어 출력해 주세요.
+
+- 다듬는 정도: ${POLISH_OPTIONS.level[s.level]}
+- 방향: ${POLISH_OPTIONS.style[s.style]}
+- 문단 나눔과 전체 분량(약 ${countChars(body).toLocaleString()}자)을 유지하고, 요약하거나 내용을 빼지 마세요.
+${s.type === 'novel' ? `- 사용 금지어: ${state.rules.forbiddenWords.join(', ') || '(없음)'} / 피할 상투적 표현: ${state.rules.clicheWords.join(', ') || '(없음)'}\n` : ''}${s.request ? `- 추가 요청: ${s.request}\n` : ''}- 마크다운, 제목, 설명 없이 다듬은 글만 출력하세요.
+${done ? `\n[바로 앞까지 윤문된 글 — 참고만 하고 출력하지 말 것]\n${done.slice(-500)}\n` : ''}
+[윤문할 글]
+${body}`
+            }], t => {
+              out = t;
+              s.result = done + gap + t;
+              streamInto('polishResult', s.result);
+              renderPolishCounts();
+            });
+            if (cut) throw new Error('글이 중간에 잘렸습니다. 여기까지의 결과는 남아 있습니다. API 설정의 Max Tokens를 늘려 주세요.');
+            done += gap + out.trim();
+            first = false;
+            s.result = done;
+            streamInto('polishResult', done);
+            savePolishState();
+          }
+          const ratio = countChars(s.result) / Math.max(1, countChars(s.source.trim()));
+          if (ratio < 0.75 || ratio > 1.4) showToast(`윤문을 마쳤지만 분량이 원문의 ${Math.round(ratio * 100)}%입니다. 빠지거나 더해진 내용이 없는지 확인해 주세요.`, 'error');
+          else showToast('윤문을 마쳤습니다.', 'success');
+        });
+        if (s.result.trim()) openConfirmModal('윤문 다시 하기', '현재 윤문 결과를 새 결과로 교체할까요?', run);
+        else run();
+      }
+
+      function bindPolishEvents() {
+        const s = () => state.polish;
+        ['Type', 'Level', 'Style'].forEach(k => on(`polish${k}`, 'change', e => { s()[k.toLowerCase()] = e.target.value; savePolishState(); }));
+        ['Request', 'Source', 'Result'].forEach(k => on(`polish${k}`, 'input', e => { s()[k.toLowerCase()] = e.target.value; savePolishState(); renderPolishCounts(); }));
+        on('btnRunPolish', 'click', runPolish);
+        on('btnPolishImport', 'click', () => {
+          const text = byId('manuscriptInput').value;
+          if (!text.trim()) return showToast('가져올 원고가 없습니다.', 'info');
+          const apply = () => {
+            s().source = text;
+            savePolishState();
+            syncPolishInputs();
+            showToast(state.writer.linked ? `${state.writer.linked}화 원고를 가져왔습니다.` : '자유 원고를 가져왔습니다.', 'success');
+          };
+          if (s().source.trim() && s().source !== text) openConfirmModal('원고 가져오기', '현재 원문을 원고로 교체할까요?', apply);
+          else apply();
+        });
+        on('btnPolishApply', 'click', () => {
+          const text = s().result;
+          if (!text.trim()) return showToast('적용할 윤문 결과가 없습니다.', 'info');
+          const name = state.writer.linked ? `${state.writer.linked}화` : '자유 원고';
+          openConfirmModal('원고에 적용', `${name}의 내용을 윤문 결과로 교체합니다. [소설 쓰기]의 [되돌리기]로 되돌릴 수 있습니다.`, () => {
+            currentText();
+            applyEdit(text);
+            setWorkspace('editor');
+            byId('reviewHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`${name}에 적용했습니다.`, 'success');
+          });
+        });
+        on('btnPolishAgain', 'click', () => {
+          if (!s().result.trim()) return showToast('윤문 결과가 없습니다.', 'info');
+          s().source = s().result;
+          s().result = '';
+          savePolishState();
+          syncPolishInputs();
+        });
+        on('btnPolishCopy', 'click', () => copyToClipboard(s().result, '윤문 결과를 복사했습니다.'));
       }
 
       function refreshAllUI() {
@@ -4593,6 +4774,7 @@ ${text}`
         syncResumeInputsFromState();
         syncApiStatusUI();
         syncWriterInputs();
+        syncPolishInputs();
       }
 
       // =========================================================================
@@ -4610,6 +4792,7 @@ ${text}`
         state.memo = normalizeMemo(state.memo);
         migrateApiSettings();
         loadWriterState();
+        loadPolishState();
         state.manuscript = asText(state.manuscript);
 
         bindGlobalEvents();
@@ -4618,12 +4801,12 @@ ${text}`
         bindResumeEvents();
         bindApiEvents();
         bindWriterEvents();
+        bindPolishEvents();
 
         refreshAllUI();
         setResumeLeftTab('edit');
         setSubtab('lint');
         setWorkspace('editor');
-        setWriterStep(1);
         initNav();
       }
 
