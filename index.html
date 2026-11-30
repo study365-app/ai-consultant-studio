@@ -485,6 +485,21 @@
           <!-- 하이라이트 검수 모드 뷰어 -->
           <div id="highlightViewer" class="hidden w-full h-[540px] lg:h-[650px] p-3 sm:p-4 overflow-y-auto space-y-1 text-sm sm:text-[15px] leading-[1.85] bg-slate-50/40 dark:bg-slate-950/30"></div>
         </div>
+
+        <!-- 외부 피드백 반영: 다른 AI·편집자에게 받은 피드백을 그대로 붙여넣어 원고 고치기 -->
+        <div id="externalFeedbackCard" class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">📝 외부 피드백 반영해 원고 고치기</h3>
+            <span class="text-[11px] text-slate-400 shrink-0">되돌리기로 취소</span>
+          </div>
+          <textarea id="writerExternalFeedback" rows="3" placeholder="예: 다른 AI나 편집자에게 받은 피드백을 그대로 붙여넣으세요 (장면 중복, 엔딩 훅, 분량, AI 표현 등)" class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExternalFeedback" type="button" class="writer-run col-span-2 py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm transition">📝 피드백 반영해 원고 고치기</button>
+            <button id="btnCopyExternalFeedback" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition" aria-label="고친 원고 복사" title="고친 원고 복사">📋 복사</button>
+            <button id="btnUndoExternalFeedback" type="button" class="writer-run py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition">되돌리기</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">붙여넣은 지적을 하나도 빠뜨리지 않고 반영하되, 사건 순서·인물 이름·복선은 그대로 둡니다. 고친 원고는 위 원고 칸에 들어가고, 반영 전 원고는 [되돌리기]에 남습니다.</p>
+        </div>
       </div>
 
       <!-- 우측 5컬럼: 실시간 린터 / 원클릭 교정 / AI PD 실행 & 대화 -->
@@ -1375,13 +1390,27 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = '2026.11.30-v9';
-      const APP_RELEASE_NOTE = '이력서·커리어·AI PD 대화까지 앱 전체 기본 초고속(LOW) 스트리밍 — 고성능 모델도 첫 글자가 바로 나옵니다';
+      const APP_VERSION = '2026.11.30-v10';
+      const APP_RELEASE_NOTE = '다른 AI·편집자에게 받은 피드백을 붙여넣으면 소설 원고를 그 지적대로 한 번에 고쳐 줍니다 — 되돌리기도 그대로';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: '2026.11.30-v10',
+          date: '2026-11-30',
+          title: "소설 원고에 '외부 피드백 반영해 고치기' — 다른 AI·편집자 지적을 붙여넣고 버튼 한 번",
+          items: [
+            "소설 쓰기 화면 원고 칸 바로 아래에 [📝 외부 피드백 반영해 원고 고치기]를 넣었습니다. 다른 AI나 편집자에게 받은 피드백을 그대로 붙여넣고 버튼을 한 번 누르면, 고친 원고 전체가 위 원고 칸에 바로 들어갑니다.",
+            '피드백에 적힌 지적을 하나도 빠뜨리지 않고 전부 반영합니다. 항목이 여러 개(장면 중복, 엔딩 훅, 분량, AI 표현 등)면 각 항목을 원고의 해당 부분에 하나씩 적용합니다.',
+            '고칠 때 사건의 순서, 인물 이름·관계, 시점, 말투, 이미 깔아 둔 복선은 그대로 둡니다. 피드백이 콕 집어 바꾸라고 한 부분만 바꾸고, 피드백에 없는 새 사건·인물을 만들어 넣지 않습니다.',
+            '반영 전 원고는 자동으로 되돌리기 기록에 남습니다. 마음에 들지 않으면 [되돌리기] 한 번으로 원래 원고로 돌아가고, 다시 누르면 취소됩니다. [📋 복사]로 고친 원고를 바로 복사할 수 있습니다.',
+            '피드백에 분량 지적이 있으면 그에 맞추고, 없으면 원고 분량을 크게 바꾸지 않습니다. 결과가 중간에 잘렸거나 원문의 절반도 안 되면 적용하지 않고 기존 원고를 지킵니다.',
+            '숫자는 아라비아 숫자로 통일하고 AI 상투구는 쓰지 않으며, 회차 마무리 훅은 그대로 살립니다. 외부 피드백 반영도 기본 초고속(fast/LOW) 스트리밍으로 보내 첫 글자가 바로 나옵니다.',
+            '붙여넣은 피드백은 브라우저에 저장되어 앱을 다시 열어도 그대로 남아 있습니다.'
+          ]
+        },
         {
           version: '2026.11.30-v9',
           date: '2026-11-30',
@@ -4943,13 +4972,13 @@ ${buildResumePlainText(doc)}`;
       //  - linked: 원고 칸에 열린 회차 번호 (0 = 자유 원고)
       // =========================================================================
       function getDefaultWriter() {
-        return { idea: '', total: 10, pov: '3인칭 주인공 시점', tone: '', synopsis: '', direction: '', batch: 1, target: 0, autoFit: true, linked: 0, free: '', episodes: {} };
+        return { idea: '', total: 10, pov: '3인칭 주인공 시점', tone: '', synopsis: '', direction: '', batch: 1, target: 0, autoFit: true, linked: 0, free: '', externalFeedback: '', episodes: {} };
       }
 
       function normalizeWriter(raw) {
         const src = raw && typeof raw === 'object' ? raw : {};
         const w = getDefaultWriter();
-        ['idea', 'tone', 'synopsis', 'direction', 'free'].forEach(k => { w[k] = asText(src[k]); });
+        ['idea', 'tone', 'synopsis', 'direction', 'free', 'externalFeedback'].forEach(k => { w[k] = asText(src[k]); });
         if (asText(src.pov)) w.pov = asText(src.pov);
         w.total = Math.min(50, Math.max(1, asInt(src.total, 10)));
         w.batch = [1, 2, 3, 5].includes(src.batch) ? src.batch : 1;
@@ -5037,7 +5066,7 @@ ${buildResumePlainText(doc)}`;
 
       function syncWriterInputs() {
         const w = state.writer;
-        ['Idea', 'Total', 'Pov', 'Tone', 'Synopsis', 'Direction', 'Batch'].forEach(k => { byId(`writer${k}`).value = w[k.toLowerCase()]; });
+        ['Idea', 'Total', 'Pov', 'Tone', 'Synopsis', 'Direction', 'Batch', 'ExternalFeedback'].forEach(k => { byId(`writer${k}`).value = w[k.toLowerCase()]; });
         if (!byId('writerPov').value) { w.pov = getDefaultWriter().pov; byId('writerPov').value = w.pov; }
         byId('writerAutoFit').checked = w.autoFit;
         renderWriterMeta();
@@ -5047,7 +5076,7 @@ ${buildResumePlainText(doc)}`;
         writerJob.running = busy;
         byId('writerStatusBox').classList.toggle('hidden', !busy);
         document.querySelectorAll('.writer-run').forEach(b => { b.disabled = busy; });
-        ['writerSynopsis', 'manuscriptInput', 'polishSource', 'polishResult'].forEach(id => { byId(id).readOnly = busy; });
+        ['writerSynopsis', 'manuscriptInput', 'polishSource', 'polishResult', 'writerExternalFeedback'].forEach(id => { byId(id).readOnly = busy; });
         ['writerEpisodeList', 'btnResetWriter', 'presetSelect', 'writerTarget'].forEach(id => { byId(id).disabled = busy; });
       }
 
@@ -5299,6 +5328,30 @@ ${isFirst ? '' : `\n[지금까지 쓴 ${n}화]\n${sofar}`}`;
           if (isFinal) break;
         }
         return state.writer.autoFit ? resizeText(text, `${n}화 분량 맞춤`, onText) : text;
+      }
+
+      // 외부 피드백(다른 AI·편집자) 반영 프롬프트 — 지적을 전부 적용하고 원고 전체를 다시 출력
+      function buildExternalFeedbackPrompt(text, feedback) {
+        return `아래 [원고]를 [외부 피드백]에 따라 고쳐 주세요.
+
+[외부 피드백 — 다른 AI나 편집자에게 받은 지적]
+${feedback}
+
+[반영 원칙]
+- 피드백에 적힌 지적을 하나도 빠뜨리지 않고 전부 반영합니다. 항목이 여러 개면 각 항목을 원고의 해당 부분에 하나씩 적용합니다.
+- 사건의 순서, 인물 이름·관계, 시점, 말투, 이미 깔아 둔 복선은 그대로 둡니다. 피드백이 콕 집어 바꾸라고 한 부분만 바꿉니다.
+- 피드백에 없는 새 사건·인물·설정을 만들지 않습니다. 지적이 애매하면 무엇이 문제인지를 기준으로 가장 가까운 수정을 합니다.
+- 피드백에 분량 지적이 있으면 그에 맞추고, 없으면 지금 분량(공백 포함 ${countChars(text).toLocaleString()}자)에서 크게 늘리거나 줄이지 않습니다.
+- 시간·금액·비율·개수는 아라비아 숫자로 씁니다 (밤 11시, 142만 원, 4%, 3명).
+- "기묘한 충동"·"마른침을 삼켰다"처럼 AI가 즐겨 쓰는 상투구 대신, 그 인물의 상황에서 납득되는 동기와 행동으로 씁니다.
+- 회차 마무리는 상황만 암시하고 끊지 말고, 독자가 충격받을 첫 대사·반전·정체 공개를 실제로 보여 준 뒤에 끊습니다.
+
+[출력 형식]
+- 제목(제n화 ...)부터 마지막 문단까지 고친 원고 전체를 처음부터 끝까지 그대로 출력합니다. 일부만 잘라 내지 않습니다.
+- 고친 곳 목록, 설명, 인사말, 마크다운 기호(#, *, -)는 쓰지 않습니다.
+
+[원고]
+${text}`;
       }
 
       const lengthGap = t => {
@@ -5567,6 +5620,35 @@ ${text}`
         return state.writer.autoFit && !lengthGap(text) && lengthGap(fixed) ? resizeText(fixed, '분량 맞춤', onText) : fixed;
       }
 
+      // ---------- 외부 피드백 반영해 원고 고치기 ----------
+      //  · 피드백 항목을 전부 반영하되 사건 순서·인물 이름·복선은 그대로 둔다.
+      //  · 반영 전 원고는 editWithAi가 undoStore에 넣어 [되돌리기] 한 번으로 되돌아온다.
+      function reviseWithFeedback() {
+        const before = currentText();
+        if (!before.trim()) return showToast('고칠 원고가 없습니다. 위 원고 칸에 원고를 먼저 넣어 주세요.', 'info');
+        const feedback = byId('writerExternalFeedback').value.trim();
+        if (!feedback) return showToast('반영할 외부 피드백을 먼저 붙여넣어 주세요.', 'info');
+        const base = countChars(before);
+        state.writer.externalFeedback = byId('writerExternalFeedback').value;
+        saveWriterState();
+        editWithAi(async (text, show) => {
+          let out = '';
+          const cut = await runWriterAi('외부 피드백 반영', WRITER_SYSTEM, [{
+            role: 'user',
+            content: buildExternalFeedbackPrompt(text, feedback)
+          }], t => { out = t; show(t); });
+          const fixed = cleanPart(out, true);
+          if (cut) throw new Error('고친 원고가 길어 중간에 잘렸습니다. 기존 원고를 그대로 두었습니다. 피드백을 줄이거나 다시 눌러 주세요.');
+          if (!fixed.trim()) throw new Error('AI가 고친 원고를 보내지 않았습니다. 기존 원고를 그대로 두었습니다.');
+          if (countChars(fixed) < base * 0.5) throw new Error(`고친 원고가 원래(${base.toLocaleString()}자)의 절반도 안 되어 적용하지 않았습니다. 기존 원고를 그대로 두었습니다.`);
+          return fixed;
+        }, t => {
+          const ratio = countChars(t) / Math.max(1, base);
+          if (ratio < 0.75 || ratio > 1.6) return [`피드백을 반영했지만 분량이 원래의 ${Math.round(ratio * 100)}%입니다. 빠지거나 더해진 장면이 없는지 확인해 주세요.`, 'error'];
+          return ['외부 피드백을 반영해 원고를 고쳤습니다. 마음에 들지 않으면 [되돌리기]를 누르세요.', 'success'];
+        });
+      }
+
       function undoEdit() {
         const key = state.writer.linked;
         if (undoStore[key] === undefined) return showToast('되돌릴 내용이 없습니다.', 'info');
@@ -5631,6 +5713,7 @@ ${text}`
         bind('writerPov', 'change', v => { w().pov = v; });
         bind('writerDirection', 'input', v => { w().direction = v; });
         bind('writerSynopsis', 'input', v => { w().synopsis = v; renderWriterMeta(); });
+        bind('writerExternalFeedback', 'input', v => { w().externalFeedback = v; });
         bind('writerBatch', 'change', v => { w().batch = parseInt(v, 10) || 1; renderWriterMeta(); });
         on('writerAutoFit', 'change', e => { w().autoFit = e.target.checked; saveWriterState(); });
         on('writerTotal', 'change', e => {
@@ -5657,6 +5740,9 @@ ${text}`
         on('btnFitNow', 'click', fitNow);
         on('btnFixNow', 'click', fixNow);
         on('btnPolishNow', 'click', () => editWithAi(polishText, () => ['AI 교정을 적용했습니다. 마음에 들지 않으면 [되돌리기]를 누르세요.', 'success']));
+        on('btnExternalFeedback', 'click', reviseWithFeedback);
+        on('btnCopyExternalFeedback', 'click', () => copyToClipboard(byId('manuscriptInput').value, '원고를 복사했습니다.'));
+        on('btnUndoExternalFeedback', 'click', undoEdit);
         on('btnUndoFix', 'click', undoEdit);
         on('btnNavBack', 'click', () => history.back());
         on('btnCopySynopsis', 'click', () => copyToClipboard(w().synopsis, '시놉시스를 복사했습니다.'));
