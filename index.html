@@ -715,6 +715,15 @@
     </div>
   </div>
 
+  <!-- ================= 어드민 공지 배너 (어드민에서 켰을 때만 보임) ================= -->
+  <div id="remoteNotice" class="hidden no-print bg-slate-900 text-white">
+    <div class="px-3 sm:px-6 xl:px-8 py-1.5 flex items-center gap-2">
+      <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-extrabold border border-white/40 text-white">공지</span>
+      <a id="remoteNoticeLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 text-[11px] sm:text-xs font-semibold leading-snug line-clamp-2 hover:underline"><span id="remoteNoticeText"></span></a>
+      <button id="btnDismissRemote" type="button" aria-label="공지 닫기" class="shrink-0 px-2.5 py-1 rounded text-[11px] font-extrabold bg-white text-slate-900 hover:bg-slate-100 transition active:scale-[0.97]">확인</button>
+    </div>
+  </div>
+
   <!-- ================= 상단 전역 헤더 ================= -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
     <div class="px-3 sm:px-6 xl:px-8 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -878,7 +887,7 @@
         <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">개선 의견 보내기</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">불편한 점이나 바라는 기능을 알려 주세요. 새 창에서 구글 설문지가 열립니다.</p>
       </div>
-      <a id="btnConfigFeedback" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">의견 보내기</a>
+      <button id="btnConfigFeedback" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">의견 보내기</button>
     </div>
   </section>
 
@@ -1718,6 +1727,52 @@
     </div>
   </div>
 
+  <!-- ================= 개선 의견 모달 (v20) ================= -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md max-h-[90dvh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="feedbackTitle" class="text-base font-extrabold text-slate-900 dark:text-white">개선 의견 보내기</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">불편한 점이나 바라는 기능을 적어 주세요. 바로 담당자에게 갑니다.</p>
+        </div>
+        <button id="btnFeedbackClose" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="의견 창 닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-3">
+        <div>
+          <label for="feedbackCategory" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">종류</label>
+          <select id="feedbackCategory" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="불편">불편한 점</option>
+            <option value="기능 요청">기능 요청</option>
+            <option value="버그">오류 (버그)</option>
+            <option value="칭찬">칭찬</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div>
+          <label for="feedbackMessage" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">내용 (2,000자까지)</label>
+          <textarea id="feedbackMessage" rows="5" maxlength="2000" placeholder="예: 이력서 진단에서 줄이 자주 겹쳐 보여요." class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="feedbackName" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">이름 (선택)</label>
+            <input id="feedbackName" type="text" maxlength="80" placeholder="이름" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label for="feedbackEmail" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">회신 이메일 (선택)</label>
+            <input id="feedbackEmail" type="email" maxlength="254" placeholder="답장 받을 메일" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">회신 이메일을 적으면 답을 드릴 수 있습니다. 비워 두어도 의견은 전달됩니다.</p>
+      </div>
+      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <button id="btnFeedbackSend" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">의견 보내기</button>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] text-slate-400 dark:text-slate-500 underline pb-1">보내지지 않으면 예전 설문지로 보내기</a>
+      </div>
+    </div>
+  </div>
+
   <!-- 업데이트 이력(Changelog) 모달 -->
   <div id="changelogModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg max-h-[90dvh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
@@ -1732,7 +1787,7 @@
       </div>
       <div id="changelogList" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-3"></div>
       <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 transition flex items-center justify-center gap-1.5">개선 의견 보내기</a>
+        <button id="btnChangelogFeedback" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 transition flex items-center justify-center gap-1.5">개선 의견 보내기</button>
         <button id="btnChangelogOk" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">닫기</button>
       </div>
     </div>
@@ -2220,13 +2275,21 @@
       };
 
       // 앱 버전 · 업데이트 안내 (버전이 바뀌면 상단 배너가 한 번 다시 보인다)
-      const APP_VERSION = 'v19';
-      const APP_RELEASE_NOTE = '아이폰과 PC가 같은 작업물로 이어지는 기기 간 클라우드 동기화.';
+      const APP_VERSION = 'v20';
+      const APP_RELEASE_NOTE = '앱 안에서 바로 보내는 개선 의견 · 어드민 공지·메뉴 설정.';
       const UPDATE_SEEN_KEY = 'studio_seen_version';
 
       // 버전별 업데이트 이력 — 앱 안 '업데이트 이력'에서 그대로 보여 준다.
       // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춘다(최신이 맨 위).
       const APP_CHANGELOG = [
+        {
+          version: 'v20',
+          title: '개선 의견 바로 보내기 · 어드민 공지·메뉴 설정',
+          items: [
+            '설정의 개선 의견을 구글 설문 대신 앱 안에서 바로 적어 보냅니다. 종류·이름·회신 이메일을 함께 보내면 담당자 의견함에 바로 쌓입니다.',
+            '어드민에서 공지 배너와 사이드바 메뉴를 바꿀 수 있습니다. 서버에 닿지 않으면 예전처럼 기본 화면으로 동작합니다.'
+          ]
+        },
         {
           version: 'v19',
           title: '아이폰과 PC가 같은 작업물로, 기기 간 클라우드 동기화',
@@ -7471,6 +7534,139 @@ ${text}` : ''}`;
       // =========================================================================
       // 12. 초기화
       // =========================================================================
+      // =========================================================================
+      // v20: 어드민 원격 설정(공지·메뉴) + 개선 의견 바로 보내기
+      //   · 어드민 https://yoonlab-app.github.io/hands/admin.html 의 '메뉴 · 공지'에서
+      //     저장한 값을 부팅할 때 조용히 읽어 반영합니다. 실패하면 기본 화면 그대로입니다.
+      // =========================================================================
+      const STUDIO_ADMIN_API = 'https://yoonlab-oauth.kaiserjinta.workers.dev';
+      const STUDIO_REMOTE_DISMISS_KEY = 'studio_remote_notice_dismissed_v20';
+      const STUDIO_HIDEABLE_SECTIONS = ['jobs', 'career', 'portfolio', 'interview'];
+
+      function applyStudioRemoteConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        const hidden = Array.isArray(cfg.hidden_menus) ? cfg.hidden_menus : [];
+        STUDIO_HIDEABLE_SECTIONS.forEach(section => {
+          document.querySelectorAll(`[data-sb-section="${section}"]`).forEach(btn => {
+            btn.style.display = hidden.indexOf(section) !== -1 ? 'none' : '';
+          });
+        });
+        applyStudioRemoteNotice(cfg.banner);
+      }
+
+      function applyStudioRemoteNotice(banner) {
+        const box = byId('remoteNotice');
+        const textEl = byId('remoteNoticeText');
+        const linkEl = byId('remoteNoticeLink');
+        if (!box || !textEl) return;
+        const text = String((banner && banner.text) || '').trim();
+        if (!banner || banner.enabled !== true || !text) { box.classList.add('hidden'); return; }
+        let dismissed = '';
+        try { dismissed = sessionStorage.getItem(STUDIO_REMOTE_DISMISS_KEY) || ''; } catch (e) { dismissed = ''; }
+        if (dismissed === text) { box.classList.add('hidden'); return; }
+        textEl.textContent = text;
+        const link = String(banner.link || '').trim();
+        if (linkEl) {
+          if (/^https?:\/\//i.test(link)) linkEl.setAttribute('href', link);
+          else linkEl.removeAttribute('href');
+        }
+        box.classList.remove('hidden');
+      }
+
+      function loadStudioRemoteConfig() {
+        try {
+          fetch(STUDIO_ADMIN_API + '/api/config?app=career', { cache: 'no-store' })
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => { if (data && data.config) applyStudioRemoteConfig(data.config); })
+            .catch(() => {});
+        } catch (e) { /* 무시 */ }
+      }
+
+      function initStudioRemoteAndFeedback() {
+        loadStudioRemoteConfig();
+
+        const dismiss = byId('btnDismissRemote');
+        if (dismiss) {
+          dismiss.addEventListener('click', () => {
+            const textEl = byId('remoteNoticeText');
+            try { sessionStorage.setItem(STUDIO_REMOTE_DISMISS_KEY, String((textEl && textEl.textContent) || '')); } catch (e) {}
+            const box = byId('remoteNotice');
+            if (box) box.classList.add('hidden');
+          });
+        }
+
+        ['btnConfigFeedback', 'btnChangelogFeedback'].forEach(id => {
+          const btn = byId(id);
+          if (btn) btn.addEventListener('click', openStudioFeedback);
+        });
+        const close = byId('btnFeedbackClose');
+        if (close) close.addEventListener('click', closeStudioFeedback);
+        const send = byId('btnFeedbackSend');
+        if (send) send.addEventListener('click', sendStudioFeedback);
+        const modal = byId('feedbackModal');
+        if (modal) {
+          modal.addEventListener('click', ev => { if (ev.target === modal) closeStudioFeedback(); });
+        }
+      }
+
+      function openStudioFeedback() {
+        const modal = byId('feedbackModal');
+        if (!modal) return;
+        const emailEl = byId('feedbackEmail');
+        if (emailEl && !emailEl.value) {
+          try {
+            const acc = (studioSync && studioSync.meta && studioSync.meta.account) || '';
+            if (acc) emailEl.value = acc;
+          } catch (e) { /* 무시 */ }
+        }
+        modal.classList.remove('hidden');
+        setTimeout(() => { const m = byId('feedbackMessage'); if (m) { try { m.focus(); } catch (e) {} } }, 80);
+      }
+
+      function closeStudioFeedback() {
+        const modal = byId('feedbackModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function sendStudioFeedback() {
+        const msgEl = byId('feedbackMessage');
+        const message = String((msgEl && msgEl.value) || '').trim();
+        if (!message) {
+          showToast('보낼 의견을 먼저 적어 주세요.', 'info');
+          if (msgEl) { try { msgEl.focus(); } catch (e) {} }
+          return;
+        }
+        const btn = byId('btnFeedbackSend');
+        const catEl = byId('feedbackCategory');
+        const nameEl = byId('feedbackName');
+        const emailEl = byId('feedbackEmail');
+        const payload = {
+          app_name: 'career',
+          message: message,
+          category: String((catEl && catEl.value) || '불편'),
+          name: String((nameEl && nameEl.value) || '').trim(),
+          email: String((emailEl && emailEl.value) || '').trim()
+        };
+        if (btn) { btn.disabled = true; btn.textContent = '보내는 중'; }
+        fetch(STUDIO_ADMIN_API + '/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(res => res.json().catch(() => ({})).then(body => {
+          if (!res.ok || !body.ok) throw new Error((body && body.error) || ('HTTP ' + res.status));
+          return body;
+        })).then(() => {
+          if (msgEl) msgEl.value = '';
+          closeStudioFeedback();
+          showToast('의견이 전달되었습니다. 감사합니다!', 'success');
+        }).catch(err => {
+          const reason = String((err && err.message) || '');
+          showToast(reason === 'rate_limited' ? '오늘 보낸 의견이 많습니다. 잠시 뒤 다시 보내 주세요.' : '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'error');
+        }).then(() => {
+          if (btn) { btn.disabled = false; btn.textContent = '의견 보내기'; }
+        });
+      }
+
       function init() {
         let savedTheme = null;
         try { savedTheme = localStorage.getItem(STORAGE_KEYS.THEME); } catch (e) {}
@@ -7502,6 +7698,8 @@ ${text}` : ''}`;
         renderConfigWorkspace();
         renderWorksList();
         initWelcomeGate();
+        // v20: 어드민 공지·메뉴 반영 + 개선 의견 모달
+        initStudioRemoteAndFeedback();
         // v19: ☁️ 기기 간 동기화 (로그인 전이면 카드에서 [Google 로그인]만 눌러 주세요)
         initStudioCloudSync();
       }
