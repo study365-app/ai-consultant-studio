@@ -11,47 +11,7 @@
   <meta name="application-name" content="AI 티 지우개" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    /* ── v15 디자인 시스템 ─────────────────────────────────────────────────
-       한 가지 서체(Pretendard) · 세 가지 색(딥네이비 #0F172A / 화이트 #FFFFFF /
-       소프트 슬레이트 #F8FAFC · #E2E8F0) · 단 하나의 로열 블루(#1D4ED8) CTA.
-       앱 전체에 남아 있는 색 계열(indigo·violet·emerald·amber·rose …)은
-       모두 이 세 색으로 접어서, 화면 어디에도 형광·보라 그라데이션이 남지 않게 한다. */
-    (function () {
-      const slate = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#475569', 700: '#334155', 800: '#1E293B', 900: '#0F172A', 950: '#0B1220' };
-      const primary = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#0F172A', 950: '#0B1220' };
-      const quiet = { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#334155', 700: '#1E293B', 800: '#1E293B', 900: '#0F172A', 950: '#0B1220' };
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'system-ui', 'sans-serif'],
-              mono: ['Pretendard Variable', 'Pretendard', 'ui-monospace', 'SFMono-Regular', 'sans-serif']
-            },
-            colors: {
-              slate: slate,
-              navy: slate, ink: '#0F172A',
-              royal: { DEFAULT: '#1D4ED8', 50: '#F8FAFC', 100: '#F1F5F9', 500: '#1D4ED8', 600: '#1D4ED8', 700: '#1E40AF' },
-              indigo: primary, blue: primary,
-              violet: quiet, purple: quiet, fuchsia: quiet, pink: quiet,
-              emerald: quiet, teal: quiet, green: quiet, lime: quiet, cyan: quiet, sky: quiet,
-              amber: quiet, yellow: quiet, orange: quiet,
-              rose: quiet, red: quiet
-            },
-            borderRadius: { xl: '8px', '2xl': '10px', '3xl': '12px' },
-            boxShadow: {
-              sm: '0 1px 2px 0 rgba(15,23,42,0.04)',
-              DEFAULT: '0 1px 3px 0 rgba(15,23,42,0.06)',
-              md: '0 2px 6px -1px rgba(15,23,42,0.08)',
-              lg: '0 8px 24px -12px rgba(15,23,42,0.28)'
-            }
-          }
-        }
-      };
-    })();
-  </script>
+  <link rel="stylesheet" href="tailwind.css" />
   <style>
     html, body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif; }
     body { background: #F8FAFC; color: #0F172A; word-break: keep-all; overflow-wrap: anywhere; }
@@ -216,7 +176,7 @@
   </main>
 
   <footer class="max-w-6xl mx-auto px-4 pb-10 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
-    붙여 넣은 글과 AI 키는 이 브라우저에만 저장됩니다. 변환할 때만 내가 고른 AI 서버로 직접 보내고, 이 서비스의 서버를 거치지 않습니다. <button id="btnOpenChangelog" type="button" class="underline">업데이트 이력</button>
+    붙여 넣은 글과 AI 키는 이 브라우저에 저장되고, 변환할 때는 내가 고른 AI 서버로 직접 보냅니다. Google 계정으로 기기 간 동기화를 켜면 작업 중인 글·작업 기록·AI 설정이 동기화 서버에도 저장됩니다. API 키는 AI 설정에서 따로 켠 경우에만 함께 저장됩니다. <button id="btnOpenChangelog" type="button" class="underline">업데이트 이력</button>
   </footer>
 
   <!-- 기록 서랍 -->
@@ -410,8 +370,12 @@
                 모든 API 키 초기화
               </button>
             </div>
+            <label class="flex items-start gap-2 text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">
+              <input id="chkSyncApiKeys" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>API 키도 다른 기기와 동기화 <span class="font-normal">(끄면 키는 각 기기에만 있고 동기화 서버에 저장되지 않습니다. 같은 계정의 모든 기기에 함께 적용됩니다.)</span></span>
+            </label>
             <p class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
-              <strong>보안 안내:</strong> 입력한 API 키는 별도 중계 서버로 전송되지 않으며, 오직 사용자의 브라우저에서 선택한 AI 공식 서버로 직접 호출됩니다. 공용 PC에서는 위 체크를 해제(현재 세션 메모리에만 유지)하세요.
+              <strong>보안 안내:</strong> 변환할 때 API 키는 브라우저에서 내가 고른 AI 서버로만 직접 보냅니다. 키는 이 브라우저에만 저장되며, 아래 [API 키도 다른 기기와 동기화]를 켠 경우에만 동기화 서버에도 저장됩니다. 공용 PC에서는 위 체크를 해제(현재 세션 메모리에만 유지)하세요.
             </p>
           </div>
         </div>
@@ -493,6 +457,11 @@
     (function () {
       'use strict';
 
+      // 동기화(/api/sync/*)·어드민 공지(/api/config)·개선 의견(/api/feedback)을 받는 Cloudflare Worker 주소.
+      // 이 주소는 이 한 곳에만 둡니다. 커스텀 도메인으로 옮기면 여기만 바꾸세요
+      // (지금 주소의 workers.dev 서브도메인에는 계정 이름이 들어 있습니다).
+      const YOONLAB_WORKER_URL = 'https://yoonlab-oauth.kaiserjinta.workers.dev';
+
       // ===== v19: ☁️ 기기 간 클라우드 동기화 클라이언트 (Cloudflare Worker /api/sync/* 전용) =====
 /* =============================================================================
    ☁️ 기기 간 클라우드 동기화 — 세 앱(Hands · AI 커리어 스튜디오 · Study 365) 공통 클라이언트
@@ -516,7 +485,7 @@
 (function (global) {
   'use strict';
 
-  var DEFAULT_WORKER = 'https://yoonlab-oauth.kaiserjinta.workers.dev';
+  var DEFAULT_WORKER = YOONLAB_WORKER_URL;
   var VERSION = '1.0.0';
   var MAX_PAYLOAD_BYTES = 900000;
 
@@ -881,6 +850,7 @@
         HISTORY: 'ai_tone_eraser_history_v1'
       };
       // 커리어 스튜디오 시절 저장값. 화면은 없지만 클라우드에서 지워지지 않도록 동기화 목록에만 남겨 둔다.
+      const API_KEYS_LOCAL_KEY = 'ai_tone_eraser_api_keys_local_v1';
       const LEGACY_SYNC_KEYS = [
         'ai_consultant_studio_resumes_v3', 'ai_consultant_studio_jobs_v1', 'ai_consultant_studio_drive_v1',
         'ai_consultant_studio_nav_v3', 'career_saved_works_v1'
@@ -1063,7 +1033,7 @@
       // 2. 상태 · 저장
       // =========================================================================
       const state = {
-        api: getDefaultApiSettings(),
+        api: Object.assign(getDefaultApiSettings(), { syncKeys: false, keysClearedAt: 0 }),
         modalSelectedProvider: 'gemini',
         confirmCallback: null,
         mode: 'resume',
@@ -1088,13 +1058,30 @@
         try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
       }
 
+      // API 키 저장 위치
+      //  · API_SETTINGS(동기화됨): 모델·속도와 [API 키도 동기화] 여부. 키는 그 설정이 켜져 있을 때만 함께 넣는다.
+      //    여부를 계정 전체에 하나로 두어, 켠 기기는 올리고 끈 기기는 지우며 서로 덮어쓰는 일이 없게 한다.
+      //  · API_KEYS_LOCAL_KEY(동기화 안 됨): 이 기기의 키. 키의 기본 저장소.
       function saveApiState() {
         try {
           const toSave = JSON.parse(JSON.stringify(state.api));
-          if (!toSave.persistKeys) {
-            Object.keys(toSave.providers).forEach(k => { toSave.providers[k].apiKey = ''; });
-          }
+          toSave.syncKeys = !!state.api.syncKeys;
+          toSave.keysClearedAt = Number(state.api.keysClearedAt) || 0;
+          // 키 저장 여부는 기기마다 다르다(공용 PC에서 끄면 다른 기기의 키까지 지워지면 안 된다).
+          delete toSave.persistKeys;
+          const keys = {};
+          Object.keys(toSave.providers).forEach(k => {
+            if (state.api.persistKeys && toSave.providers[k].apiKey) keys[k] = toSave.providers[k].apiKey;
+            if (!state.api.persistKeys || !state.api.syncKeys) toSave.providers[k].apiKey = '';
+          });
+          // updatedAt은 키가 실제로 바뀔 때만 갱신한다(다른 기기의 [모든 키 초기화]보다 오래된 키인지 가리는 데 쓴다).
+          const prev = readJson(API_KEYS_LOCAL_KEY, null) || {};
+          const changed = JSON.stringify(prev.keys || {}) !== JSON.stringify(keys);
           localStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(toSave));
+          localStorage.setItem(API_KEYS_LOCAL_KEY, JSON.stringify({
+            keys, persistKeys: !!state.api.persistKeys,
+            updatedAt: changed ? Date.now() : (Number(prev.updatedAt) || 0)
+          }));
           sessionStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(state.api));
         } catch (e) {}
       }
@@ -1115,29 +1102,56 @@
       }
 
       function loadApiState() {
+        let p = null;
         try {
-          const p = readJson(STORAGE_KEYS.API_SETTINGS, null);
+          p = readJson(STORAGE_KEYS.API_SETTINGS, null);
           const def = getDefaultApiSettings();
           if (p && p.providers) {
             state.api.activeProvider = AI_PROVIDERS[p.activeProvider] ? p.activeProvider : 'gemini';
-            state.api.persistKeys = typeof p.persistKeys === 'boolean' ? p.persistKeys : true;
+            // persistKeys는 이제 기기마다 따로 둔다(아래 이 기기 저장소). 예전 값은 처음 한 번만 이어받는다.
+            if (typeof p.persistKeys === 'boolean') state.api.persistKeys = p.persistKeys;
+            state.api.syncKeys = p.syncKeys === true;
+            state.api.keysClearedAt = Number(p.keysClearedAt) || 0;
             PROVIDER_ORDER.forEach(id => {
               state.api.providers[id] = sanitizeProviderCfg(id, Object.assign(def.providers[id], p.providers[id] || {}));
             });
           }
         } catch (e) {}
-        try {
-          const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS) || 'null');
-          if (sess && sess.providers) {
-            PROVIDER_ORDER.forEach(id => {
-              const cur = state.api.providers[id];
-              const s = sess.providers[id];
-              if (!cur || !s) return;
-              if (!String(cur.apiKey || '').trim() && typeof s.apiKey === 'string' && s.apiKey.trim()) cur.apiKey = s.apiKey;
-              if (!String(cur.customModel || '').trim() && typeof s.customModel === 'string' && s.customModel.trim()) cur.customModel = s.customModel;
-            });
-          }
-        } catch (e) {}
+
+        // 이 기기에만 둔 키와 저장 여부.
+        //  · 키 동기화가 꺼져 있으면: 이 기기의 키를 쓴다(동기화본에는 키가 없다. 예전 버전 값이면 이어받는다).
+        //  · 켜져 있으면: 동기화본의 키가 우선이다(다른 기기에서 바꾼 키가 퍼지게).
+        //    동기화본에 없는 키만 이 기기 키로 채우되, 다른 기기가 [모든 키 초기화]를 한 뒤라면 채우지 않는다.
+        let local = null;
+        try { local = readJson(API_KEYS_LOCAL_KEY, null); } catch (e) { local = null; }
+        if (local && typeof local === 'object') {
+          if (typeof local.persistKeys === 'boolean') state.api.persistKeys = local.persistKeys;
+          const keys = local.keys && typeof local.keys === 'object' ? local.keys : {};
+          const stale = state.api.syncKeys && state.api.keysClearedAt > (Number(local.updatedAt) || 0);
+          PROVIDER_ORDER.forEach(id => {
+            const cur = state.api.providers[id];
+            const mine = typeof keys[id] === 'string' ? keys[id].trim() : '';
+            if (!mine || stale) return;
+            if (state.api.syncKeys && String(cur.apiKey || '').trim()) return;
+            cur.apiKey = mine;
+          });
+        }
+
+        // 키를 브라우저에 저장하지 않거나(공용 PC) 저장소를 못 쓰는 경우에만, 같은 탭의 sessionStorage 사본에서 되살린다.
+        if (!state.api.persistKeys || !local) {
+          try {
+            const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS) || 'null');
+            if (sess && sess.providers) {
+              PROVIDER_ORDER.forEach(id => {
+                const cur = state.api.providers[id];
+                const sv = sess.providers[id];
+                if (!cur || !sv) return;
+                if (!String(cur.apiKey || '').trim() && typeof sv.apiKey === 'string' && sv.apiKey.trim()) cur.apiKey = sv.apiKey;
+                if (!String(cur.customModel || '').trim() && typeof sv.customModel === 'string' && sv.customModel.trim()) cur.customModel = sv.customModel;
+              });
+            }
+          } catch (e) {}
+        }
         if (!AI_SPEED_VALUES.includes(state.api.speed)) state.api.speed = DEFAULT_AI_SPEED;
         state.modalSelectedProvider = state.api.activeProvider;
       }
@@ -1265,7 +1279,9 @@
         loadApiState();
         PROVIDER_ORDER.forEach(id => {
           const cur = state.api.providers[id];
-          if (!String(cur.apiKey || '').trim() && keep[id].apiKey) cur.apiKey = keep[id].apiKey;
+          // 키 동기화가 꺼져 있으면 키는 기기마다 따로이므로 이 기기 값을 지킨다.
+          // 켜져 있으면 loadApiState가 정한 값(동기화본 우선, 초기화 반영)을 그대로 쓴다.
+          if (!state.api.syncKeys && !String(cur.apiKey || '').trim() && keep[id].apiKey) cur.apiKey = keep[id].apiKey;
           cur.endpoint = keep[id].endpoint;
         });
         saveApiState();
@@ -2101,6 +2117,8 @@
         const speedSel = document.getElementById('apiSpeedSelect');
         if (speedSel) speedSel.value = normalizeAiSpeed(state.api.speed);
         document.getElementById('chkPersistApiKeys').checked = state.api.persistKeys;
+        document.getElementById('chkSyncApiKeys').checked = !!state.api.syncKeys;
+        document.getElementById('chkSyncApiKeys').disabled = !state.api.persistKeys;
       }
 
       function openApiModal() {
@@ -2164,13 +2182,21 @@
           byId('eyeIconShow').classList.toggle('hidden', show);
           byId('eyeIconHide').classList.toggle('hidden', !show);
         });
+        on('chkSyncApiKeys', 'change', e => {
+          state.api.syncKeys = e.target.checked;
+          saveApiState();
+          showToast(e.target.checked ? 'API 키도 동기화 서버에 저장해 다른 기기와 맞춥니다.' : 'API 키는 이 기기에만 둡니다. 다음 동기화 때 서버 사본에서 키를 지웁니다.', 'info');
+        });
         on('chkPersistApiKeys', 'change', e => {
           state.api.persistKeys = e.target.checked;
+          byId('chkSyncApiKeys').disabled = !e.target.checked;
           saveApiState();
           showToast(e.target.checked ? 'API 키를 이 브라우저에 저장합니다.' : '저장된 API 키를 지웠습니다. 현재 세션에서만 유지됩니다.', 'info');
         });
         on('btnClearAllApiKeys', 'click', () => openConfirmModal('API 키 초기화', '등록된 모든 API 키를 삭제합니다. 계속할까요?', () => {
           PROVIDER_ORDER.forEach(id => { state.api.providers[id].apiKey = ''; });
+          // 키 동기화를 켠 다른 기기가 자기 키를 다시 올리지 않도록 초기화 시각을 남긴다.
+          state.api.keysClearedAt = Date.now();
           saveApiState(); syncApiStatusUI(); renderApiModal();
           showToast('모든 API 키를 삭제했습니다.', 'success');
         }));
@@ -2777,7 +2803,7 @@
       //     hidden_menus 에 resume / work / sns 가 들어 있으면 그 용도 탭을 숨깁니다(전부 숨기지는 않음).
       //     실패하면 기본 화면 그대로입니다.
       // =========================================================================
-      const STUDIO_ADMIN_API = 'https://yoonlab-oauth.kaiserjinta.workers.dev';
+      const STUDIO_ADMIN_API = YOONLAB_WORKER_URL;
       const STUDIO_REMOTE_DISMISS_KEY = 'studio_remote_notice_dismissed_v20';
       function applyStudioRemoteConfig(cfg) {
         if (!cfg || typeof cfg !== 'object') return;
@@ -2908,7 +2934,9 @@
 
         // 한 단계가 실패해도(망가진 저장값 등) 나머지, 특히 동기화·의견 보내기는 살아 있게 한다.
         const safe = (name, fn) => { try { fn(); } catch (e) { console.error(`초기화 실패(${name}):`, e); } };
-        safe('api', () => { loadApiState(); migrateApiSettings(); });
+        // 예전 버전은 키를 동기화되는 설정에 함께 넣었다. 한 번 다시 저장해 키를 이 기기 저장소로 옮기고,
+        // 동기화본에서는 뺀다(다음 동기화 때 서버 사본도 키 없는 값으로 바뀐다).
+        safe('api', () => { loadApiState(); migrateApiSettings(); saveApiState(); });
         safe('draft', loadDraft);
         safe('events', () => { bindEvents(); bindApiEvents(); });
         safe('render', () => {
@@ -3053,8 +3081,8 @@
       const note = document.createElement('p');
       note.className = 'text-xs text-slate-500 dark:text-slate-400 leading-relaxed';
       note.textContent = account
-        ? account + ' 계정으로 동기화합니다. 같은 구글 계정으로 아이폰·PC 어디서든 열면 작업 기록과 AI 설정이 그대로 이어집니다.'
-        : 'Google 계정으로 한 번 로그인하면 아이폰과 PC가 같은 AI 설정·작업 중인 글·작업 기록으로 이어집니다. 아래 [Google 로그인] 버튼만 누르면 됩니다.';
+        ? account + ' 계정으로 동기화합니다. 같은 구글 계정으로 아이폰·PC 어디서든 열면 작업 기록과 AI 설정이 그대로 이어집니다. (API 키는 AI 설정에서 켠 경우에만)'
+        : 'Google 계정으로 한 번 로그인하면 아이폰과 PC가 같은 AI 설정·작업 중인 글·작업 기록으로 이어집니다. API 키는 AI 설정에서 [API 키도 다른 기기와 동기화]를 켠 경우에만 함께 이어집니다. 아래 [Google 로그인] 버튼만 누르면 됩니다.';
       body.appendChild(note);
 
       const stateLine = document.createElement('p');
