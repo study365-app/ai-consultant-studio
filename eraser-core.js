@@ -34,7 +34,7 @@
     { type: 'translationese', re: /(?:하는|한|할)\s?것이\s?(?:중요|필요|바람직)(?:합니다|하다|해요)/g },
     { type: 'translationese', re: /(?:것은|것이)\s?사실(?:입니다|이다)/g },
     { type: 'translationese', re: /(?:을|를)\s?가지고\s?있(?:습니다|다|는|어요|으며|고)/g },
-    { type: 'translationese', re: /[가-힣]*함으로써/g },
+    { type: 'translationese', re: /(?<![가-힣])[가-힣]{0,12}함으로써/g },
     { type: 'translationese', re: /(?:에|에게)\s?의(?:해|하여|한)\s/g },
     { type: 'translationese', re: /(?:을|를)\s?의미(?:합니다|한다|해요)/g },
     { type: 'translationese', re: /(?:라는|이라는)\s?점에서/g },
@@ -215,6 +215,21 @@
     return picked;
   }
 
+  // 두 문장이 얼마나 같은 말로 이뤄졌는지(글자 두 개씩 묶어 겹치는 비율, 0~1)
+  function similarity(a, b) {
+    function grams(t) {
+      var s = String(t || '').replace(/[^가-힣A-Za-z0-9]/g, '');
+      var m = {};
+      for (var i = 0; i < s.length - 1; i++) { var g = s.slice(i, i + 2); m[g] = (m[g] || 0) + 1; }
+      return { m: m, n: Math.max(0, s.length - 1) };
+    }
+    var A = grams(a), B = grams(b);
+    if (!A.n || !B.n) return A.n === B.n ? 1 : 0;
+    var hit = 0;
+    Object.keys(A.m).forEach(function (g) { if (B.m[g]) hit += Math.min(A.m[g], B.m[g]); });
+    return 2 * hit / (A.n + B.n);
+  }
+
   // fixes: [{ start, end, text }] — 뒤에서부터 바꿔 앞 구간의 위치가 흔들리지 않게 한다.
   // 겹치는 구간은 버린다(같은 문장을 두 번 바꾸면 이미 바뀐 위치에 덮어써 글이 깨진다).
   function applyFixes(text, fixes) {
@@ -281,7 +296,7 @@
       if (p.length > size) {
         // 문단 하나가 너무 길면 문장 경계에서 자른다
         splitSentences(p).forEach(function (s, i, arr) {
-          var piece = p.slice(s.start, i + 1 < arr.length ? arr[i + 1].start : p.length);
+          var piece = p.slice(i === 0 ? 0 : s.start, i + 1 < arr.length ? arr[i + 1].start : p.length);
           if ((cur + piece).length > size && cur.trim()) { chunks.push(cur); cur = ''; }
           cur += piece;
         });
@@ -532,6 +547,7 @@
     splitSentences: splitSentences,
     flaggedSentences: flaggedSentences,
     applyFixes: applyFixes,
+    similarity: similarity,
     particleDensity: particleDensity,
     guardCheck: guardCheck,
     chunkText: chunkText,

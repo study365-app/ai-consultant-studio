@@ -127,3 +127,21 @@ test('같은 번호가 두 번 와도 한 번만 쓰고, 겹치는 교체는 버
   assert.equal(out, '1. 2. 셋.');
   assert.equal(E.applyFixes(text, [{ start: -1, end: 2, text: 'x' }, { start: 0, end: 999, text: 'x' }]), text);
 });
+
+test('번호가 밀린 교체를 걸러낼 만큼 문장 유사도가 갈린다', () => {
+  const a = '또한 회의 방식을 바꿔 준비 시간을 줄였습니다.';
+  assert.ok(E.similarity(a, '회의 방식을 바꿔 준비 시간을 줄였습니다.') > 0.7);
+  assert.ok(E.similarity(a, '고객 문의에 하루 안에 답하는 규칙을 만들었습니다.') < 0.3);
+});
+
+test('긴 문단을 문장 단위로 나눌 때도 공백 하나 잃지 않는다', () => {
+  const p = '  ' + '문장입니다. '.repeat(600);
+  const text = '첫 문단.\n\n' + p;
+  assert.equal(E.chunkText(text, 1000).join(''), text);
+});
+
+test('띄어쓰기 없는 아주 긴 한글에서도 진단이 빠르다', () => {
+  const t0 = Date.now();
+  E.detect('가'.repeat(60000) + '함으로써');
+  assert.ok(Date.now() - t0 < 500, `${Date.now() - t0}ms`);
+});

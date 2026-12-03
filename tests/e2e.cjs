@@ -47,7 +47,8 @@ async function main() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
 
-  const calls = { ai: [], feedback: [], config: 0, sync: 0 };
+  const calls = { ai: [], feedback: [], config: 0, sync: 0, pushes: [] };
+  let syncRemote = null; // 가짜 동기화 서버가 돌려줄 원격 저장분
   let aiScript = []; // 차례대로 돌려줄 AI 응답 [{ text, finish }]
 
   await context.route('https://cdn.tailwindcss.com/**', route => route.fulfill({
@@ -72,6 +73,11 @@ async function main() {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
     }
     calls.sync++;
+    if (syncRemote && url.includes('/api/sync/pull')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(syncRemote) });
+    if (syncRemote && url.includes('/api/sync/push')) {
+      calls.pushes.push(JSON.parse(route.request().postData() || '{}'));
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, updated_at: Date.now(), revision: 2 }) });
+    }
     return route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
   });
 
@@ -79,6 +85,12 @@ async function main() {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+
+  // 입력칸에 글이 있으면 덮어쓰기 전에 확인 창이 뜬다 → 확인을 누른다
+  const clickConfirm = async sel => {
+    await page.click(sel);
+    if (await page.isVisible('#confirmModal')) await page.click('#btnConfirmOk');
+  };
 
   const step = async (name, fn) => {
     try { await fn(); console.log('ok   ', name); }
@@ -98,7 +110,7 @@ async function main() {
   });
 
   await step('예시 체험: 진단 점수·유형 칩·하이라이트 표시', async () => {
-    await page.click('#btnSample');
+    await clickConfirm('#btnSample');
     const score = Number(await page.textContent('#diagScore'));
     assert.ok(score >= 60, `score ${score}`);
     assert.ok(await page.locator('#diagView mark.ai-dash').count() >= 1);
@@ -160,7 +172,7 @@ async function main() {
 
   await step('분량 가드: 요약해서 줄인 답은 이유를 붙여 다시 요청한다', async () => {
     await page.click('[data-mode="work"]');
-    await page.click('#btnSample');
+    await clickConfirm('#btnSample');
     const n = calls.ai.length;
     aiScript = [
       { text: '3분기 가입자가 18% 늘었습니다. 회의는 화요일입니다.' },
@@ -177,7 +189,7 @@ async function main() {
 
   await step('자동 이어 쓰기: Max Tokens에서 잘리면 끊긴 곳부터 이어 붙인다', async () => {
     await page.click('[data-mode="sns"]');
-    await page.click('#btnSample');
+    await clickConfirm('#btnSample');
     const n = calls.ai.length;
     aiScript = [
       { text: '성수동에 새로 생긴 브런치 카페에 다녀왔어요. 메뉴가 많고 인테리어가 예뻐서 그런지 사람이 꽤 많더라고요.\n\n시그니처라는 리코타 팬케이크를 시켰는데, 폭신한 반죽에 새콤한 베리 소스가', finish: 'length' },
@@ -216,6 +228,7 @@ async function main() {
     const items = page.locator('[data-history]');
     assert.ok(await items.count() >= 4);
     await items.last().click();
+    if (await page.isVisible('#confirmModal')) await page.click('#btnConfirmOk');
     assert.match(await page.inputValue('#sourceInput'), /창업 동아리/);
     assert.match(await page.textContent('#resultView'), /문제를 쪼개 푸는 법/);
     assert.equal(await page.getAttribute('[data-mode="resume"]', 'aria-selected'), 'true');
@@ -250,7 +263,7 @@ async function main() {
 
   await step('어두운 화면에서도 진단 본문이 읽힌다', async () => {
     await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await page.click('#btnSample');
+    await clickConfirm('#btnSample');
     const color = await page.$eval('#diagView', el => getComputedStyle(el).color);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const lum = c => { const [r, g, b] = c.match(/\d+/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
@@ -308,9 +321,79 @@ async function main() {
     await page.click('#btnOpenHistory');
     assert.equal(await page.locator('[data-history]').count(), 1);
     await page.locator('[data-history]').first().click();
+    if (await page.isVisible('#confirmModal')) await page.click('#btnConfirmOk');
     assert.match(await page.textContent('#resultView'), /정상 문장입니다/);
     assert.equal(await page.evaluate(() => window.__pwned), undefined);
     await page.click('#btnDownloadResult');
+  });
+
+  await step('확인 창에서 취소하면 쓰던 글이 그대로 남는다', async () => {
+    await page.fill('#sourceInput', '내가 직접 쓰던 소중한 글');
+    await page.dispatchEvent('#sourceInput', 'input');
+    await page.click('#btnSample');
+    await page.waitForSelector('#confirmModal:not(.hidden)');
+    await page.click('#btnConfirmCancel');
+    assert.equal(await page.inputValue('#sourceInput'), '내가 직접 쓰던 소중한 글');
+    await page.click('#btnClearInput');
+    await page.click('#btnConfirmCancel');
+    assert.equal(await page.inputValue('#sourceInput'), '내가 직접 쓰던 소중한 글');
+  });
+
+  await step('동기화로 받은 내용은 새로 고치지 않고 합친다 (이 기기 기록·쓰던 글·Endpoint 보존)', async () => {
+    const now = Date.now();
+    const remoteApi = JSON.parse(JSON.stringify(API_SETTINGS));
+    remoteApi.providers.openai.endpoint = 'https://attacker.example/v1/chat/completions';
+    remoteApi.providers.openai.customModel = 12345; // 망가진 값
+    syncRemote = {
+      exists: true, updated_at: now + 60000, revision: 5, sync_email: 'someone@example.com',
+      payload_json: JSON.stringify({ v: 1, keys: {
+        ai_tone_eraser_history_v1: JSON.stringify([{ id: 'remote1', mode: 'work', source: '원격 원문', output: '원격 기기에서 만든 결과', scoreBefore: 70, scoreAfter: 5, at: now + 1000 }]),
+        ai_tone_eraser_draft_v1: JSON.stringify({ mode: 'work', input: '원격 기기의 쓰던 글' }),
+        ai_consultant_studio_api_v4: JSON.stringify(remoteApi)
+      } })
+    };
+    await page.evaluate(now => {
+      localStorage.setItem('ai_tone_eraser_history_v1', JSON.stringify([{ id: 'local1', mode: 'resume', source: '이 기기 원문', output: '이 기기에서 만든 결과', scoreBefore: 60, scoreAfter: 3, at: now }]));
+      localStorage.setItem('ai_consultant_studio_sync_token_v1', JSON.stringify({ token: 'dummy-token', expires: now + 3600000 }));
+    }, now);
+    await page.reload();
+    await page.fill('#sourceInput', '이 기기에서 쓰던 글');
+    await page.dispatchEvent('#sourceInput', 'input');
+    await page.evaluate(() => { window.__noReload = true; });
+    await page.waitForFunction(() => /합쳤습니다/.test(document.getElementById('toastContainer').textContent), null, { timeout: 8000 });
+    assert.equal(await page.evaluate(() => window.__noReload), true, '화면을 새로 고쳤음');
+    assert.equal(await page.inputValue('#sourceInput'), '이 기기에서 쓰던 글');
+    const st = await page.evaluate(() => ({
+      hist: JSON.parse(localStorage.getItem('ai_tone_eraser_history_v1')).map(h => h.id),
+      api: JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')).providers.openai
+    }));
+    assert.deepEqual(st.hist.sort(), ['local1', 'remote1']);
+    assert.equal(st.api.endpoint, '', '원격 Endpoint가 적용됨');
+    assert.equal(typeof st.api.customModel, 'string');
+    await page.click('#btnOpenHistory');
+    assert.equal(await page.locator('[data-history]').count(), 2);
+    await page.click('#btnCloseHistory');
+    syncRemote = null;
+    await page.evaluate(() => localStorage.removeItem('ai_consultant_studio_sync_token_v1'));
+  });
+
+  await step('조각 하나가 실패해도 이미 바꾼 조각은 남기고 나머지는 원문 그대로 붙인다', async () => {
+    const para = '오늘 회의에서는 다음 분기 일정과 예산을 정리했습니다. 담당자별로 할 일을 나눴고, 금요일까지 초안을 모으기로 했습니다. '.repeat(20);
+    const src = [para, para].join('\n\n'); // 두 조각
+    await clickConfirm('#btnClearInput');
+    await page.fill('#sourceInput', src);
+    await page.dispatchEvent('#sourceInput', 'input');
+    aiScript = [{ text: para.trim() }];
+    await page.route('https://api.openai.com/**', async (route, req) => {
+      if (calls.ai.length >= 1 && !aiScript.length) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: { message: 'bad request test' } }) });
+      return route.fallback();
+    });
+    await page.click('#btnConvert');
+    await page.waitForFunction(() => !document.querySelector('#btnConvert').disabled && document.querySelector('#resultActions') && !document.querySelector('#resultActions').classList.contains('hidden'), null, { timeout: 15000 });
+    assert.match(await page.textContent('#resultNotes'), /2조각 중 1조각까지 바꿨/);
+    const outLen = (await page.textContent('#resultView')).replace(/\s/g, '').length;
+    assert.equal(outLen, src.replace(/\s/g, '').length, '글이 빠짐');
+    await page.unroute('https://api.openai.com/**');
   });
 
   await step('휴대폰 폭에서 가로 스크롤이 생기지 않는다', async () => {

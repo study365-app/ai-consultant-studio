@@ -1074,8 +1074,7 @@
         running: false,
         controller: null,
         history: [],
-        hiddenModes: [],
-        reloadAfterRun: false
+        hiddenModes: []
       };
 
       const byId = id => document.getElementById(id);
@@ -1100,6 +1099,21 @@
         } catch (e) {}
       }
 
+      // 다른 기기·서버에서 온 값이 문자열·숫자가 아니면 .trim() 등에서 앱 전체가 멈춘다.
+      function sanitizeProviderCfg(id, c) {
+        const def = getDefaultApiSettings().providers[id];
+        const str = v => (typeof v === 'string' ? v : '');
+        const num = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : d);
+        return {
+          apiKey: str(c.apiKey),
+          model: str(c.model) || def.model,
+          customModel: str(c.customModel),
+          endpoint: str(c.endpoint),
+          temperature: num(c.temperature, def.temperature),
+          maxTokens: num(c.maxTokens, def.maxTokens)
+        };
+      }
+
       function loadApiState() {
         try {
           const p = readJson(STORAGE_KEYS.API_SETTINGS, null);
@@ -1108,7 +1122,7 @@
             state.api.activeProvider = AI_PROVIDERS[p.activeProvider] ? p.activeProvider : 'gemini';
             state.api.persistKeys = typeof p.persistKeys === 'boolean' ? p.persistKeys : true;
             PROVIDER_ORDER.forEach(id => {
-              state.api.providers[id] = Object.assign(def.providers[id], p.providers[id] || {});
+              state.api.providers[id] = sanitizeProviderCfg(id, Object.assign(def.providers[id], p.providers[id] || {}));
             });
           }
         } catch (e) {}
@@ -1119,11 +1133,12 @@
               const cur = state.api.providers[id];
               const s = sess.providers[id];
               if (!cur || !s) return;
-              if (!String(cur.apiKey || '').trim() && String(s.apiKey || '').trim()) cur.apiKey = s.apiKey;
-              if (!String(cur.customModel || '').trim() && String(s.customModel || '').trim()) cur.customModel = s.customModel;
+              if (!String(cur.apiKey || '').trim() && typeof s.apiKey === 'string' && s.apiKey.trim()) cur.apiKey = s.apiKey;
+              if (!String(cur.customModel || '').trim() && typeof s.customModel === 'string' && s.customModel.trim()) cur.customModel = s.customModel;
             });
           }
         } catch (e) {}
+        if (!AI_SPEED_VALUES.includes(state.api.speed)) state.api.speed = DEFAULT_AI_SPEED;
         state.modalSelectedProvider = state.api.activeProvider;
       }
 
@@ -1188,7 +1203,8 @@
           output: x.output,
           scoreBefore: Math.max(0, Math.min(100, Number(x.scoreBefore) || 0)),
           scoreAfter: Math.max(0, Math.min(100, Number(x.scoreAfter) || 0)),
-          at: Number(x.at) || 0
+          at: Number(x.at) || 0,
+          clipped: x.clipped === true
         };
       }
 
@@ -1219,12 +1235,54 @@
         }
       }
 
+      // 동기화가 localStorage를 다른 기기 값으로 바꾼 직후 부른다.
+      // 메모리에는 아직 이 기기의 값이 있으므로, 둘을 합쳐 다시 저장한다(합친 값이 다시 올라간다).
+      function mergeRemoteIntoMemory() {
+        // 기록: id로 합치고, 같은 id면 더 최근(at)인 쪽을 남긴다.
+        const remote = readJson(STORAGE_KEYS.HISTORY, []);
+        const map = new Map();
+        state.history.concat(Array.isArray(remote) ? remote.map(normalizeHistoryEntry).filter(Boolean) : []).forEach(h => {
+          const cur = map.get(h.id);
+          if (!cur || h.at > cur.at) map.set(h.id, h);
+        });
+        state.history = Array.from(map.values()).sort((a, b) => b.at - a.at);
+        saveHistory();
+        renderHistory();
+
+        // 작성 중인 글: 이 기기에서 쓰던 글이 있으면 그대로 두고, 비어 있을 때만 받아 온 글을 쓴다.
+        const rd = readJson(STORAGE_KEYS.DRAFT, null);
+        if (!state.running && !state.input.trim() && rd && typeof rd.input === 'string' && rd.input.trim()) {
+          if (E.MODES[rd.mode]) state.mode = rd.mode;
+          renderModeTabs();
+          setSource(rd.input);
+        }
+        saveDraftNow();
+
+        // AI 설정: 받아 온 값을 쓰되, 이 기기에만 있는 키와 기기별 주소(Endpoint)는 지킨다.
+        // Endpoint를 동기화로 바꾸게 두면, 동기화 값을 바꿀 수 있는 쪽이 키와 글을 다른 서버로 빼돌릴 수 있다.
+        const keep = {};
+        PROVIDER_ORDER.forEach(id => { keep[id] = { apiKey: state.api.providers[id].apiKey, endpoint: state.api.providers[id].endpoint }; });
+        loadApiState();
+        PROVIDER_ORDER.forEach(id => {
+          const cur = state.api.providers[id];
+          if (!String(cur.apiKey || '').trim() && keep[id].apiKey) cur.apiKey = keep[id].apiKey;
+          cur.endpoint = keep[id].endpoint;
+        });
+        saveApiState();
+        syncApiStatusUI();
+
+        let theme = null;
+        try { theme = localStorage.getItem(STORAGE_KEYS.THEME); } catch (e) {}
+        if (theme) applyTheme(theme === 'dark');
+      }
+
       // 오래된 기록부터 빼서 동기화 예산 안에 맞춘다. 가장 최근 기록 하나도 크면 본문을 더 줄여 둔다.
       function fitHistoryBudget(list) {
         let out = list.slice(0, HISTORY_LIMIT);
         while (out.length > 1 && utf8Bytes(JSON.stringify(out)) > HISTORY_SYNC_BYTES) out = out.slice(0, -1);
         if (out.length === 1 && utf8Bytes(JSON.stringify(out)) > HISTORY_SYNC_BYTES) {
-          out = [Object.assign({}, out[0], { source: out[0].source.slice(0, 15000), output: out[0].output.slice(0, 15000) })];
+          const long = out[0].source.length > 15000 || out[0].output.length > 15000;
+          out = [Object.assign({}, out[0], { source: out[0].source.slice(0, 15000), output: out[0].output.slice(0, 15000), clipped: out[0].clipped || long })];
         }
         return out;
       }
@@ -2217,6 +2275,13 @@
         diagTimer = setTimeout(renderDiagnosis, 250);
       }
 
+      // 쓰던 글이 있으면 바꾸기 전에 묻는다(코드로 바꾼 글은 Ctrl+Z로 되돌릴 수 없다).
+      function replaceSource(text, label, after) {
+        const cur = state.input;
+        if (!cur.trim() || cur === text) { setSource(text); if (after) after(); return; }
+        openConfirmModal(label, '지금 입력칸에 있는 글이 지워집니다. 계속할까요?', () => { setSource(text); if (after) after(); });
+      }
+
       function setSource(text) {
         byId('sourceInput').value = text;
         onSourceInput();
@@ -2239,6 +2304,7 @@
         let continued = 0;
         let lastModel = '';
         let fallbackUsed = false;
+        let stillTruncated = false;
         for (let round = 0; round <= MAX_CONTINUATIONS; round++) {
           const base = acc;
           const res = await callAIProvider({
@@ -2255,13 +2321,13 @@
           const piece = stripTruncatedNote(String(res.text || ''));
           acc = round ? E.joinContinuation(acc, piece) : piece;
           if (!res.truncated) break;
-          if (round === MAX_CONTINUATIONS) break;
+          if (round === MAX_CONTINUATIONS) { stillTruncated = true; break; }
           continued++;
           setStatus(`${label || ''} 답이 길어 잘렸습니다. 이어서 쓰는 중... (${continued}/${MAX_CONTINUATIONS})`);
           messages.push({ role: 'assistant', content: piece });
           messages.push({ role: 'user', content: E.continuePrompt() });
         }
-        return { text: acc, continued, model: lastModel, fallbackUsed };
+        return { text: acc, continued, model: lastModel, fallbackUsed, stillTruncated };
       }
 
       async function convertChunk(chunk, index, total, onLive) {
@@ -2278,7 +2344,7 @@
           const res = await callWithContinuation(sys, prompt, onLive, label);
           const text = E.cleanOutput(res.text);
           const guard = E.guardCheck(chunk, text, state.mode);
-          const cand = { text, guard, continued: res.continued, retried: attempt > 0, model: res.model, fallbackUsed: res.fallbackUsed };
+          const cand = { text, guard, continued: res.continued, stillTruncated: res.stillTruncated, retried: attempt > 0, model: res.model, fallbackUsed: res.fallbackUsed };
           if (!best || guardRank(cand.guard) < guardRank(best.guard)) best = cand;
           if (guard.ok) break;
           retryReasons = guard.reasons;
@@ -2315,10 +2381,7 @@
         byId('btnStop').classList.toggle('hidden', !on);
         byId('btnConvert').textContent = on ? '바꾸는 중...' : '✨ 딸깍, 사람 말투로';
         if (!on) setStatus('');
-        if (!on && state.reloadAfterRun) {
-          state.reloadAfterRun = false;
-          setTimeout(() => { try { location.reload(); } catch (e) {} }, 1500);
-        }
+
       }
 
       function ensureProviderReady() {
@@ -2371,6 +2434,7 @@
             outs.push(lead + r.text + trail);
             model = r.model || model;
             fallbackUsed = fallbackUsed || r.fallbackUsed;
+            if (r.stillTruncated) notes.push({ kind: 'warn', text: `${chunks.length > 1 ? `${i + 1}번째 조각: ` : ''}${MAX_CONTINUATIONS}번 이어 써도 답이 끝나지 않았습니다. 끝부분이 빠졌을 수 있습니다.` });
             if (r.continued) notes.push({ kind: 'info', text: `${chunks.length > 1 ? `${i + 1}번째 조각: ` : ''}답이 길어 ${r.continued}번 자동으로 이어 썼습니다.` });
             if (!r.guard.ok) {
               const g = r.guard;
@@ -2393,13 +2457,28 @@
           showToast(`AI 티 점수 ${before.score} → ${after.score}`, 'success');
         } catch (err) {
           const partial = live.textContent;
+          const aborted = err && err.name === 'AbortError';
+          const message = String((err && err.message) || err || '알 수 없는 오류가 발생했습니다.');
+          const doneCount = outs.filter(o => o.trim()).length;
           state.result = null;
-          renderResult();
-          if (err && err.name === 'AbortError') {
-            showToast('변환을 멈췄습니다.', 'info');
-            if (partial) renderPlainResult(partial, '멈추기 전까지 받은 글입니다. 끝까지 바뀌지 않았습니다.');
+          if (chunks.length > 1 && doneCount) {
+            // 이미 바꾼 조각은 살리고, 남은 조각은 원문 그대로 이어 붙여 글이 빠지지 않게 한다.
+            const output = (outs.join('') + chunks.slice(outs.length).join('')).replace(/^\s+|\s+$/g, '');
+            notes.unshift({ kind: 'warn', text: `${chunks.length}조각 중 ${outs.length}조각까지 바꿨고, ${outs.length + 1}번째 조각부터는 ${aborted ? '멈춰서' : '오류로'} 원문 그대로 붙였습니다.${aborted ? '' : ` (${message})`}` });
+            const before = E.detect(source);
+            state.result = { id: 'r_' + Date.now(), mode, source, output, scoreBefore: before.score, scoreAfter: 0, notes, model, at: Date.now() };
+            state.view = 'clean';
+            pushHistory(state.result);
+            renderResult();
+            showToast(aborted ? '멈췄습니다. 바꾼 부분까지 보여 드립니다.' : '일부만 바꿨습니다. 아래 안내를 확인해 주세요.', 'info');
           } else {
-            renderError(String((err && err.message) || err || '알 수 없는 오류가 발생했습니다.'));
+            renderResult();
+            if (aborted) {
+              showToast('변환을 멈췄습니다.', 'info');
+              if (partial) renderPlainResult(partial, '멈추기 전까지 받은 글입니다. 끝까지 바뀌지 않았습니다.');
+            } else {
+              renderError(message);
+            }
           }
         } finally {
           state.controller = null;
@@ -2514,6 +2593,8 @@
             // 조사가 빠지거나 문장이 반 넘게 줄어든 교체는 버린다
             const g = E.guardCheck(s.text, f.text, r.mode);
             if (E.countChars(s.text) >= 20 && (g.ratio < 0.5 || g.particleDrop > 0.4)) return;
+            // 번호가 밀려 다른 문장의 답이 들어오면 겹치는 낱말이 거의 없다. 그런 교체는 버린다.
+            if (E.countChars(s.text) >= 8 && E.similarity(s.text, f.text) < 0.3) return;
             fixes.push({ start: s.start, end: s.end, text: f.text });
           });
           if (!fixes.length) throw new Error('AI 답을 문장별로 읽지 못했습니다. 한 번 더 눌러 주세요.');
@@ -2546,7 +2627,8 @@
       function clip(text) { return String(text || '').slice(0, HISTORY_TEXT_LIMIT); }
 
       function pushHistory(r) {
-        state.history = [{ id: r.id, mode: r.mode, source: clip(r.source), output: clip(r.output), scoreBefore: r.scoreBefore, scoreAfter: r.scoreAfter, at: r.at }]
+        const clipped = r.source.length > HISTORY_TEXT_LIMIT || r.output.length > HISTORY_TEXT_LIMIT;
+        state.history = [{ id: r.id, mode: r.mode, source: clip(r.source), output: clip(r.output), scoreBefore: r.scoreBefore, scoreAfter: r.scoreAfter, at: r.at, clipped }]
           .concat(state.history.filter(h => h.id !== r.id)).slice(0, HISTORY_LIMIT);
         saveHistory();
         renderHistory();
@@ -2554,7 +2636,7 @@
 
       function updateHistory(r) {
         const h = state.history.find(x => x.id === r.id);
-        if (h) { h.output = clip(r.output); h.scoreAfter = E.detect(r.output).score; saveHistory(); renderHistory(); }
+        if (h) { h.output = clip(r.output); h.clipped = h.clipped || r.output.length > HISTORY_TEXT_LIMIT; h.scoreAfter = E.detect(r.output).score; saveHistory(); renderHistory(); }
       }
 
       function renderHistory() {
@@ -2577,13 +2659,16 @@
       function loadHistory(id) {
         const h = state.history.find(x => x.id === id);
         if (!h || state.running) return;
-        if (E.MODES[h.mode]) state.mode = h.mode;
-        renderModeTabs();
-        setSource(h.source || '');
-        state.result = { id: h.id, mode: h.mode, source: h.source, output: h.output, scoreBefore: E.detect(h.source).score, scoreAfter: 0, notes: [], at: h.at };
-        state.view = 'clean';
-        renderResult();
         closeHistory();
+        replaceSource(h.source, '기록 불러오기', () => {
+          if (E.MODES[h.mode]) state.mode = h.mode;
+          renderModeTabs();
+          saveDraftSoon();
+          const notes = h.clipped ? [{ kind: 'warn', text: '글이 길어 기록에는 앞부분만 남아 있습니다. 전체 글은 변환한 직후 화면에서 복사해 두세요.' }] : [];
+          state.result = { id: h.id, mode: h.mode, source: h.source, output: h.output, scoreBefore: E.detect(h.source).score, scoreAfter: 0, notes, at: h.at };
+          state.view = 'clean';
+          renderResult();
+        });
       }
 
       function openHistory() {
@@ -2630,8 +2715,8 @@
       // =========================================================================
       function bindEvents() {
         on('sourceInput', 'input', onSourceInput);
-        on('btnSample', 'click', () => setSource(E.SAMPLES[state.mode]));
-        on('btnClearInput', 'click', () => { setSource(''); byId('sourceInput').focus(); });
+        on('btnSample', 'click', () => replaceSource(E.SAMPLES[state.mode], '예시 글 넣기'));
+        on('btnClearInput', 'click', () => replaceSource('', '입력칸 지우기', () => byId('sourceInput').focus()));
         on('btnConvert', 'click', runConvert);
         on('btnStop', 'click', stopRunning);
         on('btnCopyPrompt', 'click', copyConvertPrompt);
@@ -2646,8 +2731,11 @@
         on('btnPolishAgain', 'click', polishRemaining);
         on('btnUseAsSource', 'click', () => {
           if (!state.result) return;
-          setSource(state.result.output);
-          showToast('수정본을 원문 칸에 넣었습니다. 진단을 다시 확인해 보세요.', 'info');
+          const out = state.result.output;
+          const go = () => { setSource(out); showToast('수정본을 원문 칸에 넣었습니다. 진단을 다시 확인해 보세요.', 'info'); };
+          // 지금 결과의 원문과 같은 글이면 묻지 않는다(바로 이어 다듬는 흐름)
+          if (state.input === state.result.source) go();
+          else replaceSource(out, '수정본을 원문 칸으로', () => showToast('수정본을 원문 칸에 넣었습니다.', 'info'));
         });
 
         on('btnOpenHistory', 'click', openHistory);
@@ -2818,24 +2906,25 @@
         try { savedTheme = localStorage.getItem(STORAGE_KEYS.THEME); } catch (e) {}
         applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-        loadApiState();
-        migrateApiSettings();
-        loadDraft();
-
-        bindEvents();
-        bindApiEvents();
-        renderModeTabs();
-        byId('sourceInput').value = state.input;
-        onSourceInput();
-        clearTimeout(diagTimer);
-        renderDiagnosis();
-        renderResult();
-        renderHistory();
-        syncApiStatusUI();
+        // 한 단계가 실패해도(망가진 저장값 등) 나머지, 특히 동기화·의견 보내기는 살아 있게 한다.
+        const safe = (name, fn) => { try { fn(); } catch (e) { console.error(`초기화 실패(${name}):`, e); } };
+        safe('api', () => { loadApiState(); migrateApiSettings(); });
+        safe('draft', loadDraft);
+        safe('events', () => { bindEvents(); bindApiEvents(); });
+        safe('render', () => {
+          renderModeTabs();
+          byId('sourceInput').value = state.input;
+          onSourceInput();
+          clearTimeout(diagTimer);
+          renderDiagnosis();
+          renderResult();
+          renderHistory();
+          syncApiStatusUI();
+        });
         // 어드민 공지·탭 설정 + 개선 의견
-        initStudioRemoteAndFeedback();
+        safe('remote', initStudioRemoteAndFeedback);
         // ☁️ 기기 간 동기화
-        initStudioCloudSync();
+        safe('sync', initStudioCloudSync);
       }
 
     // =========================================================================
@@ -3065,14 +3154,10 @@
             try { done = String(sessionStorage.getItem('studio_sync_applied') || ''); } catch (e) { done = ''; }
             if (stamp && done === stamp) return;
             try { sessionStorage.setItem('studio_sync_applied', stamp); } catch (e) {}
-            if (state.running) {
-              // 변환 중에 새로 고치면 결과가 사라지므로, 끝난 뒤에 새로 고친다.
-              state.reloadAfterRun = true;
-              showToast('다른 기기의 최신 작업을 받아 왔습니다. 지금 변환이 끝나면 화면을 새로 고칩니다.', 'info');
-              return;
-            }
-            showToast('다른 기기의 최신 작업을 받아 왔습니다. 화면을 새로 고칩니다.', 'success');
-            setTimeout(function () { try { location.reload(); } catch (e) {} }, 800);
+            // 새로 고치지 않고 이 기기의 작업과 합친다. (새로 고치면 화면의 결과와
+            // 아직 올리지 못한 이 기기의 기록·작성 중인 글이 사라진다)
+            try { mergeRemoteIntoMemory(); } catch (e) { console.warn('동기화 합치기 실패:', e); }
+            showToast('다른 기기의 작업 기록을 받아 와 합쳤습니다.', 'success');
           }
         });
       } catch (e) {
