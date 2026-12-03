@@ -1,0 +1,267 @@
+// 브라우저 시나리오 테스트 (가짜 AI·어드민 서버를 붙여 실제 화면을 눌러 봅니다)
+// 실행: node tests/e2e.cjs
+//   TAILWIND_CSS=<미리 만든 tailwind css 경로>  (CDN에 닿지 않는 환경에서 화면 모양까지 맞출 때, 선택)
+//   SCREENSHOT_DIR=<폴더>                       (스크린샷을 남길 때, 선택)
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert/strict');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+const TAILWIND_CSS = process.env.TAILWIND_CSS && fs.existsSync(process.env.TAILWIND_CSS) ? fs.readFileSync(process.env.TAILWIND_CSS, 'utf8') : '';
+const SHOT_DIR = process.env.SCREENSHOT_DIR || '';
+
+function serve() {
+  return new Promise(resolve => {
+    const server = http.createServer((req, res) => {
+      const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
+      const file = path.join(ROOT, rel);
+      if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+// OpenAI 호환 스트리밍 응답
+function sse(text, finish = 'stop') {
+  const pieces = text.match(/[\s\S]{1,40}/g) || [''];
+  const lines = pieces.map((p, i) => 'data: ' + JSON.stringify({ choices: [{ delta: { content: p }, finish_reason: i === pieces.length - 1 ? finish : null }] }) + '\n\n');
+  return lines.join('') + 'data: [DONE]\n\n';
+}
+
+const API_SETTINGS = {
+  activeProvider: 'openai', persistKeys: true, schema: 7, speed: 'fast',
+  providers: { openai: { apiKey: 'sk-test-dummy', model: 'gpt-6.2-sol', customModel: '', endpoint: '', temperature: 0.7, maxTokens: 32768 } }
+};
+
+const HUMAN_RESUME = '대학 때 여러 프로젝트를 하면서 문제를 쪼개 푸는 법을 배웠습니다. 교내 창업 동아리에서는 마케팅 팀장을 맡아 SNS 캠페인을 기획했고, 팀이 자리 잡는 데 힘을 보탰습니다.\n\n고객 데이터를 들여다보면서 숫자 뒤에 있는 이유를 찾는 일이 중요하다는 걸 알게 됐습니다. 이때 경험이 마케터를 꿈꾸게 된 출발점입니다.\n\n말로 설명하고 설득하는 일을 좋아합니다. 입사하면 맡은 캠페인의 성과를 숫자로 보여 드리겠습니다.';
+
+async function main() {
+  const server = await serve();
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+
+  const calls = { ai: [], feedback: [], config: 0, sync: 0 };
+  let aiScript = []; // 차례대로 돌려줄 AI 응답 [{ text, finish }]
+
+  await context.route('https://cdn.tailwindcss.com/**', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `window.tailwind = {}; (function(){ var s=document.createElement('style'); s.textContent=${JSON.stringify(TAILWIND_CSS || '.hidden{display:none!important}')}; document.head.appendChild(s); })();`
+  }));
+  await context.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await context.route('https://api.openai.com/**', async route => {
+    const body = JSON.parse(route.request().postData() || '{}');
+    calls.ai.push(body);
+    const next = aiScript.shift() || { text: '(테스트 응답 없음)' };
+    await route.fulfill({ status: 200, contentType: 'text/event-stream', body: sse(next.text, next.finish) });
+  });
+  await context.route('https://yoonlab-oauth.*.workers.dev/**', async route => {
+    const url = route.request().url();
+    if (url.includes('/api/config')) {
+      calls.config++;
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ config: { banner: { enabled: true, text: '테스트 공지입니다' }, hidden_menus: ['jobs'] } }) });
+    }
+    if (url.includes('/api/feedback')) {
+      calls.feedback.push(JSON.parse(route.request().postData() || '{}'));
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+    }
+    calls.sync++;
+    return route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
+  });
+
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+
+  const step = async (name, fn) => {
+    try { await fn(); console.log('ok   ', name); }
+    catch (e) { console.log('FAIL ', name, '\n     ', e.message); process.exitCode = 1; }
+  };
+
+  // ---------------------------------------------------------------- 키 없이
+  await page.goto(base);
+  await step('첫 화면: 3개 용도 탭, 어드민 공지, 콘솔 오류 없음', async () => {
+    await page.waitForSelector('[data-mode]');
+    const tabs = await page.$$eval('[data-mode]', els => els.map(e => e.textContent.trim()));
+    assert.deepEqual(tabs, ['💼 이력서·자소서', '📧 회사 메일·보고서', '✍️ 블로그·SNS']);
+    await page.waitForSelector('#remoteNotice:not(.hidden)');
+    assert.equal(await page.textContent('#remoteNoticeText'), '테스트 공지입니다');
+    assert.equal(calls.config, 1);
+    assert.equal(await page.locator('text=채용공고').count(), 0, '커리어 메뉴가 남아 있음');
+  });
+
+  await step('예시 체험: 진단 점수·유형 칩·하이라이트 표시', async () => {
+    await page.click('#btnSample');
+    const score = Number(await page.textContent('#diagScore'));
+    assert.ok(score >= 60, `score ${score}`);
+    assert.ok(await page.locator('#diagView mark.ai-dash').count() >= 1);
+    assert.ok(await page.locator('#diagView mark.ai-contribution').count() >= 1);
+    assert.match(await page.textContent('#diagChips'), /긴 하이픈/);
+    if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, '1-diagnosis.png'), fullPage: true });
+  });
+
+  await step('키 없이 딸깍 → AI 설정 창이 열리고 AI는 호출하지 않음', async () => {
+    await page.click('#btnConvert');
+    await page.waitForSelector('#apiModal:not(.hidden)');
+    assert.equal(calls.ai.length, 0);
+    await page.click('#btnDoneApiModal');
+  });
+
+  await step('작업 중인 글은 새로고침해도 남는다', async () => {
+    await page.waitForTimeout(700);
+    await page.reload();
+    assert.match(await page.inputValue('#sourceInput'), /창업 동아리/);
+  });
+
+  // ---------------------------------------------------------------- 키 넣고
+  await page.evaluate(s => localStorage.setItem('ai_consultant_studio_api_v4', JSON.stringify(s)), API_SETTINGS);
+  await page.reload();
+
+  await step('딸깍 변환: 이력서 문체 프롬프트, 결과·점수 하락, 기록 저장', async () => {
+    aiScript = [{ text: HUMAN_RESUME }];
+    await page.click('#btnConvert');
+    await page.waitForSelector('#resultActions:not(.hidden)');
+    const req = calls.ai[0];
+    assert.match(req.messages[0].content, /이력서·자소서/);
+    assert.match(req.messages[0].content, /긴 하이픈/);
+    assert.match(req.messages[1].content, /진단에서 찾은 AI 티 구간/);
+    assert.match(await page.textContent('#resultScores'), /AI 티 \d+ → \d+/);
+    const [before, after] = (await page.textContent('#resultScores')).match(/\d+/g).map(Number);
+    assert.ok(after < before, `${before} → ${after}`);
+    assert.match(await page.textContent('#resultView'), /문제를 쪼개 푸는 법/);
+    const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('ai_tone_eraser_history_v1')));
+    assert.equal(hist.length, 1);
+    assert.equal(hist[0].mode, 'resume');
+  });
+
+  await step('원클릭 복사: 수정본 전체가 클립보드에 들어간다', async () => {
+    await page.click('#btnCopyResult');
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), HUMAN_RESUME);
+  });
+
+  await step('원문 vs 수정본 비교 · 바뀐 곳 보기', async () => {
+    await page.click('[data-view="side"]');
+    assert.ok(await page.locator('#resultView del.diff-del').count() > 0);
+    assert.ok(await page.locator('#resultView ins.diff-add').count() > 0);
+    assert.match(await page.textContent('#resultView'), /원문[\s\S]*수정본/);
+    if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, '2-compare.png'), fullPage: true });
+    await page.click('[data-view="diff"]');
+    assert.ok(await page.locator('#resultView del.diff-del').count() > 0);
+    await page.click('[data-view="clean"]');
+  });
+
+  await step('분량 가드: 요약해서 줄인 답은 이유를 붙여 다시 요청한다', async () => {
+    await page.click('[data-mode="work"]');
+    await page.click('#btnSample');
+    const n = calls.ai.length;
+    aiScript = [
+      { text: '3분기 가입자가 18% 늘었습니다. 회의는 화요일입니다.' },
+      { text: '팀장님, 3분기 프로모션 결과를 공유드립니다.\n\n이번 캠페인으로 신규 가입자가 전 분기보다 18% 늘었습니다. 브랜드를 알리는 데도 효과가 있었다고 봅니다.\n\n신규 가입자 18% 증가, 재구매율 6%p 상승, 광고비 12% 절감이 주요 결과입니다.\n\n다음 분기 전략은 데이터를 보고 세우려 합니다. 관련 회의는 다음 주 화요일에 잡겠습니다.\n\n궁금하신 점은 편하게 말씀 주세요.' }
+    ];
+    await page.click('#btnConvert');
+    await page.waitForFunction(() => !document.querySelector('#btnConvert').disabled && document.querySelector('#resultScores').textContent);
+    assert.equal(calls.ai.length - n, 2, '재요청이 없었음');
+    assert.match(calls.ai[n].messages[0].content, /회사 메일·보고서/);
+    assert.match(calls.ai[n + 1].messages[1].content, /너무 짧았습니다/);
+    assert.match(await page.textContent('#resultView'), /재구매율 6%p/);
+    assert.match(await page.textContent('#resultNotes'), /다시 받았습니다/);
+  });
+
+  await step('자동 이어 쓰기: Max Tokens에서 잘리면 끊긴 곳부터 이어 붙인다', async () => {
+    await page.click('[data-mode="sns"]');
+    await page.click('#btnSample');
+    const n = calls.ai.length;
+    aiScript = [
+      { text: '성수동에 새로 생긴 브런치 카페에 다녀왔어요. 메뉴가 많고 인테리어가 예뻐서 그런지 사람이 꽤 많더라고요.\n\n시그니처라는 리코타 팬케이크를 시켰는데, 폭신한 반죽에 새콤한 베리 소스가', finish: 'length' },
+      { text: '베리 소스가 잘 어울렸어요. 창가 자리는 햇빛이 잘 들어서 사진도 잘 나왔어요.\n\n직원분들도 친절했어요. 맛도 분위기도 괜찮아서 주말 데이트 코스로 추천해요.\n\n#성수카페 #브런치맛집' }
+    ];
+    await page.click('#btnConvert');
+    await page.waitForFunction(() => !document.querySelector('#btnConvert').disabled && document.querySelector('#resultScores').textContent);
+    assert.equal(calls.ai.length - n, 2);
+    const cont = calls.ai[n + 1].messages;
+    assert.equal(cont[cont.length - 2].role, 'assistant');
+    assert.match(cont[cont.length - 1].content, /이어서 써 주세요/);
+    const out = await page.textContent('#resultView');
+    assert.match(out, /새콤한 베리 소스가 잘 어울렸어요/);
+    assert.equal((out.match(/베리 소스가/g) || []).length, 1, '겹친 부분이 두 번 들어감');
+    assert.match(await page.textContent('#resultNotes'), /자동으로 이어 썼습니다/);
+  });
+
+  await step('남은 티 한 번 더 잡기: 표시된 문장만 바꾸고 나머지는 그대로', async () => {
+    await page.click('[data-mode="resume"]');
+    await page.fill('#sourceInput', '저는 문제를 끝까지 파고드는 편입니다. 혁신적인 아이디어로 팀에 기여했습니다.');
+    await page.dispatchEvent('#sourceInput', 'input');
+    aiScript = [{ text: '저는 문제를 끝까지 파고드는 편입니다. 또한 회의 방식을 바꿔 준비 시간을 줄였습니다. 동료들과 자주 이야기합니다.' }];
+    await page.click('#btnConvert');
+    await page.waitForSelector('#resultActions:not(.hidden)');
+    assert.equal(await page.isDisabled('#btnPolishAgain'), false);
+    const n = calls.ai.length;
+    aiScript = [{ text: '[{"id":1,"text":"회의 방식을 바꿔 준비 시간을 줄였습니다."}]' }];
+    await page.click('#btnPolishAgain');
+    await page.waitForFunction(() => /다시 다듬었습니다/.test(document.querySelector('#resultNotes').textContent));
+    assert.match(calls.ai[n].messages[1].content, /JSON 배열만/);
+    assert.equal(await page.textContent('#resultView'), '저는 문제를 끝까지 파고드는 편입니다. 회의 방식을 바꿔 준비 시간을 줄였습니다. 동료들과 자주 이야기합니다.');
+  });
+
+  await step('기록 서랍에서 이전 작업을 다시 연다', async () => {
+    await page.click('#btnOpenHistory');
+    const items = page.locator('[data-history]');
+    assert.ok(await items.count() >= 4);
+    await items.last().click();
+    assert.match(await page.inputValue('#sourceInput'), /창업 동아리/);
+    assert.match(await page.textContent('#resultView'), /문제를 쪼개 푸는 법/);
+    assert.equal(await page.getAttribute('[data-mode="resume"]', 'aria-selected'), 'true');
+  });
+
+  await step('개선 의견: 앱 이름 career로 /api/feedback에 보낸다', async () => {
+    await page.click('#btnHeaderFeedback');
+    await page.fill('#feedbackMessage', '테스트 의견');
+    await page.click('#btnFeedbackSend');
+    await page.waitForSelector('#feedbackModal.hidden', { state: 'attached' });
+    assert.equal(calls.feedback.length, 1);
+    assert.equal(calls.feedback[0].app_name, 'career');
+    assert.equal(calls.feedback[0].message, '테스트 의견');
+  });
+
+  await step('동기화 카드: 로그인 전이면 서버를 부르지 않고 Google 로그인 버튼을 보인다', async () => {
+    await page.click('#btnOpenSettings');
+    await page.waitForSelector('#settingsModal:not(.hidden)');
+    assert.match(await page.textContent('#cloudSyncBody'), /Google 로그인/);
+    assert.equal(calls.sync, 0);
+    if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, '3-settings.png') });
+    await page.keyboard.press('Escape');
+    assert.ok(await page.isHidden('#settingsModal'));
+  });
+
+  await step('동기화 목록: 새 작업 키와 예전 커리어 저장값이 함께 들어간다', async () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.match(html, /const CLOUD_SYNC_APP = 'career-studio'/);
+    assert.match(html, /STORAGE_KEYS\.DRAFT, STORAGE_KEYS\.HISTORY/);
+    assert.match(html, /ai_consultant_studio_resumes_v3/);
+  });
+
+  await step('휴대폰 폭에서 가로 스크롤이 생기지 않는다', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 1, `overflow ${over}px`);
+    if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, '4-mobile.png'), fullPage: true });
+  });
+
+  await step('콘솔·페이지 오류 없음', async () => {
+    assert.deepEqual(errors, []);
+  });
+
+  await browser.close();
+  server.close();
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
