@@ -176,7 +176,7 @@
   </main>
 
   <footer class="max-w-6xl mx-auto px-4 pb-10 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
-    붙여 넣은 글과 AI 키는 이 브라우저에만 저장됩니다. 변환할 때만 내가 고른 AI 서버로 직접 보내고, 이 서비스의 서버를 거치지 않습니다. <button id="btnOpenChangelog" type="button" class="underline">업데이트 이력</button>
+    붙여 넣은 글과 AI 키는 이 브라우저에 저장되고, 변환할 때는 내가 고른 AI 서버로 직접 보냅니다. Google 계정으로 기기 간 동기화를 켜면 작업 중인 글·작업 기록·AI 설정이 동기화 서버에도 저장됩니다. API 키는 AI 설정에서 따로 켠 경우에만 함께 저장됩니다. <button id="btnOpenChangelog" type="button" class="underline">업데이트 이력</button>
   </footer>
 
   <!-- 기록 서랍 -->
@@ -1033,7 +1033,7 @@
       // 2. 상태 · 저장
       // =========================================================================
       const state = {
-        api: Object.assign(getDefaultApiSettings(), { syncKeys: false }),
+        api: Object.assign(getDefaultApiSettings(), { syncKeys: false, keysClearedAt: 0 }),
         modalSelectedProvider: 'gemini',
         confirmCallback: null,
         mode: 'resume',
@@ -1066,13 +1066,22 @@
         try {
           const toSave = JSON.parse(JSON.stringify(state.api));
           toSave.syncKeys = !!state.api.syncKeys;
+          toSave.keysClearedAt = Number(state.api.keysClearedAt) || 0;
+          // 키 저장 여부는 기기마다 다르다(공용 PC에서 끄면 다른 기기의 키까지 지워지면 안 된다).
+          delete toSave.persistKeys;
           const keys = {};
           Object.keys(toSave.providers).forEach(k => {
             if (state.api.persistKeys && toSave.providers[k].apiKey) keys[k] = toSave.providers[k].apiKey;
             if (!state.api.persistKeys || !state.api.syncKeys) toSave.providers[k].apiKey = '';
           });
+          // updatedAt은 키가 실제로 바뀔 때만 갱신한다(다른 기기의 [모든 키 초기화]보다 오래된 키인지 가리는 데 쓴다).
+          const prev = readJson(API_KEYS_LOCAL_KEY, null) || {};
+          const changed = JSON.stringify(prev.keys || {}) !== JSON.stringify(keys);
           localStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(toSave));
-          localStorage.setItem(API_KEYS_LOCAL_KEY, JSON.stringify({ keys }));
+          localStorage.setItem(API_KEYS_LOCAL_KEY, JSON.stringify({
+            keys, persistKeys: !!state.api.persistKeys,
+            updatedAt: changed ? Date.now() : (Number(prev.updatedAt) || 0)
+          }));
           sessionStorage.setItem(STORAGE_KEYS.API_SETTINGS, JSON.stringify(state.api));
         } catch (e) {}
       }
@@ -1093,40 +1102,56 @@
       }
 
       function loadApiState() {
+        let p = null;
         try {
-          const p = readJson(STORAGE_KEYS.API_SETTINGS, null);
+          p = readJson(STORAGE_KEYS.API_SETTINGS, null);
           const def = getDefaultApiSettings();
           if (p && p.providers) {
             state.api.activeProvider = AI_PROVIDERS[p.activeProvider] ? p.activeProvider : 'gemini';
-            state.api.persistKeys = typeof p.persistKeys === 'boolean' ? p.persistKeys : true;
+            // persistKeys는 이제 기기마다 따로 둔다(아래 이 기기 저장소). 예전 값은 처음 한 번만 이어받는다.
+            if (typeof p.persistKeys === 'boolean') state.api.persistKeys = p.persistKeys;
             state.api.syncKeys = p.syncKeys === true;
+            state.api.keysClearedAt = Number(p.keysClearedAt) || 0;
             PROVIDER_ORDER.forEach(id => {
               state.api.providers[id] = sanitizeProviderCfg(id, Object.assign(def.providers[id], p.providers[id] || {}));
             });
           }
         } catch (e) {}
-        try {
-          const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS) || 'null');
-          if (sess && sess.providers) {
-            PROVIDER_ORDER.forEach(id => {
-              const cur = state.api.providers[id];
-              const s = sess.providers[id];
-              if (!cur || !s) return;
-              if (!String(cur.apiKey || '').trim() && typeof s.apiKey === 'string' && s.apiKey.trim()) cur.apiKey = s.apiKey;
-              if (!String(cur.customModel || '').trim() && typeof s.customModel === 'string' && s.customModel.trim()) cur.customModel = s.customModel;
-            });
-          }
-        } catch (e) {}
-        // 이 기기에만 둔 키. 동기화로 온 키보다 이 기기의 키를 먼저 쓴다.
-        try {
-          const local = readJson(API_KEYS_LOCAL_KEY, null);
-          if (local && typeof local === 'object') {
-            const keys = local.keys && typeof local.keys === 'object' ? local.keys : {};
-            PROVIDER_ORDER.forEach(id => {
-              if (typeof keys[id] === 'string' && keys[id].trim()) state.api.providers[id].apiKey = keys[id];
-            });
-          }
-        } catch (e) {}
+
+        // 이 기기에만 둔 키와 저장 여부.
+        //  · 키 동기화가 꺼져 있으면: 이 기기의 키를 쓴다(동기화본에는 키가 없다. 예전 버전 값이면 이어받는다).
+        //  · 켜져 있으면: 동기화본의 키가 우선이다(다른 기기에서 바꾼 키가 퍼지게).
+        //    동기화본에 없는 키만 이 기기 키로 채우되, 다른 기기가 [모든 키 초기화]를 한 뒤라면 채우지 않는다.
+        let local = null;
+        try { local = readJson(API_KEYS_LOCAL_KEY, null); } catch (e) { local = null; }
+        if (local && typeof local === 'object') {
+          if (typeof local.persistKeys === 'boolean') state.api.persistKeys = local.persistKeys;
+          const keys = local.keys && typeof local.keys === 'object' ? local.keys : {};
+          const stale = state.api.syncKeys && state.api.keysClearedAt > (Number(local.updatedAt) || 0);
+          PROVIDER_ORDER.forEach(id => {
+            const cur = state.api.providers[id];
+            const mine = typeof keys[id] === 'string' ? keys[id].trim() : '';
+            if (!mine || stale) return;
+            if (state.api.syncKeys && String(cur.apiKey || '').trim()) return;
+            cur.apiKey = mine;
+          });
+        }
+
+        // 키를 브라우저에 저장하지 않거나(공용 PC) 저장소를 못 쓰는 경우에만, 같은 탭의 sessionStorage 사본에서 되살린다.
+        if (!state.api.persistKeys || !local) {
+          try {
+            const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.API_SETTINGS) || 'null');
+            if (sess && sess.providers) {
+              PROVIDER_ORDER.forEach(id => {
+                const cur = state.api.providers[id];
+                const sv = sess.providers[id];
+                if (!cur || !sv) return;
+                if (!String(cur.apiKey || '').trim() && typeof sv.apiKey === 'string' && sv.apiKey.trim()) cur.apiKey = sv.apiKey;
+                if (!String(cur.customModel || '').trim() && typeof sv.customModel === 'string' && sv.customModel.trim()) cur.customModel = sv.customModel;
+              });
+            }
+          } catch (e) {}
+        }
         if (!AI_SPEED_VALUES.includes(state.api.speed)) state.api.speed = DEFAULT_AI_SPEED;
         state.modalSelectedProvider = state.api.activeProvider;
       }
@@ -1254,7 +1279,9 @@
         loadApiState();
         PROVIDER_ORDER.forEach(id => {
           const cur = state.api.providers[id];
-          if (!String(cur.apiKey || '').trim() && keep[id].apiKey) cur.apiKey = keep[id].apiKey;
+          // 키 동기화가 꺼져 있으면 키는 기기마다 따로이므로 이 기기 값을 지킨다.
+          // 켜져 있으면 loadApiState가 정한 값(동기화본 우선, 초기화 반영)을 그대로 쓴다.
+          if (!state.api.syncKeys && !String(cur.apiKey || '').trim() && keep[id].apiKey) cur.apiKey = keep[id].apiKey;
           cur.endpoint = keep[id].endpoint;
         });
         saveApiState();
@@ -2168,6 +2195,8 @@
         });
         on('btnClearAllApiKeys', 'click', () => openConfirmModal('API 키 초기화', '등록된 모든 API 키를 삭제합니다. 계속할까요?', () => {
           PROVIDER_ORDER.forEach(id => { state.api.providers[id].apiKey = ''; });
+          // 키 동기화를 켠 다른 기기가 자기 키를 다시 올리지 않도록 초기화 시각을 남긴다.
+          state.api.keysClearedAt = Date.now();
           saveApiState(); syncApiStatusUI(); renderApiModal();
           showToast('모든 API 키를 삭제했습니다.', 'success');
         }));
@@ -3052,8 +3081,8 @@
       const note = document.createElement('p');
       note.className = 'text-xs text-slate-500 dark:text-slate-400 leading-relaxed';
       note.textContent = account
-        ? account + ' 계정으로 동기화합니다. 같은 구글 계정으로 아이폰·PC 어디서든 열면 작업 기록과 AI 설정이 그대로 이어집니다.'
-        : 'Google 계정으로 한 번 로그인하면 아이폰과 PC가 같은 AI 설정·작업 중인 글·작업 기록으로 이어집니다. 아래 [Google 로그인] 버튼만 누르면 됩니다.';
+        ? account + ' 계정으로 동기화합니다. 같은 구글 계정으로 아이폰·PC 어디서든 열면 작업 기록과 AI 설정이 그대로 이어집니다. (API 키는 AI 설정에서 켠 경우에만)'
+        : 'Google 계정으로 한 번 로그인하면 아이폰과 PC가 같은 AI 설정·작업 중인 글·작업 기록으로 이어집니다. API 키는 AI 설정에서 [API 키도 다른 기기와 동기화]를 켠 경우에만 함께 이어집니다. 아래 [Google 로그인] 버튼만 누르면 됩니다.';
       body.appendChild(note);
 
       const stateLine = document.createElement('p');

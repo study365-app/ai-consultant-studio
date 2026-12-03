@@ -415,6 +415,63 @@ async function main() {
     await page.evaluate(() => localStorage.removeItem('ai_consultant_studio_sync_token_v1'));
   });
 
+  async function loadKeys(synced, local) {
+    await page.evaluate(([a, b]) => {
+      localStorage.setItem('ai_consultant_studio_api_v4', JSON.stringify(a));
+      localStorage.setItem('ai_tone_eraser_api_keys_local_v1', JSON.stringify(b));
+    }, [synced, local]);
+    await page.reload();
+    return page.evaluate(() => ({
+      synced: JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')),
+      local: JSON.parse(localStorage.getItem('ai_tone_eraser_api_keys_local_v1'))
+    }));
+  }
+
+  await step('키 동기화를 켜면 다른 기기에서 바꾼 키가 이 기기의 예전 키보다 우선한다', async () => {
+    const synced = JSON.parse(JSON.stringify(API_SETTINGS));
+    synced.syncKeys = true; synced.providers.openai.apiKey = 'sk-NEW';
+    const st = await loadKeys(synced, { keys: { openai: 'sk-OLD' }, persistKeys: true, updatedAt: 1 });
+    assert.equal(st.local.keys.openai, 'sk-NEW');
+    assert.equal(st.synced.providers.openai.apiKey, 'sk-NEW');
+  });
+
+  await step('다른 기기에서 [모든 키 초기화]를 하면 이 기기의 예전 키가 되살아나지 않는다', async () => {
+    const now = Date.now();
+    const synced = JSON.parse(JSON.stringify(API_SETTINGS));
+    synced.syncKeys = true; synced.providers.openai.apiKey = ''; synced.keysClearedAt = now;
+    const st = await loadKeys(synced, { keys: { openai: 'sk-OLD' }, persistKeys: true, updatedAt: now - 5000 });
+    assert.deepEqual(st.local.keys, {});
+    assert.equal(st.synced.providers.openai.apiKey, '');
+    assert.equal(st.synced.keysClearedAt, now);
+  });
+
+  await step('[모든 키 초기화]는 초기화 시각을 동기화본에 남긴다', async () => {
+    await page.evaluate(() => localStorage.setItem('ai_tone_eraser_api_keys_local_v1', JSON.stringify({ keys: { openai: 'sk-test-dummy' }, persistKeys: true, updatedAt: Date.now() })));
+    await page.reload();
+    const before = Date.now();
+    await page.click('#btnOpenSettings');
+    await page.click('#settingsModal .open-api-modal-trigger');
+    await page.waitForSelector('#apiModal:not(.hidden)');
+    await clickConfirm('#btnClearAllApiKeys');
+    await page.waitForFunction(() => {
+      const l = JSON.parse(localStorage.getItem('ai_tone_eraser_api_keys_local_v1') || '{}');
+      return l.keys && !l.keys.openai;
+    });
+    const synced = await page.evaluate(() => JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')));
+    assert.ok(synced.keysClearedAt >= before, '초기화 시각이 없음');
+    await page.click('#btnDoneApiModal');
+  });
+
+  await step('키 저장 여부는 기기마다 따로: 동기화로 받은 "저장 안 함"이 이 기기 키를 지우지 않는다', async () => {
+    const synced = JSON.parse(JSON.stringify(API_SETTINGS));
+    synced.providers.openai.apiKey = ''; synced.persistKeys = false; synced.syncKeys = false;
+    const st = await loadKeys(synced, { keys: { openai: 'sk-test-dummy' }, persistKeys: true, updatedAt: 1 });
+    assert.equal(st.local.keys.openai, 'sk-test-dummy');
+    assert.equal(st.local.persistKeys, true);
+    assert.equal('persistKeys' in st.synced, false, '저장 여부가 동기화본에 들어감');
+    assert.match(await page.textContent('#aiStatusLine'), /연결됨/);
+  });
+
   await step('조각 하나가 실패해도 이미 바꾼 조각은 남기고 나머지는 원문 그대로 붙인다', async () => {
     const para = '오늘 회의에서는 다음 분기 일정과 예산을 정리했습니다. 담당자별로 할 일을 나눴고, 금요일까지 초안을 모으기로 했습니다. '.repeat(20);
     const src = [para, para].join('\n\n'); // 두 조각
