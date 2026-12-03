@@ -1,6 +1,5 @@
 // 브라우저 시나리오 테스트 (가짜 AI·어드민 서버를 붙여 실제 화면을 눌러 봅니다)
 // 실행: node tests/e2e.cjs
-//   TAILWIND_CSS=<미리 만든 tailwind css 경로>  (CDN에 닿지 않는 환경에서 화면 모양까지 맞출 때, 선택)
 //   SCREENSHOT_DIR=<폴더>                       (스크린샷을 남길 때, 선택)
 const http = require('http');
 const fs = require('fs');
@@ -9,8 +8,7 @@ const assert = require('assert/strict');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
-const TAILWIND_CSS = process.env.TAILWIND_CSS && fs.existsSync(process.env.TAILWIND_CSS) ? fs.readFileSync(process.env.TAILWIND_CSS, 'utf8') : '';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 const SHOT_DIR = process.env.SCREENSHOT_DIR || '';
 
 function serve() {
@@ -51,10 +49,6 @@ async function main() {
   let syncRemote = null; // 가짜 동기화 서버가 돌려줄 원격 저장분
   let aiScript = []; // 차례대로 돌려줄 AI 응답 [{ text, finish }]
 
-  await context.route('https://cdn.tailwindcss.com/**', route => route.fulfill({
-    contentType: 'text/javascript',
-    body: `window.tailwind = {}; (function(){ var s=document.createElement('style'); s.textContent=${JSON.stringify(TAILWIND_CSS || '.hidden{display:none!important}')}; document.head.appendChild(s); })();`
-  }));
   await context.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
   await context.route('https://api.openai.com/**', async route => {
     const body = JSON.parse(route.request().postData() || '{}');
@@ -82,6 +76,10 @@ async function main() {
   });
 
   const page = await context.newPage();
+  const foreignScripts = [];
+  page.on('request', req => {
+    if (req.resourceType() === 'script' && !req.url().startsWith(base)) foreignScripts.push(req.url());
+  });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -109,6 +107,12 @@ async function main() {
     assert.equal(await page.locator('text=채용공고').count(), 0, '커리어 메뉴가 남아 있음');
   });
 
+  await step('외부 실행 스크립트를 불러오지 않는다 (CSS는 저장소의 tailwind.css)', async () => {
+    assert.deepEqual(foreignScripts, []);
+    assert.equal(await page.evaluate(() => typeof window.tailwind), 'undefined');
+    assert.equal(await page.$eval('#btnStop', el => getComputedStyle(el).display), 'none', 'tailwind.css가 적용되지 않음');
+  });
+
   await step('예시 체험: 진단 점수·유형 칩·하이라이트 표시', async () => {
     await clickConfirm('#btnSample');
     const score = Number(await page.textContent('#diagScore'));
@@ -133,8 +137,41 @@ async function main() {
   });
 
   // ---------------------------------------------------------------- 키 넣고
+  // 예전 버전처럼 키가 동기화되는 설정 안에 들어 있는 상태
   await page.evaluate(s => localStorage.setItem('ai_consultant_studio_api_v4', JSON.stringify(s)), API_SETTINGS);
   await page.reload();
+
+  await step('예전에 동기화 설정에 들어 있던 키는 이 기기 저장소로 옮기고 동기화본에서는 뺀다', async () => {
+    const st = await page.evaluate(() => ({
+      synced: JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')),
+      local: JSON.parse(localStorage.getItem('ai_tone_eraser_api_keys_local_v1'))
+    }));
+    assert.equal(st.synced.providers.openai.apiKey, '');
+    assert.equal(st.synced.syncKeys, false);
+    assert.equal(st.local.keys.openai, 'sk-test-dummy');
+    assert.match(await page.textContent('#aiStatusLine'), /연결됨/);
+  });
+
+  await step('[API 키도 동기화]를 켜면 동기화본에 키가 들어가고, 끄면 빠진다', async () => {
+    await page.click('#btnOpenSettings');
+    await page.click('#settingsModal .open-api-modal-trigger');
+    await page.waitForSelector('#apiModal:not(.hidden)');
+    assert.equal(await page.isChecked('#chkSyncApiKeys'), false);
+    await page.check('#chkSyncApiKeys');
+    let synced = await page.evaluate(() => JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')));
+    assert.equal(synced.providers.openai.apiKey, 'sk-test-dummy');
+    assert.equal(synced.syncKeys, true);
+    await page.uncheck('#chkSyncApiKeys');
+    synced = await page.evaluate(() => JSON.parse(localStorage.getItem('ai_consultant_studio_api_v4')));
+    assert.equal(synced.providers.openai.apiKey, '');
+    await page.uncheck('#chkPersistApiKeys');
+    assert.equal(await page.isDisabled('#chkSyncApiKeys'), true);
+    const local = await page.evaluate(() => JSON.parse(localStorage.getItem('ai_tone_eraser_api_keys_local_v1')));
+    assert.deepEqual(local.keys, {}, '저장 끄기 후에도 키가 남음');
+    await page.check('#chkPersistApiKeys');
+    await page.click('#btnDoneApiModal');
+    assert.match(await page.evaluate(() => localStorage.getItem('ai_tone_eraser_api_keys_local_v1')), /sk-test-dummy/);
+  });
 
   await step('딸깍 변환: 이력서 문체 프롬프트, 결과·점수 하락, 기록 저장', async () => {
     aiScript = [{ text: HUMAN_RESUME }];
@@ -369,6 +406,7 @@ async function main() {
     }));
     assert.deepEqual(st.hist.sort(), ['local1', 'remote1']);
     assert.equal(st.api.endpoint, '', '원격 Endpoint가 적용됨');
+    assert.equal(st.api.apiKey, '', '동기화를 켜지 않았는데 동기화본에 키가 남음');
     assert.equal(typeof st.api.customModel, 'string');
     await page.click('#btnOpenHistory');
     assert.equal(await page.locator('[data-history]').count(), 2);
