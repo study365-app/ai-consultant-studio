@@ -887,6 +887,12 @@
       ];
       const HISTORY_LIMIT = 20;
       const HISTORY_TEXT_LIMIT = 20000;
+      // 동기화 한 번에 보낼 수 있는 양(약 900KB)을 넘으면 동기화 전체가 멈춘다.
+      // 한국어는 한 글자가 3바이트이므로 기록·작성 중인 글에 바이트 예산을 둔다.
+      const HISTORY_SYNC_BYTES = 300000;
+      const DRAFT_SYNC_BYTES = 120000;
+      // 예산을 넘는 아주 긴 작성 중인 글은 이 기기에만 둔다(동기화하지 않음).
+      const DRAFT_LOCAL_KEY = 'ai_tone_eraser_draft_local_v1';
       const CHUNK_SIZE = 2500;
       const MAX_CONTINUATIONS = 3;
 
@@ -1068,7 +1074,8 @@
         running: false,
         controller: null,
         history: [],
-        hiddenModes: []
+        hiddenModes: [],
+        reloadAfterRun: false
       };
 
       const byId = id => document.getElementById(id);
@@ -1167,22 +1174,64 @@
         byId('apiTempValue').textContent = ok ? (state.api.providers[id].temperature ?? 0.7) : '이 모델은 미적용';
       }
 
+      function utf8Bytes(text) {
+        try { return new TextEncoder().encode(String(text)).length; } catch (e) { return String(text).length * 3; }
+      }
+
+      // 다른 기기에서 받아 온 값도 믿지 않고 모양을 맞춘다.
+      function normalizeHistoryEntry(x) {
+        if (!x || typeof x !== 'object' || typeof x.output !== 'string') return null;
+        return {
+          id: String(x.id || ('r_' + Math.random().toString(36).slice(2))).slice(0, 64),
+          mode: E.MODES[x.mode] ? x.mode : 'resume',
+          source: typeof x.source === 'string' ? x.source : '',
+          output: x.output,
+          scoreBefore: Math.max(0, Math.min(100, Number(x.scoreBefore) || 0)),
+          scoreAfter: Math.max(0, Math.min(100, Number(x.scoreAfter) || 0)),
+          at: Number(x.at) || 0
+        };
+      }
+
       function loadDraft() {
-        const d = readJson(STORAGE_KEYS.DRAFT, null);
+        const local = readJson(DRAFT_LOCAL_KEY, null);
+        const d = local && typeof local.input === 'string' ? local : readJson(STORAGE_KEYS.DRAFT, null);
         if (d && typeof d === 'object') {
           if (E.MODES[d.mode]) state.mode = d.mode;
           if (typeof d.input === 'string') state.input = d.input;
         }
         const h = readJson(STORAGE_KEYS.HISTORY, []);
-        state.history = Array.isArray(h) ? h.filter(x => x && typeof x.output === 'string').slice(0, HISTORY_LIMIT) : [];
+        state.history = Array.isArray(h) ? h.map(normalizeHistoryEntry).filter(Boolean).slice(0, HISTORY_LIMIT) : [];
       }
 
       let draftTimer = null;
       function saveDraftSoon() {
         clearTimeout(draftTimer);
-        draftTimer = setTimeout(() => writeJson(STORAGE_KEYS.DRAFT, { mode: state.mode, input: state.input }), 500);
+        draftTimer = setTimeout(saveDraftNow, 500);
       }
-      function saveHistory() { writeJson(STORAGE_KEYS.HISTORY, state.history.slice(0, HISTORY_LIMIT)); }
+      function saveDraftNow() {
+        const draft = { mode: state.mode, input: state.input };
+        if (utf8Bytes(JSON.stringify(draft)) <= DRAFT_SYNC_BYTES) {
+          writeJson(STORAGE_KEYS.DRAFT, draft);
+          try { localStorage.removeItem(DRAFT_LOCAL_KEY); } catch (e) {}
+        } else {
+          writeJson(DRAFT_LOCAL_KEY, draft);
+          writeJson(STORAGE_KEYS.DRAFT, { mode: state.mode, input: '' });
+        }
+      }
+
+      // 오래된 기록부터 빼서 동기화 예산 안에 맞춘다. 가장 최근 기록 하나도 크면 본문을 더 줄여 둔다.
+      function fitHistoryBudget(list) {
+        let out = list.slice(0, HISTORY_LIMIT);
+        while (out.length > 1 && utf8Bytes(JSON.stringify(out)) > HISTORY_SYNC_BYTES) out = out.slice(0, -1);
+        if (out.length === 1 && utf8Bytes(JSON.stringify(out)) > HISTORY_SYNC_BYTES) {
+          out = [Object.assign({}, out[0], { source: out[0].source.slice(0, 15000), output: out[0].output.slice(0, 15000) })];
+        }
+        return out;
+      }
+      function saveHistory() {
+        state.history = fitHistoryBudget(state.history);
+        writeJson(STORAGE_KEYS.HISTORY, state.history);
+      }
 
       // =========================================================================
       // 3. 공통 화면 도우미
@@ -2136,7 +2185,7 @@
           scoreEl.className = 'text-3xl font-extrabold tabular-nums leading-none text-slate-300 dark:text-slate-600';
           labelEl.textContent = '글을 붙여 넣으면 바로 진단합니다.';
           chips.innerHTML = '';
-          view.className = view.className.replace(/\btext-slate-(?:400|800)\b/g, '') + ' text-slate-400';
+          setTextTone(view, 'muted');
           view.textContent = '표시할 글이 없습니다.';
           return;
         }
@@ -2148,8 +2197,15 @@
         chips.innerHTML = E.TYPE_ORDER.filter(t => d.counts[t]).map(t =>
           `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800" title="${escapeHtml(E.TYPES[t].tip)}"><span class="chip-dot dot-${t}"></span>${escapeHtml(E.TYPES[t].label)} ${d.counts[t]}</span>`
         ).join('');
-        view.className = view.className.replace(/\btext-slate-(?:400|800)\b/g, '') + ' text-slate-800';
+        setTextTone(view, 'body');
         view.innerHTML = E.highlightHtml(text, d.spans);
+      }
+
+      // 본문 글자색: 밝은 화면·어두운 화면 모두에서 읽히게 짝으로 바꾼다.
+      function setTextTone(el, tone) {
+        el.classList.remove('text-slate-400', 'text-slate-800', 'dark:text-slate-100');
+        if (tone === 'muted') el.classList.add('text-slate-400');
+        else el.classList.add('text-slate-800', 'dark:text-slate-100');
       }
 
       let diagTimer = null;
@@ -2259,6 +2315,10 @@
         byId('btnStop').classList.toggle('hidden', !on);
         byId('btnConvert').textContent = on ? '바꾸는 중...' : '✨ 딸깍, 사람 말투로';
         if (!on) setStatus('');
+        if (!on && state.reloadAfterRun) {
+          state.reloadAfterRun = false;
+          setTimeout(() => { try { location.reload(); } catch (e) {} }, 1500);
+        }
       }
 
       function ensureProviderReady() {
@@ -2520,7 +2580,7 @@
         if (E.MODES[h.mode]) state.mode = h.mode;
         renderModeTabs();
         setSource(h.source || '');
-        state.result = { id: h.id, mode: h.mode, source: h.source || '', output: h.output, scoreBefore: Number(h.scoreBefore) || E.detect(h.source || '').score, scoreAfter: 0, notes: [], at: h.at };
+        state.result = { id: h.id, mode: h.mode, source: h.source, output: h.output, scoreBefore: E.detect(h.source).score, scoreAfter: 0, notes: [], at: h.at };
         state.view = 'clean';
         renderResult();
         closeHistory();
@@ -3005,6 +3065,12 @@
             try { done = String(sessionStorage.getItem('studio_sync_applied') || ''); } catch (e) { done = ''; }
             if (stamp && done === stamp) return;
             try { sessionStorage.setItem('studio_sync_applied', stamp); } catch (e) {}
+            if (state.running) {
+              // 변환 중에 새로 고치면 결과가 사라지므로, 끝난 뒤에 새로 고친다.
+              state.reloadAfterRun = true;
+              showToast('다른 기기의 최신 작업을 받아 왔습니다. 지금 변환이 끝나면 화면을 새로 고칩니다.', 'info');
+              return;
+            }
             showToast('다른 기기의 최신 작업을 받아 왔습니다. 화면을 새로 고칩니다.', 'success');
             setTimeout(function () { try { location.reload(); } catch (e) {} }, 800);
           }

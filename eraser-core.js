@@ -216,11 +216,17 @@
   }
 
   // fixes: [{ start, end, text }] — 뒤에서부터 바꿔 앞 구간의 위치가 흔들리지 않게 한다.
+  // 겹치는 구간은 버린다(같은 문장을 두 번 바꾸면 이미 바뀐 위치에 덮어써 글이 깨진다).
   function applyFixes(text, fixes) {
-    var out = String(text || '');
-    (fixes || []).slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (f) {
-      if (typeof f.text !== 'string' || f.start < 0 || f.end > out.length || f.start > f.end) return;
-      out = out.slice(0, f.start) + f.text + out.slice(f.end);
+    var src = String(text || '');
+    var out = src;
+    var floor = Infinity;
+    (fixes || []).slice().sort(function (a, b) { return b.start - a.start || b.end - a.end; }).forEach(function (f) {
+      if (!f || typeof f.text !== 'string') return;
+      var s = Number(f.start), e = Number(f.end);
+      if (!(s >= 0) || !(e <= src.length) || s > e || e > floor) return;
+      out = out.slice(0, s) + f.text + out.slice(e);
+      floor = s;
     });
     return out;
   }
@@ -495,8 +501,10 @@
     try {
       var arr = JSON.parse(t.slice(start, end + 1));
       if (!Array.isArray(arr)) return [];
-      return arr.filter(function (x) { return x && typeof x.text === 'string' && Number.isFinite(Number(x.id)); })
-        .map(function (x) { return { id: Number(x.id), text: x.text.trim() }; });
+      var seen = {};
+      return arr.filter(function (x) { return x && typeof x.text === 'string' && Number.isInteger(Number(x.id)); })
+        .map(function (x) { return { id: Number(x.id), text: x.text.trim() }; })
+        .filter(function (x) { if (seen[x.id]) return false; seen[x.id] = true; return true; });
     } catch (e) { return []; }
   }
 

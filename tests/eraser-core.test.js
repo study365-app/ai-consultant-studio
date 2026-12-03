@@ -115,3 +115,15 @@ test('재요청 프롬프트에 이유가 들어간다', () => {
   assert.match(p, /65%/);
   assert.match(p, /조사가 많이 빠졌습니다/);
 });
+
+test('같은 번호가 두 번 와도 한 번만 쓰고, 겹치는 교체는 버린다', () => {
+  assert.deepEqual(E.parseFixList('[{"id":1,"text":"가"},{"id":1,"text":"나"}]'), [{ id: 1, text: '가' }]);
+  const text = '하나. 둘. 셋.';
+  const out = E.applyFixes(text, [
+    { start: 4, end: 6, text: '2.' },
+    { start: 3, end: 8, text: '겹침' },
+    { start: 0, end: 3, text: '1.' }
+  ]);
+  assert.equal(out, '1. 2. 셋.');
+  assert.equal(E.applyFixes(text, [{ start: -1, end: 2, text: 'x' }, { start: 0, end: 999, text: 'x' }]), text);
+});

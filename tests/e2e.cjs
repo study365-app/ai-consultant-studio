@@ -248,6 +248,71 @@ async function main() {
     assert.match(html, /ai_consultant_studio_resumes_v3/);
   });
 
+  await step('어두운 화면에서도 진단 본문이 읽힌다', async () => {
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await page.click('#btnSample');
+    const color = await page.$eval('#diagView', el => getComputedStyle(el).color);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const lum = c => { const [r, g, b] = c.match(/\d+/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+    assert.ok(lum(color) - lum(bg) > 0.5, `글자 ${color} / 배경 ${bg}`);
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  });
+
+  await step('기록이 아무리 쌓여도 동기화 한도를 넘지 않는다', async () => {
+    const big = '가나다라마바사아자차카타파하'.repeat(1500); // 약 2만 자
+    const bytes = await page.evaluate(big => {
+      const hist = [];
+      for (let i = 0; i < 20; i++) hist.push({ id: 'h' + i, mode: 'resume', source: big, output: big, scoreBefore: 50, scoreAfter: 10, at: i });
+      localStorage.setItem('ai_tone_eraser_history_v1', JSON.stringify(hist));
+      return 0;
+    }, big);
+    await page.reload();
+    aiScript = [{ text: big }];
+    await page.fill('#sourceInput', big);
+    await page.dispatchEvent('#sourceInput', 'input');
+    await page.click('#btnConvert');
+    await page.waitForFunction(() => !document.querySelector('#btnConvert').disabled && document.querySelector('#resultScores').textContent, null, { timeout: 30000 });
+    await page.waitForTimeout(700);
+    const sizes = await page.evaluate(() => ({
+      history: new TextEncoder().encode(localStorage.getItem('ai_tone_eraser_history_v1') || '').length,
+      draft: new TextEncoder().encode(localStorage.getItem('ai_tone_eraser_draft_v1') || '').length,
+      local: (localStorage.getItem('ai_tone_eraser_draft_local_v1') || '').length
+    }));
+    assert.ok(sizes.history <= 300000, `history ${sizes.history}`);
+    assert.ok(sizes.draft <= 120000, `draft ${sizes.draft}`);
+    // 동기화 예산(120KB)을 넘는 6만 자 글은 이 기기에만 두고, 새로고침해도 남는다
+    const huge = big.repeat(3);
+    await page.fill('#sourceInput', huge);
+    await page.dispatchEvent('#sourceInput', 'input');
+    await page.waitForFunction(() => !!localStorage.getItem('ai_tone_eraser_draft_local_v1'), null, { timeout: 10000 }).catch(() => {});
+    const s2 = await page.evaluate(() => ({
+      draft: new TextEncoder().encode(localStorage.getItem('ai_tone_eraser_draft_v1') || '').length,
+      local: (localStorage.getItem('ai_tone_eraser_draft_local_v1') || '').length
+    }));
+    assert.ok(s2.draft <= 120000, `draft ${s2.draft}`);
+    assert.ok(s2.local > huge.length, '긴 작성 중인 글이 이 기기에 남아 있지 않음');
+    await page.reload();
+    assert.equal((await page.inputValue('#sourceInput')).length, huge.length, '새로고침 후 긴 글이 사라짐');
+    await page.fill('#sourceInput', '짧은 글');
+    await page.dispatchEvent('#sourceInput', 'input');
+    await page.waitForFunction(() => localStorage.getItem('ai_tone_eraser_draft_local_v1') === null, null, { timeout: 10000 }).catch(() => {});
+    assert.equal(await page.evaluate(() => localStorage.getItem('ai_tone_eraser_draft_local_v1')), null, '짧아지면 기기 전용 사본을 지워야 함');
+  });
+
+  await step('다른 기기에서 받은 망가진 기록도 오류 없이 연다', async () => {
+    await page.evaluate(() => localStorage.setItem('ai_tone_eraser_history_v1', JSON.stringify([
+      { id: 'bad', mode: '<img src=x onerror=alert(1)>', source: { x: 1 }, output: '<script>window.__pwned=1</script>정상 문장입니다.', scoreBefore: 'x', at: 'y' },
+      null, 5, { id: 'nooutput' }
+    ])));
+    await page.reload();
+    await page.click('#btnOpenHistory');
+    assert.equal(await page.locator('[data-history]').count(), 1);
+    await page.locator('[data-history]').first().click();
+    assert.match(await page.textContent('#resultView'), /정상 문장입니다/);
+    assert.equal(await page.evaluate(() => window.__pwned), undefined);
+    await page.click('#btnDownloadResult');
+  });
+
   await step('휴대폰 폭에서 가로 스크롤이 생기지 않는다', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(100);
